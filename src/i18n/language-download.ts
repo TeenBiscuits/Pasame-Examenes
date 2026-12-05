@@ -6,6 +6,6 @@ const languageDownloadLabels: Record<Lang, string> = {
 	gl: "Descargando idioma...",
 };
 
-export function getLanguageDownloadMessage(lang: Lang, progress: number) {
-	return `${languageDownloadLabels[lang]} ${progress}%`;
+export function getLanguageDownloadLabel(lang: Lang) {
+	return languageDownloadLabels[lang];
 }

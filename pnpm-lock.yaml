@@ -263,6 +263,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      torph:
+        specifier: ^0.2.0
+        version: 0.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.47(typescript@7.0.2))
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.10
@@ -4482,6 +4485,23 @@ packages:
 
   tldts-icann@7.6.4:
     resolution: {integrity: sha512-2yPdJMXHdWAP5gAAV6GD7MlwkiIJWyOeC87ARcxcmeYeOLRNfMfxR7jBGeAj+wyioDGshhddUxw9OqmYsFW6Sw==}
+
+  torph@0.2.0:
+    resolution: {integrity: sha512-SrSo3Af8U2RlrO9JXxWyYqGIDQshBTtRH6oeLI33HvUW24fNkEI5vnGvVPDkY2nJtL7noSA7P9G+n4mXrr18lQ==}
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
+      svelte: '>=5'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
@@ -9771,6 +9791,12 @@ snapshots:
   tldts-icann@7.6.4:
     dependencies:
       tldts-core: 7.6.4
+
+  torph@0.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.47(typescript@7.0.2)):
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      vue: 3.5.47(typescript@7.0.2)
 
   totalist@3.0.1: {}
 

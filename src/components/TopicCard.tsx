@@ -1,8 +1,11 @@
+import { useEffect, useRef, useState } from "react";
+import { markTopicProgressSeen } from "../data/store";
 import type { Topic } from "../data/types";
 import { useT } from "../i18n/hooks";
 import { LangLink as Link } from "../lib/lang-link";
 import { formatPoints } from "../lib/points";
 import { track } from "../lib/umami";
+import AnimatedNumber from "./AnimatedNumber";
 
 interface TopicCardProps {
 	subjectId: string;
@@ -10,7 +13,7 @@ interface TopicCardProps {
 	topicIndex: number;
 	questionCount: number;
 	pointsCount: number;
-	progress?: number;
+	progress?: { attempted: number; total: number; seen: number };
 }
 
 // Presentation order only: topic metadata should never choose a card color.
@@ -84,8 +87,36 @@ export default function TopicCard({
 		((topicIndex % topicCardVariants.length) + topicCardVariants.length) %
 		topicCardVariants.length;
 	const variant = topicCardVariants[variantIndex];
-	const progressValue =
-		progress === undefined ? undefined : Math.min(Math.max(progress, 0), 100);
+	const trackRef = useRef<HTMLDivElement>(null);
+	const [revealedScore, setRevealedScore] = useState<number>();
+	const { attempted = 0, total = 0, seen = 0 } = progress ?? {};
+	const pending = total > 0 && attempted > seen;
+	const revealed = revealedScore === attempted;
+	const progressValue = total > 0 ? Math.min(attempted / total, 1) : 0;
+	const fill =
+		pending && !revealed && total > 0
+			? Math.min(seen / total, 1)
+			: progressValue;
+
+	useEffect(() => {
+		const track = trackRef.current;
+		if (!pending || revealed || !track) return;
+
+		let frame = 0;
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry?.isIntersecting) return;
+			observer.disconnect();
+			frame = requestAnimationFrame(() => {
+				setRevealedScore(attempted);
+				markTopicProgressSeen(subjectId, topic.key, attempted);
+			});
+		});
+		observer.observe(track);
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
+	}, [attempted, pending, revealed, subjectId, topic.key]);
 
 	return (
 		<Link
@@ -124,18 +155,31 @@ export default function TopicCard({
 					<span>
 						{formatPoints(pointsCount)} {t.subjectCard.points}
 					</span>
-					{progressValue !== undefined && (
-						<span className="tabular-nums">{Math.round(progressValue)}%</span>
-					)}
+					<span className="tabular-nums">
+						{progress ? (
+							<AnimatedNumber
+								value={`${Math.round(fill * 100)}%`}
+								reserve="100%"
+							/>
+						) : (
+							<span className="invisible" aria-hidden="true">
+								100%
+							</span>
+						)}
+					</span>
 				</div>
-				{progressValue !== undefined && (
-					<progress
-						className={`${variant.track} ${variant.progress} mt-2 block h-1.5 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current`}
-						aria-label={`${topic.label}: ${Math.round(progressValue)}%`}
-						max={100}
-						value={progressValue}
+				<div
+					ref={trackRef}
+					className={`${variant.track} ${variant.progress} relative mt-2 h-1.5 overflow-hidden rounded-full`}
+					role="progressbar"
+					aria-label={topic.label}
+					aria-valuenow={Math.round(progressValue * 100)}
+				>
+					<div
+						className={`absolute inset-0 origin-left rounded-full bg-current ${pending && revealed ? "transition-transform duration-[600ms] ease-out motion-reduce:transition-none" : ""}`}
+						style={{ transform: `scaleX(${fill})` }}
 					/>
-				)}
+				</div>
 			</div>
 		</Link>
 	);

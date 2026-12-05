@@ -10,6 +10,7 @@ import {
 	Trophy,
 	Verified,
 } from "reicon-react";
+import AnimatedNumber from "../components/AnimatedNumber";
 import Disclaimer from "../components/Disclaimer";
 import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import QuestionCard from "../components/QuestionCard";
@@ -18,6 +19,7 @@ import ScoreProgress from "../components/ScoreProgress";
 import SimulatorLayout from "../components/SimulatorLayout";
 import SimulatorLoading from "../components/SimulatorLoading";
 import type { Exam, Question } from "../data/types";
+import { useCompactScore } from "../hooks/useCompactScore";
 import { useExamSession } from "../hooks/useExamSession";
 import { useT } from "../i18n/hooks";
 import { hasAuthorizedExamContent } from "../lib/content-policy";
@@ -51,7 +53,6 @@ import {
 } from "../subjects";
 import { contentStatsBySubject } from "../subjects/contentStats.generated";
 
-const minScrollRangeForCompactScore = 256;
 const examRouteApi = getRouteApi("/$lang/$subjectId_/exam/$examId");
 
 function formatTime(seconds: number) {
@@ -241,6 +242,7 @@ interface ExamPlayerHeaderProps {
 	showRightFade: boolean;
 	navRef: React.Ref<HTMLDivElement>;
 	scrollToNav: (index: number) => void;
+	scrollToQuestionNav: () => void;
 	exitDialogRef: React.RefObject<HTMLDialogElement | null>;
 	scoreSummary: React.ReactNode;
 }
@@ -265,6 +267,7 @@ function ExamPlayerHeader({
 	showRightFade,
 	navRef,
 	scrollToNav,
+	scrollToQuestionNav,
 	exitDialogRef,
 	scoreSummary,
 }: ExamPlayerHeaderProps) {
@@ -325,7 +328,11 @@ function ExamPlayerHeader({
 								className={`flex items-center gap-1.5 font-mono text-sm font-bold ${timeLeft < 600 ? "text-incorrect-fg" : "text-fg-secondary"}`}
 							>
 								<Alarm size={16} aria-hidden="true" className="shrink-0" />
-								{formatTime(timeLeft)}
+								<AnimatedNumber
+									value={formatTime(timeLeft)}
+									reserve="000:00"
+									animation="countdown"
+								/>
 							</span>
 						)}
 						{submitted && (
@@ -364,6 +371,7 @@ function ExamPlayerHeader({
 						setDirection(dir);
 						setCurrentIndex(i);
 						scrollToNav(i);
+						scrollToQuestionNav();
 					}}
 				/>
 			</div>
@@ -479,14 +487,14 @@ function ExamScoreSummary({
 			totalPoints={totalPoints}
 			pendingPoints={pendingTextPoints}
 			colorClassName={statusClass}
-			progressClassName={`transition-[left,right,bottom] duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "right-20 bottom-5 left-16" : "right-4 bottom-4 left-4"}`}
-			className={`animate-fade-in-up relative transition-[height] duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "h-12 overflow-hidden" : "min-h-24"}`}
+			compact={compact}
+			submitted={true}
 		>
 			<div
-				className={`relative rounded-lg border-2 text-sm transition-[background-color,border-color,padding] duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "h-full overflow-hidden p-0" : "min-h-24 p-3 pb-7 sm:p-4 sm:pb-8"} ${panelClass}`}
+				className={`relative rounded-lg border-2 text-sm transition-colors duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none min-h-24 p-3 pb-7 sm:p-4 sm:pb-8 ${panelClass}`}
 			>
 				<div
-					className={`text-fg mb-1 flex items-center gap-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "pointer-events-none -translate-y-1 opacity-0" : "translate-y-0 opacity-100"}`}
+					className={`text-fg mb-1 flex flex-wrap items-center gap-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "pointer-events-none -translate-y-1 opacity-0" : "translate-y-0 opacity-100"}`}
 				>
 					<Trophy
 						size={18}
@@ -498,11 +506,19 @@ function ExamScoreSummary({
 						{t.exam.submitted} {t.exam.score}
 					</p>
 					<p className="ml-auto text-lg font-bold whitespace-nowrap tabular-nums">
-						{formatPoints(score)}
+						<AnimatedNumber
+							value={formatPoints(score)}
+							reserve={`-${Math.ceil(totalPoints)}.000`}
+						/>
 						<span className="text-fg-muted mx-1 text-sm font-medium">/</span>
 						{formatPoints(totalPoints)}
 						<span className="text-fg-muted ml-1 text-sm font-medium">
-							({Math.round((score / totalPoints) * 100)}%)
+							(
+							<AnimatedNumber
+								value={`${totalPoints > 0 ? Math.round((score / totalPoints) * 100) : 0}%`}
+								reserve="-100%"
+							/>
+							)
 						</span>
 					</p>
 				</div>
@@ -513,19 +529,6 @@ function ExamScoreSummary({
 						? t.exam.selfGradeHint
 						: `${t.exam.passThreshold}: ${formatPoints(passPoints)}p. ${t.exam.reviewNote}`}
 				</p>
-				<div
-					className={`pointer-events-none absolute inset-0 z-10 flex items-center gap-2 px-3 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "opacity-100" : "opacity-0"}`}
-					aria-hidden="true"
-				>
-					<Trophy
-						size={18}
-						weight="Filled"
-						className={`shrink-0 transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "translate-y-0" : "-translate-y-2"}`}
-					/>
-					<span className="text-fg ml-auto min-w-[3.5rem] text-right text-sm font-bold whitespace-nowrap tabular-nums">
-						{formatPoints(score)}/{formatPoints(totalPoints)}
-					</span>
-				</div>
 			</div>
 		</ScoreProgress>
 	);
@@ -823,7 +826,6 @@ function ExamPlayer({
 	const submitDialogRef = useRef<HTMLDialogElement>(null);
 	const exitDialogRef = useRef<HTMLDialogElement>(null);
 	const headerAnchorRef = useRef<HTMLDivElement>(null);
-	const [scoreCompact, setScoreCompact] = useState(false);
 
 	useCommandHandlers("exam-exit", {
 		"go-home": !submitted
@@ -838,7 +840,6 @@ function ExamPlayer({
 		const anchor = headerAnchorRef.current;
 		if (!anchor) return;
 
-		setScoreCompact(false);
 		const desktopHeaderOffset = window.matchMedia("(min-width: 640px)").matches
 			? 56
 			: 0;
@@ -905,26 +906,10 @@ function ExamPlayer({
 	);
 	const hasScoreSummary = submitted;
 
-	useEffect(() => {
-		if (!hasScoreSummary) return;
-
-		const updateScoreState = () => {
-			const anchor = headerAnchorRef.current;
-			if (!anchor) return;
-
-			const titleTop = anchor.getBoundingClientRect().top + window.scrollY;
-			const canCompact =
-				document.documentElement.scrollHeight - window.innerHeight >=
-				minScrollRangeForCompactScore;
-			setScoreCompact((current) => {
-				if (window.scrollY <= titleTop) return false;
-				return current || canCompact;
-			});
-		};
-
-		window.addEventListener("scroll", updateScoreState, { passive: true });
-		return () => window.removeEventListener("scroll", updateScoreState);
-	}, [hasScoreSummary]);
+	const { compact: scoreCompact, scrollToQuestionNav } = useCompactScore(
+		headerAnchorRef,
+		hasScoreSummary,
+	);
 
 	return (
 		<SimulatorLayout>
@@ -933,6 +918,7 @@ function ExamPlayer({
 				examInfo={examInfo}
 				questions={questions}
 				headerAnchorRef={headerAnchorRef}
+				scrollToQuestionNav={scrollToQuestionNav}
 				answers={answers}
 				currentIndex={currentIndex}
 				setCurrentIndex={setCurrentIndex}

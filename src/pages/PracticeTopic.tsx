@@ -1,12 +1,5 @@
 import { getRouteApi, useParams } from "@tanstack/react-router";
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useReducer,
-	useRef,
-	useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import {
 	AngleLeftSquare,
 	AngleRightSquare,
@@ -16,6 +9,7 @@ import {
 	Trash5,
 	Trophy,
 } from "reicon-react";
+import AnimatedNumber from "../components/AnimatedNumber";
 import Disclaimer from "../components/Disclaimer";
 import { PracticeTopicLoading } from "../components/PracticeTopicLoading";
 import QuestionCard from "../components/QuestionCard";
@@ -23,6 +17,7 @@ import QuestionNavChips from "../components/QuestionNavChips";
 import ScoreProgress from "../components/ScoreProgress";
 import SimulatorLayout from "../components/SimulatorLayout";
 import type { Question } from "../data/types";
+import { useCompactScore } from "../hooks/useCompactScore";
 import {
 	filterQuestionsByExamSelection,
 	useExamSelection,
@@ -45,7 +40,6 @@ import { formatPoints, roundPoints } from "../lib/points";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
 
-const minScrollRangeForCompactScore = 256;
 const practiceRouteApi = getRouteApi("/$lang/$subjectId_/practice_/$topic");
 
 interface PracticePlayerProps {
@@ -102,7 +96,7 @@ interface PracticePlayerHeaderProps {
 	topic: string;
 	topicInfo: PracticePlayerProps["topicInfo"];
 	headerAnchorRef: React.RefObject<HTMLDivElement | null>;
-	scrollToHeaderRef: React.MutableRefObject<() => void>;
+	scrollToQuestionNav: () => void;
 	questions: Question[];
 	answers: Record<string, string>;
 	checkedQuestions: Record<string, boolean>;
@@ -123,7 +117,7 @@ function PracticePlayerHeader({
 	topic,
 	topicInfo,
 	headerAnchorRef,
-	scrollToHeaderRef,
+	scrollToQuestionNav,
 	questions,
 	answers,
 	checkedQuestions,
@@ -188,7 +182,7 @@ function PracticePlayerHeader({
 					onSelectIndex={(i, dir) => {
 						setDirection(dir);
 						setCurrentIndex(i);
-						scrollToHeaderRef.current();
+						scrollToQuestionNav();
 						scrollToNav(i);
 					}}
 				/>
@@ -209,37 +203,13 @@ interface PracticeScoreSummaryProps {
 	compact: boolean;
 }
 
-function getPracticeScoreStatus({
-	submitted,
-	pendingTextCount,
-	checkedCount,
-	questionsLength,
-	selfGradeHint,
-	allSelfGraded,
-	outOf,
-	checked,
-}: {
-	submitted: boolean;
-	pendingTextCount: number;
-	checkedCount: number;
-	questionsLength: number;
-	selfGradeHint: string;
-	allSelfGraded: string;
-	outOf: string;
-	checked: string;
-}) {
-	if (submitted && pendingTextCount > 0) return selfGradeHint;
-	if (submitted) return allSelfGraded;
-	return `${checkedCount} ${outOf} ${questionsLength} ${checked}`;
-}
-
 interface PracticeScoreSummaryPanelProps {
 	completed: boolean;
 	submitted: boolean;
 	compact: boolean;
 	gradedScore: number;
 	totalPoints: number;
-	statusLabel: string;
+	statusLabel: React.ReactNode;
 	pointsLabel: string;
 	scoreLabel: string;
 	runningScoreLabel: string;
@@ -258,10 +228,10 @@ function PracticeScoreSummaryPanel({
 }: PracticeScoreSummaryPanelProps) {
 	return (
 		<div
-			className={`relative rounded-lg border-2 transition-[background-color,border-color,padding] duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "h-full overflow-hidden p-0" : "min-h-24 p-3 pb-7 sm:p-4 sm:pb-8"} ${completed ? "border-correct-border bg-correct-bg" : "border-pending-border bg-pending-bg"}`}
+			className={`relative rounded-lg border-2 transition-colors duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none min-h-24 p-3 pb-7 sm:p-4 sm:pb-8 ${completed ? "border-correct-border bg-correct-bg" : "border-pending-border bg-pending-bg"}`}
 		>
 			<div
-				className={`text-fg flex items-center gap-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "pointer-events-none -translate-y-1 opacity-0" : "translate-y-0 opacity-100"}`}
+				className={`text-fg flex flex-wrap items-center gap-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "pointer-events-none -translate-y-1 opacity-0" : "translate-y-0 opacity-100"}`}
 			>
 				<Trophy
 					size={18}
@@ -273,7 +243,10 @@ function PracticeScoreSummaryPanel({
 					{submitted ? scoreLabel : runningScoreLabel}
 				</p>
 				<p className="ml-auto text-lg font-bold whitespace-nowrap tabular-nums">
-					{formatPoints(gradedScore)}
+					<AnimatedNumber
+						value={formatPoints(gradedScore)}
+						reserve={`-${Math.ceil(totalPoints)}.000`}
+					/>
 					<span className="text-fg-muted mx-1 text-sm font-medium">/</span>
 					{formatPoints(totalPoints)}
 					<span className="text-fg-muted ml-1 text-sm font-medium">
@@ -286,19 +259,6 @@ function PracticeScoreSummaryPanel({
 			>
 				{statusLabel}
 			</p>
-			<div
-				className={`pointer-events-none absolute inset-0 z-10 flex items-center gap-2 px-3 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "opacity-100" : "opacity-0"}`}
-				aria-hidden="true"
-			>
-				<Trophy
-					size={18}
-					weight={submitted ? "Filled" : "Outline"}
-					className={`shrink-0 transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "translate-y-0" : "-translate-y-2"}`}
-				/>
-				<span className="text-fg ml-auto min-w-[3.5rem] text-right text-sm font-bold whitespace-nowrap tabular-nums">
-					{formatPoints(gradedScore)}/{formatPoints(totalPoints)}
-				</span>
-			</div>
 		</div>
 	);
 }
@@ -316,16 +276,22 @@ function PracticeScoreSummary({
 }: PracticeScoreSummaryProps) {
 	const t = useT();
 	const completed = submitted && allTextGraded;
-	const statusLabel = getPracticeScoreStatus({
-		submitted,
-		pendingTextCount,
-		checkedCount,
-		questionsLength,
-		selfGradeHint: t.practice.selfGradeHint,
-		allSelfGraded: t.practice.allSelfGraded,
-		outOf: t.exam.outOf,
-		checked: t.practice.checked,
-	});
+	const statusLabel = submitted ? (
+		pendingTextCount > 0 ? (
+			t.practice.selfGradeHint
+		) : (
+			t.practice.allSelfGraded
+		)
+	) : (
+		<>
+			<AnimatedNumber
+				value={String(checkedCount)}
+				reserve={String(questionsLength)}
+				animation="checked"
+			/>
+			{` ${t.exam.outOf} ${questionsLength} ${t.practice.checked}`}
+		</>
+	);
 
 	return (
 		<ScoreProgress
@@ -333,8 +299,8 @@ function PracticeScoreSummary({
 			totalPoints={totalPoints}
 			pendingPoints={pendingTextPoints}
 			colorClassName={completed ? "text-correct-fg" : "text-pending-fg"}
-			progressClassName={`transition-[left,right,bottom] duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "right-20 bottom-5 left-16" : "right-4 bottom-4 left-4"}`}
-			className={`animate-fade-in-up relative transition-[height] duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${compact ? "h-12 overflow-hidden" : "min-h-24"}`}
+			compact={compact}
+			submitted={submitted}
 		>
 			<PracticeScoreSummaryPanel
 				completed={completed}
@@ -793,13 +759,11 @@ function PracticePlayer({
 }: PracticePlayerProps) {
 	const currentQuestion = questions[currentIndex];
 	const headerAnchorRef = useRef<HTMLDivElement>(null);
-	const [scoreCompact, setScoreCompact] = useState(false);
 
 	const scrollToHeader = useCallback(() => {
 		const anchor = headerAnchorRef.current;
 		if (!anchor) return;
 
-		setScoreCompact(false);
 		const desktopHeaderOffset = window.matchMedia("(min-width: 640px)").matches
 			? 56
 			: 0;
@@ -881,26 +845,11 @@ function PracticePlayer({
 	const checkedCount = Object.keys(checkedQuestions).length;
 	const hasScoreSummary = submitted || checkedCount > 0;
 
-	useEffect(() => {
-		if (!hasScoreSummary) return;
-
-		const updateScoreState = () => {
-			const anchor = headerAnchorRef.current;
-			if (!anchor) return;
-
-			const titleTop = anchor.getBoundingClientRect().top + window.scrollY;
-			const canCompact =
-				document.documentElement.scrollHeight - window.innerHeight >=
-				minScrollRangeForCompactScore;
-			setScoreCompact((current) => {
-				if (window.scrollY <= titleTop) return false;
-				return current || canCompact;
-			});
-		};
-
-		window.addEventListener("scroll", updateScoreState, { passive: true });
-		return () => window.removeEventListener("scroll", updateScoreState);
-	}, [hasScoreSummary]);
+	const { compact: scoreCompact, scrollToQuestionNav } = useCompactScore(
+		headerAnchorRef,
+		hasScoreSummary,
+		true,
+	);
 
 	return (
 		<SimulatorLayout>
@@ -909,7 +858,7 @@ function PracticePlayer({
 				topic={topic}
 				topicInfo={topicInfo}
 				headerAnchorRef={headerAnchorRef}
-				scrollToHeaderRef={scrollToHeaderRef}
+				scrollToQuestionNav={scrollToQuestionNav}
 				questions={questions}
 				answers={answers}
 				checkedQuestions={checkedQuestions}

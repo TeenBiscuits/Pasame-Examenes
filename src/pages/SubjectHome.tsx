@@ -19,6 +19,7 @@ import {
 import AddExamModal, {
 	type AddExamModalHandle,
 } from "../components/AddExamModal";
+import AnimatedNumber from "../components/AnimatedNumber";
 import ContentPolicyIcon from "../components/ContentPolicyIcon";
 import CopyrightReportModal, {
 	type CopyrightReportModalHandle,
@@ -111,9 +112,31 @@ export default function SubjectHome({
 		? t.subjectHome.description
 		: t.subjectHome.communityDescription;
 	const description = descriptionTemplate
-		.replace("{count}", String(selectedStats.questionCount))
 		.replace("{repeated}", repeatedText)
-		.replace("{exams}", String(selectedExamIds.length));
+		.split(/(\{count\}|\{exams\})/)
+		.map((part) => {
+			if (part === "{count}") {
+				return (
+					<AnimatedNumber
+						key={part}
+						value={String(selectedStats.questionCount)}
+						reserve={String(buildStats.questionCount)}
+						animation="totals"
+					/>
+				);
+			}
+			if (part === "{exams}") {
+				return (
+					<AnimatedNumber
+						key={part}
+						value={String(selectedExamIds.length)}
+						reserve={String(examStats.size)}
+						animation="totals"
+					/>
+				);
+			}
+			return part;
+		});
 
 	function handleResetTopicProgress() {
 		const clearedCount = clearTopicProgress(currentSubjectId);
@@ -271,7 +294,7 @@ function SubjectHeader({
 	description,
 }: {
 	subject: SubjectMeta;
-	description: string;
+	description: ReactNode;
 }) {
 	const t = useT();
 
@@ -327,11 +350,6 @@ function TopicsSection({
 			: subject.topics.filter((topic) => topicKeysWithQuestions.has(topic.key));
 	const renderTopicCard = (topic: Topic) => {
 		const stats = topicStats[topic.key] ?? { questionCount: 0, points: 0 };
-		const topicProgress = progress[topic.key];
-		const progressPct =
-			topicProgress && topicProgress.total > 0
-				? (topicProgress.attempted / topicProgress.total) * 100
-				: 0;
 
 		return (
 			<TopicCard
@@ -341,7 +359,7 @@ function TopicsSection({
 				topicIndex={topicIndices.get(topic.key) ?? 0}
 				questionCount={stats.questionCount}
 				pointsCount={stats.points}
-				progress={progressPct}
+				progress={progress[topic.key]}
 			/>
 		);
 	};
