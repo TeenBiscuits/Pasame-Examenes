@@ -27,7 +27,8 @@ const languageOptions: ReadonlyArray<{ value: Lang; label: string }> = [
 const LANGUAGE_PROGRESS_MAX = 69;
 const LANGUAGE_PROGRESS_DURATION_MS = 320;
 const LANGUAGE_PROGRESS_HOLD_MS = 80;
-const LANGUAGE_COMPLETION_DISPLAY_MS = 120;
+const LANGUAGE_COMPLETION_ANIMATION_MS = 100;
+const LANGUAGE_COMPLETION_DISPLAY_MS = LANGUAGE_COMPLETION_ANIMATION_MS + 80;
 
 function VolumeIcon({ volume }: { volume: number }) {
 	if (volume === 0) return <VolumeMute size={20} aria-hidden="true" />;
@@ -150,6 +151,11 @@ export default function SettingsGeneralPanel() {
 					<AnimatedNumber
 						value={`${languageDownload.progress}%`}
 						reserve="100%"
+						duration={
+							languageDownload.progress === 100
+								? LANGUAGE_COMPLETION_ANIMATION_MS
+								: undefined
+						}
 						animation={
 							languageDownload.progress === 100 ? "odometer" : "countup"
 						}

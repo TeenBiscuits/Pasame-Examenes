@@ -17,11 +17,13 @@ export default function AnimatedNumber({
 	reserve = value,
 	suffix = "",
 	animation = "odometer",
+	duration,
 }: {
 	value: string;
 	reserve?: string;
 	suffix?: string;
 	animation?: keyof typeof animations;
+	duration?: number;
 }) {
 	return (
 		<span className="relative inline-grid whitespace-nowrap tabular-nums align-baseline">
@@ -34,7 +36,12 @@ export default function AnimatedNumber({
 				{suffix}
 			</span>
 			<span aria-hidden="true" className="absolute inset-0 text-right">
-				<TextMorph as="span" {...animations[animation]} respectReducedMotion>
+				<TextMorph
+					as="span"
+					{...animations[animation]}
+					duration={duration ?? animations[animation].duration}
+					respectReducedMotion
+				>
 					{value}
 				</TextMorph>
 				{suffix}
