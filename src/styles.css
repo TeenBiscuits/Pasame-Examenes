@@ -1151,6 +1151,42 @@ html[data-theme="mocha"] {
     }
 }
 
+.hero-emoji-field {
+    --hero-emoji-size: clamp(2.5rem, 12vw, 3.25rem);
+    inset-inline: clamp(0.75rem, 4vw, 3rem);
+    max-width: 72rem;
+}
+
+.hero-emoji-field > .floating-emoji-mark {
+    left: clamp(0.7em, var(--hero-emoji-mobile-x), calc(100% - 0.7em));
+    top: clamp(calc(0.7em + 10px), var(--hero-emoji-mobile-y), calc(100% - 0.7em));
+    font-size: calc(var(--hero-emoji-size) * var(--hero-emoji-scale));
+    opacity: 0.32;
+    filter: grayscale(55%) drop-shadow(0 6px 10px var(--color-shadow));
+}
+
+@media (width < 48rem) {
+    .hero-emoji-field > .floating-emoji-mark:nth-child(n + 9) {
+        display: none;
+    }
+}
+
+@media (width >= 48rem) {
+    .hero-emoji-field {
+        --hero-emoji-size: clamp(3.75rem, 6vw, 5.5rem);
+    }
+
+    .hero-emoji-field--compact {
+        --hero-emoji-size: clamp(3.5rem, 5.5vw, 4.5rem);
+    }
+
+    .hero-emoji-field > .floating-emoji-mark {
+        left: clamp(0.7em, var(--hero-emoji-x), calc(100% - 0.7em));
+        top: clamp(calc(0.7em + 10px), var(--hero-emoji-y), calc(100% - 0.7em));
+        opacity: 0.42;
+    }
+}
+
 .floating-emoji-mark {
     position: absolute;
     display: block;
