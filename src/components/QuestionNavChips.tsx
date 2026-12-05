@@ -43,6 +43,7 @@ export default function QuestionNavChips({
 			ref={navRef}
 			className={`question-nav-scroll flex gap-2 overflow-x-auto overflow-y-hidden pb-0 sm:pb-2 ${className}`}
 			data-tour={dataTour}
+			data-question-nav
 			style={{
 				maskImage:
 					showLeftFade && showRightFade

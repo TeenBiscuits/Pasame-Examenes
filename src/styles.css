@@ -193,12 +193,12 @@ body {
 }
 
 .sticky-player-header {
-    top: env(safe-area-inset-top);
+    top: calc(env(safe-area-inset-top) - var(--player-header-offset, 0px));
 }
 
 @media (min-width: 640px) {
     .sticky-player-header {
-        top: 3.5rem;
+        top: calc(3.5rem - var(--player-header-offset, 0px));
     }
 }
 

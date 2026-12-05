@@ -9,9 +9,55 @@ function getAttempts(subjectId: string): ExamAttempt[] {
 	}
 }
 
+function seenScoreKey(subjectId: string, topic: string) {
+	return `topic-progress-seen:${subjectId}:${topic}`;
+}
+
+function getSeenScore(subjectId: string, topic: string, fallback: number) {
+	try {
+		const value = localStorage.getItem(seenScoreKey(subjectId, topic));
+		return value === null || !Number.isFinite(Number(value))
+			? fallback
+			: Number(value);
+	} catch {
+		return fallback;
+	}
+}
+
+export function markTopicProgressSeen(
+	subjectId: string,
+	topic: string,
+	score: number,
+) {
+	try {
+		const seen = getSeenScore(subjectId, topic, -Infinity);
+		if (score > seen) {
+			localStorage.setItem(seenScoreKey(subjectId, topic), String(score));
+		}
+	} catch {
+		/* Progress can still be displayed when browser storage is unavailable. */
+	}
+}
+
 export function saveAttempt(subjectId: string, attempt: ExamAttempt) {
 	try {
 		const attempts = getAttempts(subjectId);
+		if (attempt.mode === "practice" && attempt.topic) {
+			const topic = attempt.topic;
+			const previousBest = attempts.reduce(
+				(best, saved) =>
+					saved.mode === "practice" && saved.topic === topic
+						? Math.max(best, saved.score)
+						: best,
+				0,
+			);
+			if (attempt.score > previousBest) {
+				// Existing progress is the baseline when the first new best is saved.
+				if (getSeenScore(subjectId, topic, -Infinity) === -Infinity) {
+					markTopicProgressSeen(subjectId, topic, previousBest);
+				}
+			}
+		}
 		attempts.push(attempt);
 		localStorage.setItem(
 			`exam-attempts:${subjectId}`,
@@ -45,6 +91,10 @@ export function clearTopicProgress(subjectId: string): number {
 			localStorage.removeItem(`exam-attempts:${subjectId}`);
 		}
 
+		for (const { topic } of practiceAttempts) {
+			if (topic) localStorage.removeItem(seenScoreKey(subjectId, topic));
+		}
+
 		return practiceAttempts.length;
 	} catch (e) {
 		console.error("Failed to clear topic progress", e);
@@ -57,12 +107,15 @@ export function getTopicProgress(
 	questions: { topic: string; points: number }[],
 ) {
 	const attempts = getAttempts(subjectId).filter((a) => a.mode === "practice");
-	const progress: Record<string, { attempted: number; total: number }> = {};
+	const progress: Record<
+		string,
+		{ attempted: number; total: number; seen: number }
+	> = {};
 
 	// Initialize totals
 	for (const q of questions) {
 		if (!progress[q.topic]) {
-			progress[q.topic] = { attempted: 0, total: 0 };
+			progress[q.topic] = { attempted: 0, total: 0, seen: 0 };
 		}
 		progress[q.topic].total += q.points;
 	}
@@ -71,7 +124,7 @@ export function getTopicProgress(
 	const topicScores: Record<string, number> = {};
 	for (const a of attempts) {
 		if (a.topic) {
-			if (!topicScores[a.topic] || a.score > topicScores[a.topic]) {
+			if (a.score > (topicScores[a.topic] ?? 0)) {
 				topicScores[a.topic] = a.score;
 			}
 		}
@@ -80,6 +133,10 @@ export function getTopicProgress(
 	for (const [topic, score] of Object.entries(topicScores)) {
 		if (progress[topic]) {
 			progress[topic].attempted = score;
+			progress[topic].seen = Math.min(
+				score,
+				getSeenScore(subjectId, topic, score),
+			);
 		}
 	}
 

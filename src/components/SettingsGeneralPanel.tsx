@@ -3,7 +3,7 @@ import { type ChangeEvent, type KeyboardEvent, useState } from "react";
 import { Language, VolumeDown, VolumeMute, VolumeUp } from "reicon-react";
 import type { Lang } from "../i18n/context";
 import { useLang, useT } from "../i18n/hooks";
-import { getLanguageDownloadMessage } from "../i18n/language-download";
+import { getLanguageDownloadLabel } from "../i18n/language-download";
 import { isLanguageCached } from "../i18n/translation-loader";
 import { replaceLangInPath } from "../lib/lang-link-utils";
 import {
@@ -16,6 +16,7 @@ import {
 } from "../lib/sound";
 import { track as trackEvent } from "../lib/umami";
 import { APP_VERSION } from "../lib/version";
+import AnimatedNumber from "./AnimatedNumber";
 
 const languageOptions: ReadonlyArray<{ value: Lang; label: string }> = [
 	{ value: "es", label: "🇪🇸 Español" },
@@ -26,52 +27,8 @@ const languageOptions: ReadonlyArray<{ value: Lang; label: string }> = [
 const LANGUAGE_PROGRESS_MAX = 69;
 const LANGUAGE_PROGRESS_DURATION_MS = 320;
 const LANGUAGE_PROGRESS_HOLD_MS = 80;
-const LANGUAGE_COMPLETION_DISPLAY_MS = 120;
-
-function animateLanguageDownload(setProgress: (progress: number) => void) {
-	let intervalId: number | undefined;
-	let resolveProgressMax: (() => void) | undefined;
-	let progressMaxReached = false;
-	const progressMax = new Promise<void>((resolve) => {
-		resolveProgressMax = resolve;
-	});
-	const startedAt = performance.now();
-
-	function finishProgressAnimation() {
-		if (progressMaxReached) return;
-		progressMaxReached = true;
-		resolveProgressMax?.();
-	}
-
-	function tick() {
-		const elapsed = performance.now() - startedAt;
-		const progress = Math.min(
-			LANGUAGE_PROGRESS_MAX,
-			Math.round(
-				(elapsed / LANGUAGE_PROGRESS_DURATION_MS) * LANGUAGE_PROGRESS_MAX,
-			),
-		);
-		setProgress(progress);
-
-		if (progress >= LANGUAGE_PROGRESS_MAX) {
-			if (intervalId !== undefined) window.clearInterval(intervalId);
-			intervalId = undefined;
-			finishProgressAnimation();
-		}
-	}
-
-	tick();
-	intervalId = window.setInterval(tick, 16);
-
-	return {
-		progressMax,
-		stop() {
-			if (intervalId !== undefined) window.clearInterval(intervalId);
-			intervalId = undefined;
-			finishProgressAnimation();
-		},
-	};
-}
+const LANGUAGE_COMPLETION_ANIMATION_MS = 100;
+const LANGUAGE_COMPLETION_DISPLAY_MS = LANGUAGE_COMPLETION_ANIMATION_MS + 80;
 
 function VolumeIcon({ volume }: { volume: number }) {
 	if (volume === 0) return <VolumeMute size={20} aria-hidden="true" />;
@@ -125,22 +82,22 @@ export default function SettingsGeneralPanel() {
 			}
 		} else {
 			setLanguageDownload({ lang: nextLang, progress: 0 });
-			const progressAnimation = animateLanguageDownload((progress) =>
-				setLanguageDownload((current) =>
-					current ? { ...current, progress } : current,
-				),
-			);
+			const progressReady = new Promise<void>((resolve) => {
+				requestAnimationFrame(() => {
+					setLanguageDownload((current) =>
+						current ? { ...current, progress: LANGUAGE_PROGRESS_MAX } : current,
+					);
+					window.setTimeout(resolve, LANGUAGE_PROGRESS_DURATION_MS);
+				});
+			});
 
 			try {
-				await Promise.all([languagePromise, progressAnimation.progressMax]);
+				await Promise.all([languagePromise, progressReady]);
 			} catch {
-				progressAnimation.stop();
 				setLanguageDownload(null);
 				setIsChangingLanguage(false);
 				return;
 			}
-
-			progressAnimation.stop();
 			await new Promise<void>((resolve) =>
 				window.setTimeout(resolve, LANGUAGE_PROGRESS_HOLD_MS),
 			);
@@ -190,10 +147,19 @@ export default function SettingsGeneralPanel() {
 					aria-live="polite"
 					className="border-accent bg-accent/10 text-accent-fg animate-fade-in block rounded-xl border-2 px-3 py-2 text-sm font-semibold"
 				>
-					{getLanguageDownloadMessage(
-						languageDownload.lang,
-						languageDownload.progress,
-					)}
+					{getLanguageDownloadLabel(languageDownload.lang)}{" "}
+					<AnimatedNumber
+						value={`${languageDownload.progress}%`}
+						reserve="100%"
+						duration={
+							languageDownload.progress === 100
+								? LANGUAGE_COMPLETION_ANIMATION_MS
+								: undefined
+						}
+						animation={
+							languageDownload.progress === 100 ? "odometer" : "countup"
+						}
+					/>
 				</output>
 			)}
 			<div>

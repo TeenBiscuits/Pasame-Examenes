@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
+import { Trophy } from "reicon-react";
+import { formatPoints } from "../lib/points";
+import AnimatedNumber from "./AnimatedNumber";
 
 interface ScoreProgressProps {
 	score: number;
 	totalPoints: number;
 	pendingPoints: number;
 	colorClassName: string;
-	progressClassName?: string;
-	className?: string;
+	compact: boolean;
+	submitted: boolean;
 	children: ReactNode;
 }
 
@@ -15,8 +18,8 @@ export default function ScoreProgress({
 	totalPoints,
 	pendingPoints,
 	colorClassName,
-	progressClassName,
-	className = "",
+	compact,
+	submitted,
 	children,
 }: ScoreProgressProps) {
 	const progress =
@@ -25,28 +28,50 @@ export default function ScoreProgress({
 		totalPoints > 0
 			? Math.min(1, Math.max(progress, (score + pendingPoints) / totalPoints))
 			: 0;
+	const fill = (
+		<>
+			<div
+				className="absolute inset-0 origin-left rounded-full bg-current transition-transform duration-200 ease-out motion-reduce:transition-none"
+				style={{ transform: `scaleX(${progress})` }}
+			/>
+			<div
+				className="absolute inset-0 opacity-60 transition-[clip-path] duration-200 ease-out motion-reduce:transition-none"
+				style={{
+					backgroundImage:
+						"repeating-linear-gradient(135deg, currentColor 0 3px, transparent 3px 6px)",
+					clipPath: `inset(0 ${(1 - potentialProgress) * 100}% 0 ${progress * 100}%)`,
+				}}
+			/>
+		</>
+	);
+	const track = `h-2 overflow-hidden rounded-full bg-current/15 ${colorClassName}`;
 
 	return (
-		<div className={`relative ${className}`}>
+		<div className="relative" data-score-summary>
 			{children}
 			<div
-				className={`pointer-events-none absolute h-2 overflow-hidden rounded-full bg-current/15 ${colorClassName} ${progressClassName ?? "right-4 bottom-4 left-4"}`}
+				className={`pointer-events-none absolute inset-x-4 bottom-4 transition-opacity duration-200 motion-reduce:transition-none ${track} ${compact ? "opacity-0" : "opacity-100"}`}
 				aria-hidden="true"
 			>
-				<div
-					className="absolute inset-0 origin-left rounded-full bg-current transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
-					style={{ transform: `scaleX(${progress})` }}
+				{fill}
+			</div>
+			<div
+				data-compact-score
+				className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-center gap-2 px-3 transition-opacity duration-200 motion-reduce:transition-none ${compact ? "opacity-100" : "opacity-0"}`}
+				aria-hidden="true"
+			>
+				<Trophy
+					size={18}
+					weight={submitted ? "Filled" : "Outline"}
+					className="shrink-0"
 				/>
-				{potentialProgress > progress && (
-					<div
-						className="absolute inset-0 opacity-60 transition-[clip-path] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
-						style={{
-							backgroundImage:
-								"repeating-linear-gradient(135deg, currentColor 0 3px, transparent 3px 6px)",
-							clipPath: `inset(0 ${(1 - potentialProgress) * 100}% 0 ${progress * 100}%)`,
-						}}
+				<div className={`relative min-w-0 flex-1 ${track}`}>{fill}</div>
+				<span className="text-fg shrink-0 text-sm font-bold whitespace-nowrap tabular-nums">
+					<AnimatedNumber
+						value={formatPoints(score)}
+						suffix={`/${formatPoints(totalPoints)}`}
 					/>
-				)}
+				</span>
 			</div>
 		</div>
 	);
