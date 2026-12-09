@@ -1,10 +1,8 @@
-import { defineUnlighthouseConfig } from "unlighthouse/config";
-
 const site =
 	process.env.UNLIGHTHOUSE_SITE?.trim() || "http://127.0.0.1:4173";
 const benchmarkTimestamp = "4102444800000";
 
-export default defineUnlighthouseConfig({
+export default {
 	site,
 	outputPath: "./unlighthouse/runs",
 	// Keep optional promotional and repository requests out of the benchmark.
@@ -38,4 +36,4 @@ export default defineUnlighthouseConfig({
 	puppeteerClusterOptions: {
 		maxConcurrency: 1,
 	},
-});
+};

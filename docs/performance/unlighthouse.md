@@ -1,6 +1,6 @@
 # Auditoría local de rendimiento
 
-La configuración vive en `unlighthouse.config.ts` y usa Unlighthouse `0.18.0`.
+La configuración vive en `unlighthouse.config.ts` y los scripts `perf:*` ejecutan Unlighthouse `0.20.0` bajo demanda mediante `pnpm dlx` (fuera de `devDependencies` para no arrastrar Puppeteer ni Chromium a los despliegues).
 Los informes generados se guardan en `unlighthouse/runs/`, una carpeta ignorada
 por Git. Los JSON históricos que ya existen en `unlighthouse/` también se
 mantienen solo localmente.
@@ -57,9 +57,14 @@ El resultado JSON se puede generar con:
 pnpm perf:full:json
 ```
 
-El servidor local se inicia con `SITE_URL` para que el sitemap devuelva URLs
-locales. Si usas otro puerto o un servidor de desarrollo, define ambas
-variables al iniciar y al escanear:
+El sitemap se prerenderiza en build time usando `SITE_URL`. Para un escaneo completo local (`perf:full`), compila con `SITE_URL` apuntando al servidor local antes de arrancar el preview:
+
+```bash
+SITE_URL=http://127.0.0.1:4173 pnpm build
+pnpm perf:preview
+```
+
+Si usas otro puerto o el servidor de desarrollo, define ambas variables al iniciar y al escanear:
 
 ```bash
 SITE_URL=http://127.0.0.1:3000 pnpm dev

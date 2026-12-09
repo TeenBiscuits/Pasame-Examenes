@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-// Reuse the browser already installed by Unlighthouse; no extra dependency/download.
-const requireUnlighthouse = createRequire(import.meta.resolve("unlighthouse"));
+// Resolved on demand via `pnpm dlx --package=puppeteer@26.0.0` (NODE_PATH) so
+// Puppeteer and Chromium stay out of the repo's install and Vercel build cache.
+const requireFromHere = createRequire(import.meta.url);
 const { default: puppeteer } = await import(
-	pathToFileURL(requireUnlighthouse.resolve("puppeteer")).href
+	pathToFileURL(requireFromHere.resolve("puppeteer")).href
 );
 const site = new URL(process.env.SITE_URL ?? "http://127.0.0.1:3000");
 const browser = await puppeteer.launch({ headless: true });

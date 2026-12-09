@@ -118,7 +118,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 			GET: () =>
 				new Response(buildSitemapXml(), {
 					headers: {
-						"Cache-Control": "public, max-age=3600",
+						"Cache-Control":
+							"public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
 						"Content-Type": "application/xml; charset=utf-8",
 					},
 				}),

@@ -52,7 +52,8 @@ export const Route = createFileRoute("/llms.txt")({
 			GET: () =>
 				new Response(buildLlmsContent(), {
 					headers: {
-						"Cache-Control": "public, max-age=3600",
+						"Cache-Control":
+							"public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
 						"Content-Type": "text/plain; charset=utf-8",
 					},
 				}),
