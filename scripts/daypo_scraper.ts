@@ -949,9 +949,10 @@ function buildQuestionSignature(
 	const parts: string[] = [q.type, normPrompt];
 
 	if (q.type === "mc" && q.options && q.options.length > 0) {
-		const normOpts = q.options
-			.map((o) => normalizeForDedupe(o.replace(/^[a-zA-Z][.)]\s*/, "")))
-			.sort();
+		// Preserve option order because choices may reference letters (e.g. "a) y b)")
+		const normOpts = q.options.map((o) =>
+			normalizeForDedupe(o.replace(/^[a-zA-Z][.)]\s*/, "")),
+		);
 		parts.push(`opts:${normOpts.join("§")}`);
 	} else if (
 		q.type === "matching" &&
