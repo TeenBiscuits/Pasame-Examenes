@@ -1,6 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import {
+	existsSync,
+	readdirSync,
+	readFileSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
@@ -69,14 +76,16 @@ const indexableSubjectIds = readdirSync(subjectsDirectory, {
 	.filter((entry) => entry.isDirectory() && isIndexableSubject(entry.name))
 	.map((entry) => entry.name)
 	.sort();
-const prerenderPages = [
-	{ path: "/" },
-	...LANGS.map((lang) => ({ path: `/${lang}` })),
-	...LANGS.map((lang) => ({ path: `/${lang}/privacy` })),
+const indexNowKey = process.env.INDEXNOW_KEY?.trim();
+const prerenderRoutes = [
+	"/",
+	"/sitemap.xml",
+	"/llms.txt",
+	...(indexNowKey ? [`/${indexNowKey}.txt`] : []),
+	...LANGS.map((lang) => `/${lang}`),
+	...LANGS.map((lang) => `/${lang}/privacy`),
 	...LANGS.flatMap((lang) =>
-		indexableSubjectIds.map((subjectId) => ({
-			path: `/${lang}/${subjectId}`,
-		})),
+		indexableSubjectIds.map((subjectId) => `/${lang}/${subjectId}`),
 	),
 ];
 
@@ -95,10 +104,109 @@ const config = defineConfig({
 	},
 	plugins: [
 		devtools(),
+		{
+			name: "static-spa-preview-fallback",
+			configurePreviewServer(server) {
+				const staticDir = resolve(
+					fileURLToPath(new URL(".", import.meta.url)),
+					".vercel/output/static",
+				);
+				server.middlewares.use((req, _res, next) => {
+					const rawPath = (req.url ?? "/").split("?")[0] ?? "/";
+					if (rawPath.startsWith("/assets/") || /\.[a-z0-9]+$/i.test(rawPath)) {
+						next();
+						return;
+					}
+					const cleanPath = rawPath.replace(/^\/+|\/+$/g, "");
+					const candidateFile = resolve(staticDir, cleanPath);
+					const candidateIndex = resolve(staticDir, cleanPath, "index.html");
+					const withinStaticDir =
+						candidateFile === staticDir ||
+						candidateFile.startsWith(`${staticDir}/`);
+					const hasStaticMatch =
+						withinStaticDir &&
+						((cleanPath.length > 0 &&
+							existsSync(candidateFile) &&
+							statSync(candidateFile).isFile()) ||
+							(existsSync(candidateIndex) &&
+								statSync(candidateIndex).isFile()));
+					if (!hasStaticMatch) {
+						req.url = "/_shell.html";
+					}
+					next();
+				});
+			},
+		},
 		nitro({
-			preset: "vercel",
-			vercel: { functions: { regions: ["cdg1"] } },
+			preset: "vercel-static",
+			prerender: {
+				crawlLinks: false,
+				failOnError: true,
+				routes: prerenderRoutes,
+			},
 			rollupConfig: { external: [/^@sentry\//] },
+			hooks: {
+				"prerender:init"() {
+					process.env.TSS_PRERENDERING = "true";
+				},
+				async "prerender:done"() {
+					try {
+						const ssrEntryPath = resolve(
+							fileURLToPath(new URL(".", import.meta.url)),
+							"node_modules/.nitro/vite/services/ssr/index.js",
+						);
+						const ssrModule = (await import(
+							pathToFileURL(ssrEntryPath).href
+						)) as {
+							default?: { fetch?: (request: Request) => Promise<Response> };
+							fetch?: (request: Request) => Promise<Response>;
+						};
+						const fetchHandler = ssrModule.default?.fetch ?? ssrModule.fetch;
+						if (!fetchHandler) {
+							throw new Error(
+								"Could not resolve SSR fetch handler for SPA shell.",
+							);
+						}
+						const response = await fetchHandler(
+							new Request("http://localhost/", {
+								headers: { "X-TSS_SHELL": "true" },
+							}),
+						);
+						if (!response.ok) {
+							throw new Error(
+								`Failed to render SPA shell: HTTP ${response.status}`,
+							);
+						}
+						const shellHtml = await response.text();
+						const shellPath = resolve(
+							fileURLToPath(new URL(".", import.meta.url)),
+							".vercel/output/static/_shell.html",
+						);
+						writeFileSync(shellPath, shellHtml);
+					} finally {
+						delete process.env.TSS_PRERENDERING;
+					}
+				},
+				compiled(nitro) {
+					const configPath = resolve(nitro.options.output.dir, "config.json");
+					if (!existsSync(configPath)) return;
+					const buildConfig = JSON.parse(readFileSync(configPath, "utf8")) as {
+						routes?: Array<Record<string, unknown>>;
+					};
+					buildConfig.routes ??= [];
+					if (
+						!buildConfig.routes.some(
+							(route) => route.src === "/(.*)" && route.dest === "/_shell.html",
+						)
+					) {
+						buildConfig.routes.push({
+							src: "/(.*)",
+							dest: "/_shell.html",
+						});
+					}
+					writeFileSync(configPath, JSON.stringify(buildConfig, null, 2));
+				},
+			},
 		}),
 		tailwindcss(),
 		imagetools({
@@ -107,12 +215,8 @@ const config = defineConfig({
 		}),
 		tanstackStart({
 			prerender: {
-				enabled: true,
-				autoStaticPathsDiscovery: false,
-				crawlLinks: false,
-				failOnError: true,
+				enabled: false,
 			},
-			pages: prerenderPages,
 			router: {
 				codeSplittingOptions: {
 					// Evita un ciclo de chunks SSR que rompe el helper __exportAll.

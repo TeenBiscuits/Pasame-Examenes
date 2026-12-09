@@ -57,9 +57,14 @@ El resultado JSON se puede generar con:
 pnpm perf:full:json
 ```
 
-El servidor local se inicia con `SITE_URL` para que el sitemap devuelva URLs
-locales. Si usas otro puerto o un servidor de desarrollo, define ambas
-variables al iniciar y al escanear:
+El sitemap se prerenderiza en build time usando `SITE_URL`. Para un escaneo completo local (`perf:full`), compila con `SITE_URL` apuntando al servidor local antes de arrancar el preview:
+
+```bash
+SITE_URL=http://127.0.0.1:4173 pnpm build
+pnpm perf:preview
+```
+
+Si usas otro puerto o el servidor de desarrollo, define ambas variables al iniciar y al escanear:
 
 ```bash
 SITE_URL=http://127.0.0.1:3000 pnpm dev
