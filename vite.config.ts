@@ -18,10 +18,15 @@ const LANGS = ["en", "es", "gl"] as const;
 
 async function getGitHubStarCount(): Promise<number | null> {
 	try {
+		const token = process.env.GITHUB_TOKEN?.trim();
+		const headers: Record<string, string> = {
+			Accept: "application/vnd.github+json",
+		};
+		if (token) headers.Authorization = `Bearer ${token}`;
 		const response = await fetch(
 			"https://api.github.com/repos/TeenBiscuits/Pasame-Examenes",
 			{
-				headers: { Accept: "application/vnd.github+json" },
+				headers,
 				signal: AbortSignal.timeout(5_000),
 			},
 		);
@@ -90,11 +95,15 @@ const config = defineConfig({
 	},
 	plugins: [
 		devtools(),
-		nitro({ preset: "vercel", rollupConfig: { external: [/^@sentry\//] } }),
+		nitro({
+			preset: "vercel",
+			vercel: { functions: { regions: ["cdg1"] } },
+			rollupConfig: { external: [/^@sentry\//] },
+		}),
 		tailwindcss(),
 		imagetools({
 			defaultDirectives: () =>
-				new URLSearchParams("w=400;800;1200&format=avif;webp;png"),
+				new URLSearchParams("w=400;800;1200&format=avif;webp;png&effort=2"),
 		}),
 		tanstackStart({
 			prerender: {

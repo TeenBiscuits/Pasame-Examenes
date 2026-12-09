@@ -1,4 +1,4 @@
-import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
+import { createCanvas, GlobalFonts, type Image, loadImage } from "@napi-rs/canvas";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GraduationCap, Users3 } from "reicon-react";
@@ -93,9 +93,9 @@ async function generateOgImage(
   topicCount: number,
   examCount: number,
   contentPolicy: ContentPolicy,
-  faviconSvg: Buffer,
-  authorizedIconSvg: Buffer,
-  communityIconSvg: Buffer,
+  favicon: Image,
+  authorizedIcon: Image,
+  communityIcon: Image,
 ): Promise<Buffer> {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d")!;
@@ -116,7 +116,6 @@ async function generateOgImage(
   ctx.fillStyle = overlay;
   ctx.fillRect(0, 0, W, H);
 
-  const favicon = await loadImage(faviconSvg);
   ctx.drawImage(favicon, 1013, 45, 115, 115);
 
   ctx.textBaseline = "top";
@@ -173,9 +172,7 @@ async function generateOgImage(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const policyIcon = await loadImage(
-    hasAuthorizedExams ? authorizedIconSvg : communityIconSvg,
-  );
+  const policyIcon = hasAuthorizedExams ? authorizedIcon : communityIcon;
   ctx.drawImage(policyIcon, iconBadgeX + 4, iconBadgeY + 4, 28, 28);
   ctx.fillStyle = hasAuthorizedExams
     ? BADGE_AUTHORIZED_TEXT
@@ -204,92 +201,102 @@ async function generateOgImage(
 async function main() {
   mkdirSync(ogOutputDir, { recursive: true });
 
-  const faviconSvg = readFileSync(faviconPath);
-  const authorizedIconSvg = renderPolicyIconSvg(true);
-  const communityIconSvg = renderPolicyIconSvg(false);
+  const [favicon, authorizedIcon, communityIcon] = await Promise.all([
+    loadImage(readFileSync(faviconPath)),
+    loadImage(renderPolicyIconSvg(true)),
+    loadImage(renderPolicyIconSvg(false)),
+  ]);
 
   const entries = readdirSync(subjectsDir, { withFileTypes: true });
-  const subjectDirs = entries.filter(
-    (e) =>
-      e.isDirectory() &&
-      isHomepageSubject(e.name),
+  const subjectDirs = entries
+    .filter((e) => e.isDirectory() && isHomepageSubject(e.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  type SubjectMetaEntry = {
+    name: string;
+    icon: string;
+    questionCount: number;
+    topicCount: number;
+    examCount: number;
+    contentPolicy: ContentPolicy;
+    degree: string;
+    course: number;
+    courseCode: string;
+  };
+
+  const results = await Promise.all(
+    subjectDirs.map(async (dir) => {
+      const subjectId = dir.name;
+      const metaPath = resolve(subjectsDir, subjectId, "meta.ts");
+      const questionsPath = resolve(subjectsDir, subjectId, "questions.ts");
+
+      if (!existsSync(metaPath)) return null;
+
+      try {
+        const mod = (await import(metaPath)) as {
+          meta: {
+            id: string;
+            name: string;
+            icon: string;
+            topics: unknown[];
+            exams: unknown[];
+            contentPolicy?: ContentPolicy;
+            degree: string;
+            course: number;
+            courseCode: string;
+          };
+        };
+        const { meta } = mod;
+
+        const questionCount = countQuestions(questionsPath);
+        const contentPolicy = meta.contentPolicy ?? "community-practice";
+        const png = await generateOgImage(
+          meta.icon,
+          meta.name,
+          questionCount,
+          meta.topics.length,
+          meta.exams.length,
+          contentPolicy,
+          favicon,
+          authorizedIcon,
+          communityIcon,
+        );
+
+        const outPath = resolve(ogOutputDir, `${subjectId}.png`);
+        writeFileSync(outPath, png);
+        console.log(`  ✓ ${subjectId}.png (${meta.name})`);
+
+        const entry: SubjectMetaEntry = {
+          name: meta.name,
+          icon: meta.icon,
+          questionCount,
+          topicCount: meta.topics.length,
+          examCount: meta.exams.length,
+          contentPolicy,
+          degree: meta.degree,
+          course: meta.course,
+          courseCode: meta.courseCode,
+        };
+        return { ok: true as const, subjectId, entry };
+      } catch (err) {
+        const msg = `${subjectId}: ${err instanceof Error ? err.message : String(err)}`;
+        console.error(`  ✗ ${msg}`);
+        return { ok: false as const, msg };
+      }
+    }),
   );
 
   let generated = 0;
   const failures: string[] = [];
-  const subjectsMeta: Record<
-    string,
-    {
-      name: string;
-      icon: string;
-      questionCount: number;
-      topicCount: number;
-      examCount: number;
-      contentPolicy: ContentPolicy;
-      degree: string;
-      course: number;
-      courseCode: string;
-    }
-  > = {};
+  const subjectsMeta: Record<string, SubjectMetaEntry> = {};
 
-  for (const dir of subjectDirs) {
-    const subjectId = dir.name;
-    const metaPath = resolve(subjectsDir, subjectId, "meta.ts");
-    const questionsPath = resolve(subjectsDir, subjectId, "questions.ts");
-
-    if (!existsSync(metaPath)) continue;
-
-    try {
-      const mod = (await import(metaPath)) as {
-        meta: {
-          id: string;
-          name: string;
-          icon: string;
-          topics: unknown[];
-          exams: unknown[];
-          contentPolicy?: ContentPolicy;
-          degree: string;
-          course: number;
-          courseCode: string;
-        };
-      };
-      const { meta } = mod;
-
-      const questionCount = countQuestions(questionsPath);
-      const contentPolicy = meta.contentPolicy ?? "community-practice";
-      const png = await generateOgImage(
-        meta.icon,
-        meta.name,
-        questionCount,
-        meta.topics.length,
-        meta.exams.length,
-        contentPolicy,
-        faviconSvg,
-        authorizedIconSvg,
-        communityIconSvg,
-      );
-
-      const outPath = resolve(ogOutputDir, `${subjectId}.png`);
-      writeFileSync(outPath, png);
-      console.log(`  ✓ ${subjectId}.png (${meta.name})`);
-
-      subjectsMeta[subjectId] = {
-        name: meta.name,
-        icon: meta.icon,
-        questionCount,
-        topicCount: meta.topics.length,
-        examCount: meta.exams.length,
-        contentPolicy,
-        degree: meta.degree,
-        course: meta.course,
-        courseCode: meta.courseCode,
-      };
-
+  for (const result of results) {
+    if (!result) continue;
+    if (result.ok) {
+      subjectsMeta[result.subjectId] = result.entry;
       generated++;
-    } catch (err) {
-      const msg = `${subjectId}: ${err instanceof Error ? err.message : String(err)}`;
-      console.error(`  ✗ ${msg}`);
-      failures.push(msg);
+    } else {
+      failures.push(result.msg);
     }
   }
 

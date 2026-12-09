@@ -1,6 +1,6 @@
 # Auditoría local de rendimiento
 
-La configuración vive en `unlighthouse.config.ts` y usa Unlighthouse `0.18.0`.
+La configuración vive en `unlighthouse.config.ts` y los scripts `perf:*` ejecutan Unlighthouse `0.20.0` bajo demanda mediante `pnpm dlx` (fuera de `devDependencies` para no arrastrar Puppeteer ni Chromium a los despliegues).
 Los informes generados se guardan en `unlighthouse/runs/`, una carpeta ignorada
 por Git. Los JSON históricos que ya existen en `unlighthouse/` también se
 mantienen solo localmente.
