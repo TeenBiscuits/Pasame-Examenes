@@ -447,6 +447,14 @@ function indexToUpperLetter(idx: number): string {
 	return String.fromCharCode(65 + idx);
 }
 
+function escapeMarkdownTableCell(value: string): string {
+	return value
+		.replace(/\\/g, "\\\\")
+		.replace(/\|/g, "\\|")
+		.replace(/\n+/g, " ")
+		.trim();
+}
+
 function convertMatchingQuestion(
 	raw: DaypoRawQuestion,
 	prompt: string,
@@ -538,7 +546,7 @@ function convertMatchingQuestion(
 		"| --- | --- |",
 		...pairs.map(
 			([r, d]) =>
-				`| ${rOptions[r].replace(/\|/g, "\\|")} | ${dOptions[d].replace(/\|/g, "\\|")} |`,
+				`| ${escapeMarkdownTableCell(rOptions[r])} | ${escapeMarkdownTableCell(dOptions[d])} |`,
 		),
 	];
 	return {
