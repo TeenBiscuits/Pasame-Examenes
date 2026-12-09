@@ -36,8 +36,8 @@ pnpm exec tsx scripts/daypo_scraper.ts https://www.daypo.com/isd-udc-1.html \
 | `--points <n>` | `1` | Puntuación asignada a cada pregunta (debe ser un número mayor que `0`). |
 | `--assets-dir <dir>` | `<dir-salida>/assets` | Carpeta donde se guardan las imágenes descargadas. |
 | `--start-index <n>` | `1` | Índice inicial (base 1) para numerar los IDs, útil al añadir preguntas a un recopilatorio existente. |
-| `--dedupe` | desactivado | Omite preguntas repetidas exactas (tras normalización) dentro del propio test de Daypo. |
-| `--dedupe-against <archivo>` | — | Compara contra uno o varios `questions.ts` existentes (puede repetirse o separarse por comas) y marca las coincidencias con `repeated: true`. |
+| `--dedupe` | desactivado | Omite preguntas repetidas exactas dentro del propio test comparando contenido completo (tipo, enunciado preservando operadores, opciones/solución e identificador de imagen). |
+| `--dedupe-against <archivo>` | — | Compara contra uno o varios `questions.ts` existentes (puede repetirse o separarse por comas) por contenido completo (sin marcar preguntas con imagen) y marca las coincidencias con `repeated: true`. |
 | `--skip-existing` | desactivado | Junto con `--dedupe-against`, omite las preguntas ya presentes en lugar de marcarlas como `repeated: true`. |
 | `--keep-numbers` | desactivado | Conserva la numeración inicial de los enunciados (p. ej. `1. `) en lugar de eliminarla. |
 | `--no-images` | desactivado | Omite la descarga de imágenes aunque el test las referencie. |
@@ -53,7 +53,7 @@ Daypo codifica cada pregunta con una etiqueta `<t>` en su XML. El scraper traduc
 | `0` | Opción única (radio) | `mc` | Soporta hasta 26 opciones (`A.`–`Z.`, `correctAnswer: "a"`–`"z"`). |
 | `1` | Selección múltiple (checkbox) | `mc` | Si Daypo marca varias opciones correctas, se usa la primera letra en `correctAnswer` (por el modelo actual de corrección de `mc`) y se registra `Daypo correct options: ...` en `explanation` junto con un aviso en consola. |
 | `2` | Respuesta escrita | `text` | Las respuestas aceptadas de `<r><o>` se vuelcan como solución modelo en `correctAnswer` (unidas con ` / ` si hay varias) y `<h>` pasa a `explanation`. |
-| `3` | Emparejamiento (unir con flechas) | `matching` | Decodifica los pares `(r, d)` de `<c>`, añade la leyenda con letras (`A.`, `B.`, …) al enunciado y genera `correctAnswer` como mapa `{ elemento: "A" }`. Soporta relaciones 1:1 y N:1; si la relación es N:M o supera 26 etiquetas, hace *fallback* a una tabla Markdown en `text`. |
+| `3` | Emparejamiento (unir con flechas) | `matching` | Decodifica los pares `(r, d)` de `<c>`, añade la leyenda con letras (`A.`, `B.`, …) al enunciado y genera `correctAnswer` como mapa `{ elemento: "A" }`. Soporta relaciones 1:1 y N:1; si la relación es N:M o supera 26 etiquetas, hace *fallback* a `text` incluyendo ambas listas sin emparejar en `question` y la tabla completa en `correctAnswer`. |
 | `6` | Ordenar frase | `text` | Decodifica el orden objetivo de `<c>` (índices de 2 dígitos, convirtiendo `_` en espacio), lista los elementos desordenados en `question` y deja la secuencia correcta en `correctAnswer`. |
 | Otros (p. ej. `7`) | Zonas sobre imagen u otros formatos | *(omitido)* | Se omite de forma segura y aparece en el resumen final bajo `Unsupported`. |
 

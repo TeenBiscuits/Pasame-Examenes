@@ -273,8 +273,15 @@ function normalizeForDedupe(s: string): string {
 		.normalize("NFD")
 		.replace(/[\u0300-\u036f]/g, "")
 		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, " ")
+		// Preserve meaningful math, comparison, and code operators as distinct tokens
+		.replace(/([+\-*/=<>!%^&|~≠≤≥])/g, " $1 ")
+		.replace(/[^a-z0-9+\-*/=<>!%^&|~≠≤≥]+/g, " ")
+		.replace(/\s+/g, " ")
 		.trim();
+}
+
+function sanitizeCommentField(s: string): string {
+	return s.replace(/[\r\n\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function normalizeFilenamePart(s: string): string {
@@ -541,6 +548,13 @@ function convertMatchingQuestion(
 	}
 
 	// Many-to-many or >26 targets fallback -> clean Markdown text question
+	// Include both unpaired lists in `question` so students have full context before checking the solution.
+	const usedR = [...new Set(pairs.map(([r]) => r))].sort((a, b) => a - b);
+	const usedD = [...new Set(pairs.map(([, d]) => d))].sort((a, b) => a - b);
+	const elementsList = usedR.map((r) => `- ${rOptions[r]}`).join("\n");
+	const targetsList = usedD.map((d) => `- ${dOptions[d]}`).join("\n");
+	const fullQuestion = `${prompt}\n\n**Elementos:**\n${elementsList}\n\n**Correspondencias:**\n${targetsList}`;
+
 	const tableLines = [
 		"| Elemento | Correspondencia |",
 		"| --- | --- |",
@@ -551,7 +565,7 @@ function convertMatchingQuestion(
 	];
 	return {
 		type: "text",
-		question: prompt,
+		question: fullQuestion,
 		correctAnswer: tableLines.join("\n"),
 		explanation: hint || undefined,
 		imageId: imageId || undefined,
@@ -597,36 +611,391 @@ function convertOrderPhraseQuestion(
 	};
 }
 
-function loadExistingPrompts(files: string[]): Set<string> {
-	const prompts = new Set<string>();
+interface ExistingQuestionRecord {
+	type: string;
+	question: string;
+	options?: string[];
+	correctAnswer?: string | Record<string, string>;
+	hasImage: boolean;
+}
+
+function skipWsAndComments(src: string, start: number): number {
+	let pos = start;
+	while (pos < src.length) {
+		const ch = src[pos];
+		if (/\s/.test(ch)) {
+			pos++;
+		} else if (ch === "/" && src[pos + 1] === "/") {
+			pos += 2;
+			while (pos < src.length && src[pos] !== "\n") pos++;
+		} else if (ch === "/" && src[pos + 1] === "*") {
+			pos += 2;
+			const end = src.indexOf("*/", pos);
+			pos = end === -1 ? src.length : end + 2;
+		} else {
+			break;
+		}
+	}
+	return pos;
+}
+
+function decodeEscapeSequence(src: string, pos: number): { char: string; nextPos: number } {
+	const ch = src[pos];
+	if (ch === "n") return { char: "\n", nextPos: pos + 1 };
+	if (ch === "r") return { char: "\r", nextPos: pos + 1 };
+	if (ch === "t") return { char: "\t", nextPos: pos + 1 };
+	if (ch === "b") return { char: "\b", nextPos: pos + 1 };
+	if (ch === "f") return { char: "\f", nextPos: pos + 1 };
+	if (ch === "v") return { char: "\v", nextPos: pos + 1 };
+	if (ch === "0") return { char: "\0", nextPos: pos + 1 };
+	if (ch === "\n") return { char: "", nextPos: pos + 1 };
+	if (ch === "\r") {
+		return { char: "", nextPos: src[pos + 1] === "\n" ? pos + 2 : pos + 1 };
+	}
+	if (ch === "x" && pos + 3 <= src.length) {
+		const hex = src.slice(pos + 1, pos + 3);
+		if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+			return { char: String.fromCodePoint(Number.parseInt(hex, 16)), nextPos: pos + 3 };
+		}
+	}
+	if (ch === "u") {
+		if (src[pos + 1] === "{") {
+			const close = src.indexOf("}", pos + 2);
+			if (close !== -1) {
+				const hex = src.slice(pos + 2, close);
+				if (/^[0-9a-fA-F]+$/.test(hex)) {
+					return { char: String.fromCodePoint(Number.parseInt(hex, 16)), nextPos: close + 1 };
+				}
+			}
+		} else if (pos + 5 <= src.length) {
+			const hex = src.slice(pos + 1, pos + 5);
+			if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+				return { char: String.fromCodePoint(Number.parseInt(hex, 16)), nextPos: pos + 5 };
+			}
+		}
+	}
+	return { char: ch ?? "", nextPos: pos + 1 };
+}
+
+function readTsStringLiteral(src: string, start: number): { value: string; nextPos: number } | null {
+	const quote = src[start];
+	if (quote !== '"' && quote !== "'" && quote !== "`") return null;
+	let pos = start + 1;
+	let out = "";
+	while (pos < src.length) {
+		const ch = src[pos];
+		if (ch === "\\") {
+			if (pos + 1 >= src.length) return null;
+			const decoded = decodeEscapeSequence(src, pos + 1);
+			out += decoded.char;
+			pos = decoded.nextPos;
+			continue;
+		}
+		if (ch === quote) {
+			return { value: out, nextPos: pos + 1 };
+		}
+		// Template interpolation `${...}` -> skip safely rather than corrupting
+		if (quote === "`" && ch === "$" && src[pos + 1] === "{") {
+			return null;
+		}
+		out += ch;
+		pos++;
+	}
+	return null;
+}
+
+function readTsStringExpr(src: string, start: number): { value: string; nextPos: number } | null {
+	let pos = skipWsAndComments(src, start);
+	const first = readTsStringLiteral(src, pos);
+	if (!first) return null;
+	let combined = first.value;
+	pos = skipWsAndComments(src, first.nextPos);
+	while (src[pos] === "+") {
+		const nextStart = skipWsAndComments(src, pos + 1);
+		const nextLit = readTsStringLiteral(src, nextStart);
+		if (!nextLit) break;
+		combined += nextLit.value;
+		pos = skipWsAndComments(src, nextLit.nextPos);
+	}
+	return { value: combined, nextPos: pos };
+}
+
+function readTsStringArray(src: string, start: number): { values: string[]; nextPos: number } | null {
+	let pos = skipWsAndComments(src, start);
+	if (src[pos] !== "[") return null;
+	pos++;
+	const values: string[] = [];
+	while (pos < src.length) {
+		pos = skipWsAndComments(src, pos);
+		if (src[pos] === "]") return { values, nextPos: pos + 1 };
+		const str = readTsStringExpr(src, pos);
+		if (!str) return null;
+		values.push(str.value);
+		pos = skipWsAndComments(src, str.nextPos);
+		if (src[pos] === ",") pos++;
+	}
+	return null;
+}
+
+function readTsStringRecord(src: string, start: number): { value: Record<string, string>; nextPos: number } | null {
+	let pos = skipWsAndComments(src, start);
+	if (src[pos] !== "{") return null;
+	pos++;
+	const record: Record<string, string> = {};
+	while (pos < src.length) {
+		pos = skipWsAndComments(src, pos);
+		if (src[pos] === "}") return { value: record, nextPos: pos + 1 };
+		let key: string;
+		const keyLit = readTsStringLiteral(src, pos);
+		if (keyLit) {
+			key = keyLit.value;
+			pos = keyLit.nextPos;
+		} else {
+			const identMatch = /^[A-Za-z_$][A-Za-z0-9_$]*/.exec(src.slice(pos));
+			if (!identMatch) return null;
+			key = identMatch[0];
+			pos += key.length;
+		}
+		pos = skipWsAndComments(src, pos);
+		if (src[pos] !== ":") return null;
+		const valLit = readTsStringExpr(src, pos + 1);
+		if (!valLit) return null;
+		record[key] = valLit.value;
+		pos = skipWsAndComments(src, valLit.nextPos);
+		if (src[pos] === ",") pos++;
+	}
+	return null;
+}
+
+function skipTsValue(src: string, start: number): number {
+	let pos = skipWsAndComments(src, start);
+	let depthBrace = 0;
+	let depthBracket = 0;
+	let depthParen = 0;
+	while (pos < src.length) {
+		const ch = src[pos];
+		if (ch === "/" && (src[pos + 1] === "/" || src[pos + 1] === "*")) {
+			pos = skipWsAndComments(src, pos);
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === "`") {
+			const lit = readTsStringLiteral(src, pos);
+			if (lit) {
+				pos = lit.nextPos;
+				continue;
+			}
+			// Fallback scan if template contains `${...}`
+			const quote = ch;
+			pos++;
+			while (pos < src.length) {
+				if (src[pos] === "\\") {
+					pos += 2;
+					continue;
+				}
+				if (src[pos] === quote) {
+					pos++;
+					break;
+				}
+				pos++;
+			}
+			continue;
+		}
+		if (ch === "{") depthBrace++;
+		else if (ch === "}") {
+			if (depthBrace === 0 && depthBracket === 0 && depthParen === 0) return pos;
+			depthBrace--;
+		} else if (ch === "[") depthBracket++;
+		else if (ch === "]") {
+			if (depthBracket === 0) return pos;
+			depthBracket--;
+		} else if (ch === "(") depthParen++;
+		else if (ch === ")") {
+			if (depthParen === 0) return pos;
+			depthParen--;
+		} else if (ch === "," && depthBrace === 0 && depthBracket === 0 && depthParen === 0) {
+			return pos;
+		}
+		pos++;
+	}
+	return pos;
+}
+
+function parseQuestionsArrayFromTs(src: string): ExistingQuestionRecord[] {
+	const results: ExistingQuestionRecord[] = [];
+	const exportMatch = /export\s+const\s+questions(?:\s*:\s*[^=]+)?\s*=\s*\[/.exec(src);
+	if (!exportMatch) return results;
+
+	let pos = exportMatch.index + exportMatch[0].length;
+	while (pos < src.length) {
+		pos = skipWsAndComments(src, pos);
+		if (pos >= src.length || src[pos] === "]") break;
+		if (src[pos] !== "{") {
+			pos++;
+			continue;
+		}
+
+		// Parse one question object literal
+		pos++;
+		let type = "";
+		let question = "";
+		let options: string[] | undefined;
+		let correctAnswer: string | Record<string, string> | undefined;
+		let hasImage = false;
+
+		while (pos < src.length) {
+			pos = skipWsAndComments(src, pos);
+			if (pos >= src.length || src[pos] === "}") {
+				pos++;
+				break;
+			}
+			let propName = "";
+			const propLit = readTsStringLiteral(src, pos);
+			if (propLit) {
+				propName = propLit.value;
+				pos = propLit.nextPos;
+			} else {
+				const identMatch = /^[A-Za-z_$][A-Za-z0-9_$]*/.exec(src.slice(pos));
+				if (!identMatch) {
+					pos = skipTsValue(src, pos) + 1;
+					continue;
+				}
+				propName = identMatch[0];
+				pos += propName.length;
+			}
+
+			pos = skipWsAndComments(src, pos);
+			if (src[pos] !== ":") {
+				pos = skipTsValue(src, pos);
+				if (src[pos] === ",") pos++;
+				continue;
+			}
+			const valStart = skipWsAndComments(src, pos + 1);
+
+			if (propName === "type") {
+				const parsed = readTsStringExpr(src, valStart);
+				if (parsed) {
+					type = parsed.value;
+					pos = parsed.nextPos;
+				} else {
+					pos = skipTsValue(src, valStart);
+				}
+			} else if (propName === "question") {
+				const parsed = readTsStringExpr(src, valStart);
+				if (parsed) {
+					question = parsed.value;
+					pos = parsed.nextPos;
+				} else {
+					pos = skipTsValue(src, valStart);
+				}
+			} else if (propName === "options") {
+				const parsed = readTsStringArray(src, valStart);
+				if (parsed) {
+					options = parsed.values;
+					pos = parsed.nextPos;
+				} else {
+					pos = skipTsValue(src, valStart);
+				}
+			} else if (propName === "correctAnswer") {
+				const parsedStr = readTsStringExpr(src, valStart);
+				if (parsedStr) {
+					correctAnswer = parsedStr.value;
+					pos = parsedStr.nextPos;
+				} else {
+					const parsedRec = readTsStringRecord(src, valStart);
+					if (parsedRec) {
+						correctAnswer = parsedRec.value;
+						pos = parsedRec.nextPos;
+					} else {
+						pos = skipTsValue(src, valStart);
+					}
+				}
+			} else if (propName === "image") {
+				hasImage = true;
+				pos = skipTsValue(src, valStart);
+			} else {
+				pos = skipTsValue(src, valStart);
+			}
+
+			pos = skipWsAndComments(src, pos);
+			if (src[pos] === ",") pos++;
+		}
+
+		if (question) {
+			results.push({ type: type || "mc", question, options, correctAnswer, hasImage });
+		}
+
+		pos = skipWsAndComments(src, pos);
+		if (src[pos] === ",") pos++;
+	}
+
+	return results;
+}
+
+function buildQuestionSignature(
+	q: {
+		type: string;
+		question: string;
+		options?: string[];
+		correctAnswer?: string | Record<string, string>;
+		imageId?: string;
+	},
+	options: { includeImageId: boolean },
+): string | null {
+	const normPrompt = normalizeForDedupe(q.question);
+	if (normPrompt.length < 5 && (!q.options || q.options.length === 0)) {
+		return null;
+	}
+
+	const parts: string[] = [q.type, normPrompt];
+
+	if (q.type === "mc" && q.options && q.options.length > 0) {
+		const normOpts = q.options
+			.map((o) => normalizeForDedupe(o.replace(/^[a-zA-Z][.)]\s*/, "")))
+			.sort();
+		parts.push(`opts:${normOpts.join("§")}`);
+	} else if (
+		q.type === "matching" &&
+		q.correctAnswer &&
+		typeof q.correctAnswer === "object"
+	) {
+		const pairs = Object.entries(q.correctAnswer)
+			.map(([k, v]) => `${normalizeForDedupe(k)}=${normalizeForDedupe(v)}`)
+			.sort();
+		parts.push(`map:${pairs.join("§")}`);
+	} else if (typeof q.correctAnswer === "string" && q.correctAnswer.trim()) {
+		parts.push(`ans:${normalizeForDedupe(q.correctAnswer)}`);
+	}
+
+	if (options.includeImageId) {
+		parts.push(`img:${q.imageId ?? ""}`);
+	}
+
+	return parts.join("||");
+}
+
+function loadExistingSignatures(files: string[]): Set<string> {
+	const signatures = new Set<string>();
 	for (const file of files) {
 		const abs = resolve(file);
 		if (!existsSync(abs)) {
 			throw new Error(`--dedupe-against file not found: ${abs}`);
 		}
 		const content = readFileSync(abs, "utf-8");
-		// Match double-quoted JSON-like strings and single-line/multiline template literals
-		for (const m of content.matchAll(/question:\s*("(?:[^"\\]|\\.)*")/g)) {
-			try {
-				const parsed = JSON.parse(m[1]) as string;
-				const norm = normalizeForDedupe(parsed);
-				if (norm.length >= 10) prompts.add(norm);
-			} catch {
-				// ignore unparseable snippet
-			}
-		}
-		for (const m of content.matchAll(/question:\s*`([^`]*)`/g)) {
-			const norm = normalizeForDedupe(m[1]);
-			if (norm.length >= 10) prompts.add(norm);
+		const existing = parseQuestionsArrayFromTs(content);
+		for (const q of existing) {
+			// Image-dependent questions cannot be safely matched by text alone across sources
+			if (q.hasImage) continue;
+			const sig = buildQuestionSignature(q, { includeImageId: false });
+			if (sig) signatures.add(sig);
 		}
 	}
-	return prompts;
+	return signatures;
 }
 
 function convertQuestions(
 	test: DaypoTest,
 	opts: CliOptions,
-	existingPrompts: Set<string>,
+	existingSignatures: Set<string>,
 ): { questions: ConvertedQuestion[]; stats: ConversionStats } {
 	const stats: ConversionStats = {
 		totalRaw: test.questions.length,
@@ -727,33 +1096,31 @@ function convertQuestions(
 			continue;
 		}
 
-		// Internal duplicate check (normalized prompt + options for MC)
-		const dedupeKey =
-			item.type === "mc" && item.options
-				? `${normalizeForDedupe(item.question)}||${item.options.map((o) => normalizeForDedupe(o.replace(/^[A-Z]\.\s*/, ""))).join("|")}`
-				: normalizeForDedupe(item.question);
-
-		if (dedupeKey.length >= 10) {
-			if (seenNormalized.has(dedupeKey)) {
+		// Internal duplicate check compares full content (type + prompt + options/answer + imageId)
+		const internalSig = buildQuestionSignature(item, { includeImageId: true });
+		if (internalSig) {
+			if (seenNormalized.has(internalSig)) {
 				stats.internalDuplicatesFound++;
 				if (opts.dedupe) {
 					stats.internalDuplicatesDropped++;
 					continue;
 				}
 			} else {
-				seenNormalized.add(dedupeKey);
+				seenNormalized.add(internalSig);
 			}
 		}
 
-		// Overlap check against existing subject questions
-		const normPrompt = normalizeForDedupe(item.question);
-		if (normPrompt.length >= 10 && existingPrompts.has(normPrompt)) {
-			stats.existingMatchesFound++;
-			if (opts.skipExisting) {
-				stats.existingMatchesSkipped++;
-				continue;
+		// Overlap check against existing subject questions compares full content and skips image questions
+		if (!item.imageId && existingSignatures.size > 0) {
+			const externalSig = buildQuestionSignature(item, { includeImageId: false });
+			if (externalSig && existingSignatures.has(externalSig)) {
+				stats.existingMatchesFound++;
+				if (opts.skipExisting) {
+					stats.existingMatchesSkipped++;
+					continue;
+				}
+				item.repeated = true;
 			}
-			item.repeated = true;
 		}
 
 		if (item.explanation) stats.hintCount++;
@@ -872,11 +1239,16 @@ function buildTsOutput(
 	const typesImport = resolveImportPath(outPath, "src/data/types.ts", "../../data/types");
 	const imageImport = resolveImportPath(outPath, "src/lib/image.ts", "../../lib/image");
 
+	const safeUrl = sanitizeCommentField(test.url);
+	const safeTitle = sanitizeCommentField(test.title);
+	const safeAuthor = sanitizeCommentField(test.author);
+	const safeDate = sanitizeCommentField(test.dateModified);
+
 	const lines: string[] = [];
-	lines.push(`// Source: ${test.url} (ntest=${test.ntest})`);
-	if (test.title || test.author) {
+	lines.push(`// Source: ${safeUrl} (ntest=${test.ntest})`);
+	if (safeTitle || safeAuthor) {
 		lines.push(
-			`// Title: ${test.title || "(untitled)"}${test.author ? ` · Author: ${test.author}` : ""}${test.dateModified ? ` · Updated: ${test.dateModified}` : ""}`,
+			`// Title: ${safeTitle || "(untitled)"}${safeAuthor ? ` · Author: ${safeAuthor}` : ""}${safeDate ? ` · Updated: ${safeDate}` : ""}`,
 		);
 	}
 
@@ -1038,8 +1410,8 @@ async function main(): Promise<void> {
 		dateModified: pageMeta.dateModified,
 	});
 
-	const existingPrompts = loadExistingPrompts(opts.dedupeAgainst);
-	const { questions, stats } = convertQuestions(test, opts, existingPrompts);
+	const existingSignatures = loadExistingSignatures(opts.dedupeAgainst);
+	const { questions, stats } = convertQuestions(test, opts, existingSignatures);
 
 	printSummary(test, stats);
 

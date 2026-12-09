@@ -9,7 +9,7 @@ Fecha de revisión: 9 de diciembre de 2026.
 
 - **Total de tests únicos encontrados (deduplicados por `ntest`):** **213** (198 confirmados de la FIC/UDC + 15 probables cuyo temario coincide con la FIC pero sin etiqueta explícita `FIC/UDC`).
 - **Volumen bruto total:** **13.050 preguntas** repartidas en **32 asignaturas** (9 ya existentes en Pásame Exámenes + 22 nuevas del GEI + bloque del Máster MUNICS).
-- **Distribución por calidad:** **104 de calidad A** (prioritarios) · **61 de calidad B** (recomendables) · **36 de calidad C** (revisar/limpiar) · **12 de calidad D** (descartar).
+- **Distribución por calidad:** **108 de calidad A** (prioritarios) · **65 de calidad B** (recomendables) · **29 de calidad C** (revisar/limpiar) · **11 de calidad D** (descartar).
 - **Asignaturas ya presentes en el repo sin tests encontrados en Daypo (4):** `calculo` (Cálculo), `cepe` (Concorrencia e Paralelismo), `ece` (Estrutura de Computadores) y `pei` (Programación Integrativa).
 - **Incidencia detectada en el repo actual:** `https://www.daypo.com/redes-udc.html` (en [meta.ts](../../src/subjects/redes/meta.ts)) comparte exactamente el mismo `ntest=1119871` que `redes-udc-legacy.html` (el autor *Viva Cristo Rey* lo renombró a *LEGACY*).
 
@@ -17,13 +17,13 @@ Fecha de revisión: 9 de diciembre de 2026.
 
 | Nota | Criterio | Qué significa para Pásame Exámenes |
 | :---: | :--- | :--- |
-| **A** | ≥ 30 preg., 0 defectos graves, baja duplicación interna (≤ 10%), 100% MC compatible con el scraper, enunciados claros y exámenes/recopilatorios consolidados. | **Prioritario:** candidato directo a importar (deduplicando frente a lo ya existente). |
-| **B** | Buen contenido FIC, pero más corto (18–29 preg.), mayoría V/F, generado por IA o con multirrespuesta / algún duplicado moderado. | **Recomendable:** útil para complementar o abrir asignatura revisando detalles menores. |
-| **C** | Defectos notables: versión antigua (`v2024`/`LEGACY`), ≥ 20% preguntas no-MC que [daypo_scraper.ts](../../scripts/daypo_scraper.ts) omite, ≥ 20% duplicadas internas, muchos enunciados cortos/vacíos, tildes LaTeX rotas (`´a`/`´ı`) o tono informal/meme. | **Revisar / Limpiar** antes de importar (o sustituir por una alternativa de calidad A/B). |
-| **D** | < 12 preguntas, > 50% no-MC/roto o sin valor añadido suficiente. | **Descartar.** |
+| **A** | ≥ 30 preg., 0 defectos graves, baja repetición interna (≤ 10%), 100% compatible con [daypo_scraper.ts](../../scripts/daypo_scraper.ts) (tipos `0`, `1`, `2`, `3` y `6`), enunciados claros y exámenes/recopilatorios consolidados. | **Prioritario:** candidato directo a importar (deduplicando frente a lo ya existente). |
+| **B** | Buen contenido FIC, pero más corto (18–29 preg.), mayoría V/F, generado por IA o con multirrespuesta / alguna repetición moderada. | **Recomendable:** útil para complementar o abrir asignatura revisando detalles menores. |
+| **C** | Defectos notables: versión antigua (`v2024`/`LEGACY`), ≥ 20% tipos no soportados por el scraper, ≥ 20% repeticiones internas, ≥ 10% enunciados cortos/vacíos, preguntas sin respuesta marcada o tono informal/meme. | **Revisar / Limpiar** antes de importar (o sustituir por una alternativa de calidad A/B). |
+| **D** | < 12 preguntas, > 50% tipos no soportados o sin valor añadido suficiente. | **Descartar.** |
 
 > [!IMPORTANT]
-> Las notas `no-MC` de las tablas indican preguntas de Daypo de tipo `2` (respuesta escrita), `3` (emparejamiento) o `6` (ordenar frase). La versión mejorada de [daypo_scraper.ts](../../scripts/daypo_scraper.ts) ya convierte automáticamente estos tipos a `text` y `matching` (ver guía de uso en [daypo-scraper.md](../content/daypo-scraper.md)). En preguntas multirrespuesta (`type="1"` con varias respuestas correctas), como `mc` en Pásame Exámenes evalúa una única letra, el scraper conserva la primera opción correcta y documenta todas las opciones correctas en `explanation` para su revisión.
+> [daypo_scraper.ts](../../scripts/daypo_scraper.ts) convierte automáticamente todos los tipos presentes en este catálogo (`0`/`1` → `mc`, `2` → `text`, `3` → `matching`, `6` → `text`) y repara tildes rotas procedentes de PDF/LaTeX (`´a`/`´ı` → `á`/`í`); ver guía de uso en [daypo-scraper.md](../content/daypo-scraper.md). En preguntas multirrespuesta (`type="1"` con varias opciones correctas), como `mc` en Pásame Exámenes evalúa una única letra, el scraper conserva la primera opción correcta y documenta todas las opciones correctas en `explanation` para su revisión.
 
 ## 2. Mejores oportunidades de incorporación (Top Picks)
 
@@ -37,7 +37,7 @@ Fecha de revisión: 9 de diciembre de 2026.
 7. **Bases de Datos (`bede`, hoy 124 preg.):** [`BBDD - UDC` (80 preg., Viva Cristo Rey, 0% solape exacto)](https://www.daypo.com/bbdd-udc.html).
 
 ### Nuevas asignaturas FIC listas para abrir (mejor relación volumen/calidad)
-1. **LSI (Obrigatoria de 3º — mayor demanda):** [`LSI - Seguridad (v2025)` (165 preg., 146 con explicación)](https://www.daypo.com/lsi-seguridad-v2025.html) + [`LSI - Legislación (v2025)` (60 preg., 59 con explicación)](https://www.daypo.com/lsi-legislacion-v2025.html) de Daniel Barbeyto Torres, complementables con [`Repaso_LSI` (120 preg., 49 explicaciones)](https://www.daypo.com/repaso-lsi.html) y [`LSI - (Seguridad + Legislación)` (278 preg.)](https://www.daypo.com/lsi-seguridad-legislacion.html).
+1. **LSI (Obrigatoria de 3º — mayor demanda):** [`LSI - Seguridad (v2025)` (165 preg., 146 con explicación)](https://www.daypo.com/lsi-seguridad-v2025.html) + [`LSI - Legislación (v2025)` (60 preg., 59 con explicación)](https://www.daypo.com/lsi-legislacion-v2025.html) de Daniel Barbeyto Torres, complementables con [`LSI DEFINITIVO` (389 preg., 266 MC + 123 texto)](https://www.daypo.com/lsi-definitivo.html), [`Repaso_LSI` (120 preg., 49 explicaciones)](https://www.daypo.com/repaso-lsi.html) y [`LSI - (Seguridad + Legislación)` (278 preg.)](https://www.daypo.com/lsi-seguridad-legislacion.html).
 2. **Deseño de Redes (DR — Mención TI):** [`RECOPILATORIO DR` (157 preg.)](https://www.daypo.com/recopilatorio-dr.html) + serie por temas de Daniel Barbeyto (`DR - T1` a `T4`, 138 preg.) + [`DR1` (75)](https://www.daypo.com/35181.html) / [`DR2` (80)](https://www.daypo.com/601656.html).
 3. **Servizos Multimedia (SM — Mención TI):** [`Concurso 4` (87)](https://www.daypo.com/concurso-4-1.html) + [`SM VoIP` (85)](https://www.daypo.com/sm-voip.html) + [`Imagen` (75)](https://www.daypo.com/imagen-30.html) + [`SM - Final` (60)](https://www.daypo.com/sm-final.html) + [`asterisk` (41)](https://www.daypo.com/asterisk-1.html) + [`Preguntas Parte A` (34)](https://www.daypo.com/preguntas-parte.html) + [`RTP/RTCP` (32)](https://www.daypo.com/preguntas-rtp-rtcp.html) + [`H323` (30)](https://www.daypo.com/h323.html).
 4. **Aprendizaxe Automática (AA — Computación):** [`AA - UDC` (275 preg., 30 explicaciones)](https://www.daypo.com/aa-udc.html) + [`AA 2024/2025 FIC` (44 preg.)](https://www.daypo.com/aa-2024-2025-fic.html) + [`Aprendizaje Automático` (40 preg.)](https://www.daypo.com/aprendizaje-automatico.html).
@@ -196,11 +196,11 @@ Fecha de revisión: 9 de diciembre de 2026.
 | :---: | :--- | :---: | :--- | :---: | :--- | :--- |
 | **A** | [LSI - Seguridad (v2025)](https://www.daypo.com/lsi-seguridad-v2025.html) | 165 | Daniel Barbeyto Torres | 2025/06/30 | Prioritario | 146 explicaciones |
 | **A** | [LSI - Legislación (v2025)](https://www.daypo.com/lsi-legislacion-v2025.html) | 60 | Daniel Barbeyto Torres | 2025/06/30 | Prioritario | 59 explicaciones |
+| B | [LSI DEFINITIVO](https://www.daypo.com/lsi-definitivo.html) | 389 | F.V.S | 2024/07/07 | Recomendable | 125 explicaciones · 89 de texto · 34 emparejamiento · 1 multirrespuesta · 10 dup. internas · 24 enunc. cortos/vacíos |
 | B | [Repaso_LSI](https://www.daypo.com/repaso-lsi.html) | 120 | Gonzoo | 2024/01/24 | Recomendable | 49 explicaciones · 11 enunc. cortos/vacíos |
 | B | [LSI](https://www.daypo.com/337503.html) | 94 | Chas | 2018/07/03 | Recomendable | 8 explicaciones · 6 dup. internas · 9 enunc. cortos/vacíos |
 | B | [Preguntas LSI](https://www.daypo.com/preguntas-lsi-1.html) | 30 | anónimo | 2024/01/22 | Recomendable | 2 explicaciones · 2 enunc. cortos/vacíos |
 | B | [lsi enero 22](https://www.daypo.com/lsi-enero-22.html) | 28 | n1n0 | 2024/01/23 | Recomendable | 23 explicaciones · 2 enunc. cortos/vacíos |
-| C | [LSI DEFINITIVO](https://www.daypo.com/lsi-definitivo.html) | 389 | F.V.S | 2024/07/07 | Revisar / Limpiar | 125 explicaciones · 1 multirrespuesta · 123 no-MC (scraper omite) · 10 dup. internas · 24 enunc. cortos/vacíos |
 | C | [LSI - (Seguridad + Legislación)](https://www.daypo.com/lsi-seguridad-legislacion.html) | 278 | Viva Cristo Rey | 2026/01/14 | Revisar / Limpiar | 9 explicaciones · 38 enunc. cortos/vacíos |
 | C | [LSI - Seguridad (v2024)](https://www.daypo.com/lsi-seguridad-v2024.html) | 136 | Daniel Barbeyto Torres | 2025/06/30 | Sustituido | Versión antigua/legacy · 6 explicaciones · 7 dup. internas · 12 enunc. cortos/vacíos |
 | C | [LSI MegaMix 3.14 HD Thrice Upon A Time Collection - Redux](https://www.daypo.com/lsi-megamix-3-14-hd-thrice-upon-time-collection-redux.html) | 123 | Nino | 2023/01/17 | Revisar / Limpiar | 14 explicaciones · 3 dup. internas · 19 enunc. cortos/vacíos |
@@ -208,7 +208,7 @@ Fecha de revisión: 9 de diciembre de 2026.
 | C | [LSI 2016](https://www.daypo.com/lsi-2016.html) | 22 | Jennifer | 2018/06/20 | Revisar / Limpiar | 3 enunc. cortos/vacíos |
 | C | [LSI - Legislación (v2024)](https://www.daypo.com/lsi-legislacion-v2024.html) | 17 | Daniel Barbeyto Torres | 2025/06/30 | Sustituido | Versión antigua/legacy · 1 explicación |
 | D | [LSI 2017](https://www.daypo.com/lsi-2017.html) | 11 | Jennifer | 2018/06/21 | Descartar | 2 enunc. cortos/vacíos |
-| D | [TOP 10 OWASP 2021](https://www.daypo.com/top-10-owasp-2021.html) | 1 | Anonymous | 2026/01/14 | Descartar | 1 no-MC (scraper omite) |
+| D | [TOP 10 OWASP 2021](https://www.daypo.com/top-10-owasp-2021.html) | 1 | Anonymous | 2026/01/14 | Descartar | 1 emparejamiento |
 
 ### Seguridade nos Sistemas Informáticos (SSI) — 3º/4º GEI — Mención TI
 **En Daypo:** 13 tests (716 preguntas brutas)
@@ -225,9 +225,9 @@ Fecha de revisión: 9 de diciembre de 2026.
 | **A** | ⚠️ [SSI](https://www.daypo.com/144983.html) | 63 | mESI | 2025/11/03 | Verificar origen | Sin incidencias |
 | **A** | ⚠️ [SSI - Examen finales](https://www.daypo.com/ssi-examen-finales.html) | 50 | Aacosta | 2026/02/21 | Verificar origen | 49 explicaciones |
 | **A** | ⚠️ [SSI-2](https://www.daypo.com/ssi-2.html) | 50 | BRR | 2024/11/04 | Verificar origen | Sin incidencias |
+| **A** | ⚠️ [SSI](https://www.daypo.com/977173.html) | 47 | . | 2025/07/31 | Verificar origen | 7 explicaciones · 4 de texto · 6 emparejamiento |
 | **A** | ⚠️ [SSI-1](https://www.daypo.com/ssi-1.html) | 30 | brr | 2024/11/04 | Verificar origen | Sin incidencias |
 | B | ⚠️ [SSI : Temas 1 y 2](https://www.daypo.com/ssi-temas-1-2.html) | 20 | Joey | 2020/11/05 | Verificar origen | Sin incidencias |
-| C | ⚠️ [SSI](https://www.daypo.com/977173.html) | 47 | . | 2025/07/31 | Revisar/Descartar | 7 explicaciones · 10 no-MC (scraper omite) |
 
 ### Aprendizaxe Automática (AA) — 3º/4º GEI — Mención Computación
 **En Daypo:** 5 tests (664 preguntas brutas)
@@ -252,7 +252,7 @@ Fecha de revisión: 9 de diciembre de 2026.
 | **A** | [TEST DR FIC](https://www.daypo.com/dr-fic.html) | 63 | Brais | 2024/01/19 | Prioritario | 12 imágenes · 5 dup. internas |
 | **A** | [DR - T1](https://www.daypo.com/dr-t1.html) | 37 | Daniel Barbeyto Torres | 2026/01/04 | Prioritario | Sin incidencias |
 | **A** | [DR - T2](https://www.daypo.com/dr-t2.html) | 33 | Daniel Barbeyto Torres | 2026/01/06 | Prioritario | 2 explicaciones |
-| B | [Diseño de redes (examen 1) -  UDC](https://www.daypo.com/diseno-redes-examen-1-udc.html) | 29 | Victor | 2020/11/10 | Recomendable | 6 explicaciones · 1 multirrespuesta · 1 no-MC (scraper omite) |
+| B | [Diseño de redes (examen 1) -  UDC](https://www.daypo.com/diseno-redes-examen-1-udc.html) | 29 | Victor | 2020/11/10 | Recomendable | 6 explicaciones · 1 emparejamiento · 1 multirrespuesta |
 | B | [DR - T4](https://www.daypo.com/dr-t4.html) | 25 | Daniel Barbeyto Torres | 2026/01/02 | Recomendable | Sin incidencias |
 | C | [DR - T3](https://www.daypo.com/dr-t3.html) | 43 | Daniel Barbeyto Torres | 2026/01/04 | Revisar / Limpiar | 13 imágenes · 9 dup. internas |
 
@@ -264,16 +264,16 @@ Fecha de revisión: 9 de diciembre de 2026.
 | **A** | [Concurso 4](https://www.daypo.com/concurso-4-1.html) | 87 | Iago | 2026/05/13 | Prioritario | Sin incidencias |
 | **A** | [SM VoIP](https://www.daypo.com/sm-voip.html) | 85 | Rita Pardo | 2026/03/25 | Prioritario | 5 explicaciones |
 | **A** | [Imagen](https://www.daypo.com/imagen-30.html) | 75 | SM | 2026/04/22 | Prioritario | Sin incidencias |
+| **A** | [SM - Final](https://www.daypo.com/sm-final.html) | 60 | Daniel Barbeyto Torres | 2025/06/30 | Prioritario | 2 explicaciones · 6 de texto · 1 multirrespuesta · 4 dup. internas |
 | **A** | [asterisk](https://www.daypo.com/asterisk-1.html) | 41 | asedf | 2026/06/30 | Prioritario | Sin incidencias |
 | **A** | [Preguntas Parte A](https://www.daypo.com/preguntas-parte.html) | 34 | Iago | 2026/03/26 | Prioritario | Sin incidencias |
 | **A** | [Preguntas RTP y RTCP](https://www.daypo.com/preguntas-rtp-rtcp.html) | 32 | Iago | 2026/02/26 | Prioritario | Sin incidencias |
 | **A** | [H323](https://www.daypo.com/h323.html) | 30 | moha | 2026/02/26 | Prioritario | Sin incidencias |
-| B | [Test SM fic](https://www.daypo.com/sm-fic.html) | 68 | Brais | 2024/01/16 | Recomendable | 1 multirrespuesta · 5 no-MC (scraper omite) · 10 dup. internas |
-| B | [SM - Final](https://www.daypo.com/sm-final.html) | 60 | Daniel Barbeyto Torres | 2025/06/30 | Recomendable | 2 explicaciones · 1 multirrespuesta · 6 no-MC (scraper omite) · 4 dup. internas |
-| B | [SM_2021](https://www.daypo.com/sm-2021.html) | 25 | anonimoFIC | 2024/01/12 | Recomendable | 2 no-MC (scraper omite) |
-| C | [SM_2015](https://www.daypo.com/sm-2015.html) | 30 | anonimoFIC | 2024/01/16 | Revisar / Limpiar | 1 multirrespuesta · 5 no-MC (scraper omite) · 8 dup. internas |
-| C | [SM_2019](https://www.daypo.com/sm-2019.html) | 25 | anonimoFIC | 2024/01/16 | Revisar / Limpiar | 1 multirrespuesta · 6 no-MC (scraper omite) |
-| C | [SM_2017](https://www.daypo.com/sm-2017.html) | 25 | anonimoFIC | 2024/01/17 | Revisar / Limpiar | 1 multirrespuesta · 6 no-MC (scraper omite) |
+| B | [Test SM fic](https://www.daypo.com/sm-fic.html) | 68 | Brais | 2024/01/16 | Recomendable | 5 de texto · 1 multirrespuesta · 10 dup. internas |
+| B | [SM_2021](https://www.daypo.com/sm-2021.html) | 25 | anonimoFIC | 2024/01/12 | Recomendable | 2 de texto |
+| B | [SM_2019](https://www.daypo.com/sm-2019.html) | 25 | anonimoFIC | 2024/01/16 | Recomendable | 6 de texto · 1 multirrespuesta |
+| B | [SM_2017](https://www.daypo.com/sm-2017.html) | 25 | anonimoFIC | 2024/01/17 | Recomendable | 6 de texto · 1 multirrespuesta |
+| C | [SM_2015](https://www.daypo.com/sm-2015.html) | 30 | anonimoFIC | 2024/01/16 | Revisar / Limpiar | 5 de texto · 1 multirrespuesta · 8 dup. internas |
 
 ### Calidade na Xestión TIC (CXT) — 3º/4º GEI — Mención TI
 **En Daypo:** 5 tests (489 preguntas brutas)
@@ -348,10 +348,10 @@ Fecha de revisión: 9 de diciembre de 2026.
 | Calidad | Título | Preg. | Autor | Fecha | Acción | Notas de calidad / compatibilidad |
 | :---: | :--- | :---: | :--- | :---: | :--- | :--- |
 | **A** | [MAD Fic UDC](https://www.daypo.com/mad-fic-udc.html) | 114 | EU | 2025/01/19 | Prioritario | 9 explicaciones · 6 imágenes |
-| B | [Examen de MaD Tema 2 C sharp](https://www.daypo.com/examen-mad-tema-2-c-sharp.html) | 50 | F.V.S | 2025/01/16 | Recomendable | 1 explicación · 6 no-MC (scraper omite) |
-| B | [Examen de MaD Tema 1](https://www.daypo.com/examen-mad-tema-1.html) | 33 | F.V.S | 2025/01/20 | Recomendable | 3 no-MC (scraper omite) · 3 dup. internas |
-| D | [MAD FIC EXAMEN - all stars - mandanga style](https://www.daypo.com/mad-fic-examen-all-stars-mandanga-style.html) | 18 | nobita nobi ft. Amador Rivas | 2025/06/29 | Descartar | 2 explicaciones · 2 no-MC (scraper omite) · Tono informal/meme |
-| D | [MAD fic tema 5, 6 y 7](https://www.daypo.com/mad-fic-tema-5-6-7.html) | 12 | ROJUUU | 2025/06/28 | Descartar | 1 no-MC (scraper omite) · Tono informal/meme |
+| B | [Examen de MaD Tema 2 C sharp](https://www.daypo.com/examen-mad-tema-2-c-sharp.html) | 50 | F.V.S | 2025/01/16 | Recomendable | 1 explicación · 6 emparejamiento |
+| B | [Examen de MaD Tema 1](https://www.daypo.com/examen-mad-tema-1.html) | 33 | F.V.S | 2025/01/20 | Recomendable | 3 emparejamiento · 3 dup. internas |
+| D | [MAD FIC EXAMEN - all stars - mandanga style](https://www.daypo.com/mad-fic-examen-all-stars-mandanga-style.html) | 18 | nobita nobi ft. Amador Rivas | 2025/06/29 | Descartar | 2 explicaciones · 2 emparejamiento · Tono informal/meme |
+| D | [MAD fic tema 5, 6 y 7](https://www.daypo.com/mad-fic-tema-5-6-7.html) | 12 | ROJUUU | 2025/06/28 | Descartar | 1 emparejamiento · Tono informal/meme |
 
 ### Administración de Redes (AR) — 3º/4º GEI — Mención TI
 **En Daypo:** 5 tests (193 preguntas brutas)
@@ -372,7 +372,7 @@ Fecha de revisión: 9 de diciembre de 2026.
 | **A** | [CSI - Final](https://www.daypo.com/csi-final.html) | 61 | Daniel Barbeyto Torres | 2025/06/30 | Prioritario | 1 explicación |
 | **A** | [CSI - T1](https://www.daypo.com/csi-t1.html) | 47 | Daniel Barbeyto Torres | 2025/06/30 | Prioritario | 1 explicación |
 | **A** | [REPASO CSI](https://www.daypo.com/repaso-csi.html) | 42 | Gonzoo | 2025/05/20 | Prioritario | Sin incidencias |
-| C | [CALIDAD EN SISTEMAS DE INFORMACIÓN (CSI)](https://www.daypo.com/calidad-sistemas-informacion-csi.html) | 19 | Manuel Noya | 2025/05/13 | Revisar / Limpiar | 18 explicaciones · 4 no-MC (scraper omite) |
+| B | [CALIDAD EN SISTEMAS DE INFORMACIÓN (CSI)](https://www.daypo.com/calidad-sistemas-informacion-csi.html) | 19 | Manuel Noya | 2025/05/13 | Recomendable | 18 explicaciones · 4 de texto |
 
 ### Computación Gráfica e Visualización (CGV) — 3º/4º GEI — Mención Computación
 **En Daypo:** 2 tests (163 preguntas brutas)
@@ -387,9 +387,9 @@ Fecha de revisión: 9 de diciembre de 2026.
 
 | Calidad | Título | Preg. | Autor | Fecha | Acción | Notas de calidad / compatibilidad |
 | :---: | :--- | :---: | :--- | :---: | :--- | :--- |
+| B | [jujuciiejuju](https://www.daypo.com/jujuciiejuju.html) | 56 | autor | 2024/05/27 | Recomendable | 17 multirrespuesta · 3 dup. internas · Tildes LaTeX rotas (scraper repara) |
+| B | [nuevasCiie](https://www.daypo.com/nuevasciie.html) | 28 | sdfsadf | 2024/05/28 | Recomendable | 15 multirrespuesta · Tildes LaTeX rotas (scraper repara) |
 | B | [CIIE](https://www.daypo.com/ciie.html) | 28 | Yo | 2026/01/23 | Recomendable | 1 explicación |
-| C | [jujuciiejuju](https://www.daypo.com/jujuciiejuju.html) | 56 | autor | 2024/05/27 | Revisar / Limpiar | 17 multirrespuesta · 3 dup. internas · Tildes LaTeX rotas |
-| C | [nuevasCiie](https://www.daypo.com/nuevasciie.html) | 28 | sdfsadf | 2024/05/28 | Revisar / Limpiar | 15 multirrespuesta · Tildes LaTeX rotas |
 | D | [Test preguntas ciie](https://www.daypo.com/preguntas-ciie.html) | 9 | Anonimo | 2024/05/26 | Descartar | 7 multirrespuesta |
 
 ### Ferramentas de Desenvolvemento (FD) — 3º/4º GEI — Mención Enxeñaría do Software
@@ -397,10 +397,10 @@ Fecha de revisión: 9 de diciembre de 2026.
 
 | Calidad | Título | Preg. | Autor | Fecha | Acción | Notas de calidad / compatibilidad |
 | :---: | :--- | :---: | :--- | :---: | :--- | :--- |
-| C | [Repaso examen FD](https://www.daypo.com/repaso-examen-fd.html) | 34 | 1295615656 | 2025/01/23 | Revisar / Limpiar | 4 multirrespuesta · 8 no-MC (scraper omite) |
+| **A** | [Repaso examen FD](https://www.daypo.com/repaso-examen-fd.html) | 34 | 1295615656 | 2025/01/23 | Prioritario | 6 emparejamiento · 2 ordenar frase · 4 multirrespuesta |
 | C | [FD FIC - Temas 7 y 10 - mandanga style](https://www.daypo.com/fd-fic-temas-7-10-mandanga-style.html) | 22 | nobitaaaaa | 2025/12/30 | Revisar / Limpiar | 12 explicaciones · Tono informal/meme |
-| C | [FD FIC - PT1](https://www.daypo.com/fd-fic-pt1.html) | 16 | nobita nobii | 2025/07/01 | Revisar / Limpiar | 1 explicación · 1 multirrespuesta · 3 no-MC (scraper omite) |
-| D | [Enumeraciones de tipos y comandos de FD](https://www.daypo.com/enumeraciones-tipos-comandos-fd.html) | 13 | F.V.S | 2025/01/16 | Descartar | 7 no-MC (scraper omite) |
+| C | [FD FIC - PT1](https://www.daypo.com/fd-fic-pt1.html) | 16 | nobita nobii | 2025/07/01 | Revisar / Limpiar | 1 explicación · 3 emparejamiento · 1 multirrespuesta |
+| C | [Enumeraciones de tipos y comandos de FD](https://www.daypo.com/enumeraciones-tipos-comandos-fd.html) | 13 | F.V.S | 2025/01/16 | Revisar / Limpiar | 6 emparejamiento · 1 ordenar frase |
 | D | [FIC FD TEMA 5 - Continuous Inspection](https://www.daypo.com/fic-fd-tema-5-continuous-inspection.html) | 10 | noooooooooobi | 2026/01/06 | Descartar | Sin incidencias |
 | D | [FD FIC TEMA 2](https://www.daypo.com/fd-fic-tema-2.html) | 10 | nobita nobi | 2026/01/06 | Descartar | Sin incidencias |
 
@@ -409,7 +409,7 @@ Fecha de revisión: 9 de diciembre de 2026.
 
 | Calidad | Título | Preg. | Autor | Fecha | Acción | Notas de calidad / compatibilidad |
 | :---: | :--- | :---: | :--- | :---: | :--- | :--- |
-| B | [DSI - UDC](https://www.daypo.com/dsi-udc.html) | 55 | Viva Cristo Rey | 2026/05/13 | Recomendable | 2 explicaciones · 1 no-MC (scraper omite) · 4 dup. internas |
+| **A** | [DSI - UDC](https://www.daypo.com/dsi-udc.html) | 55 | Viva Cristo Rey | 2026/05/13 | Prioritario | 2 explicaciones · 1 emparejamiento · 4 dup. internas |
 | B | [DSI Fic 2023](https://www.daypo.com/dsi-fic-2023.html) | 28 | A | 2024/07/05 | Recomendable | 22 multirrespuesta |
 | B | [DSI fic](https://www.daypo.com/dsi-fic.html) | 19 | si | 2022/05/26 | Recomendable | 12 multirrespuesta |
 
