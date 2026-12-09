@@ -17,6 +17,8 @@ import {
 import { ssrDuringBuildPrerender } from "../lib/ssr";
 import appCss from "../styles.css?url";
 
+const MANIFEST_VERSION = "20261209";
+
 const THEME_INIT_SCRIPT = `(function(){try{var themes=['light','princess','latte','dark','frappe','macchiato','mocha'];var lightThemes=['light','princess','latte'];var darkThemes=['dark','frappe','macchiato','mocha'];var storedScheme=window.localStorage.getItem('theme-color-scheme');var storedLight=window.localStorage.getItem('theme-light');var storedDark=window.localStorage.getItem('theme-dark');var hasPreferences=storedScheme!==null||storedLight!==null||storedDark!==null;var legacy=window.localStorage.getItem('theme');if(!hasPreferences&&legacy&&legacy!=='system'&&themes.indexOf(legacy)>-1){if(lightThemes.indexOf(legacy)>-1){storedLight=legacy;storedScheme='light';}else{storedDark=legacy;storedScheme='dark';}}var scheme=storedScheme==='light'||storedScheme==='dark'||storedScheme==='system'?storedScheme:'system';var light=lightThemes.indexOf(storedLight)>-1?storedLight:'light';var dark=darkThemes.indexOf(storedDark)>-1?storedDark:'dark';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var active=scheme==='dark'?dark:scheme==='light'?light:(prefersDark?dark:light);var resolved=darkThemes.indexOf(active)>-1?'dark':'light';var root=document.documentElement;root.setAttribute('data-theme',active);root.style.colorScheme=scheme==='system'?'light dark':resolved;}catch(e){}})();`;
 
 export const Route = createRootRoute({
@@ -83,10 +85,6 @@ export const Route = createRootRoute({
 				sizes: "180x180",
 				href: "/apple-touch-icon.png?v=20260620",
 			},
-			{
-				rel: "manifest",
-				href: "/site.webmanifest?v=20260620",
-			},
 		],
 		scripts: [
 			{
@@ -122,6 +120,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		<html lang={documentLang} suppressHydrationWarning>
 			<head>
 				<script>{THEME_INIT_SCRIPT}</script>
+				<link rel="manifest" href={getManifestHref(documentLang)} />
 				<HeadContent />
 			</head>
 			<body className="font-sans [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
@@ -147,4 +146,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 function getDocumentLang(pathname: string): Lang {
 	const [rawLang] = pathname.split("/").filter(Boolean);
 	return isLang(rawLang) ? rawLang : "es";
+}
+
+function getManifestHref(lang: Lang): string {
+	return `/site.${lang}.webmanifest?v=${MANIFEST_VERSION}`;
 }

@@ -1,0 +1,102 @@
+{
+  "id": "/",
+  "lang": "gl",
+  "dir": "ltr",
+  "name": "Pásame Exámenes",
+  "short_name": "PE",
+  "description": "Prepara as túas materias da FIC practicando preguntas de exames por tema ou con simulacións cronometradas e solucións modelo.",
+  "start_url": "/gl",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
+  "icons": [
+    {
+      "src": "/web-app-manifest-any-192x192.png?v=20261209",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web-app-manifest-any-512x512.png?v=20261209",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg?v=20260620",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/web-app-manifest-192x192.png?v=20260620",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/web-app-manifest-512x512.png?v=20260620",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/mono-favicon.svg?v=20260620",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "monochrome"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/gl/home-wide.webp?v=20261209",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Catálogo de materias da FIC en Pásame Exámenes"
+    },
+    {
+      "src": "/screenshots/gl/subject-wide.webp?v=20261209",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Páxina de materia con temas e seguimento do progreso"
+    },
+    {
+      "src": "/screenshots/gl/practice-wide.webp?v=20261209",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Práctica por tema con preguntas tipo test e fórmulas matemáticas"
+    },
+    {
+      "src": "/screenshots/gl/home-narrow.webp?v=20261209",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Catálogo de materias da FIC en Pásame Exámenes"
+    },
+    {
+      "src": "/screenshots/gl/subject-narrow.webp?v=20261209",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Páxina de materia con temas e seguimento do progreso"
+    },
+    {
+      "src": "/screenshots/gl/practice-narrow.webp?v=20261209",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Práctica por tema con preguntas tipo test e fórmulas matemáticas"
+    }
+  ]
+}
