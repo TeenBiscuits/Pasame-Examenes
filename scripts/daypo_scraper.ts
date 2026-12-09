@@ -1,447 +1,1093 @@
 #!/usr/bin/env tsx
 /**
- * Scrape a daypo.com test and export questions as a TypeScript Question array.
+ * Scrape a daypo.com test and export questions as a TypeScript Question array
+ * compatible with Pásame Exámenes (`src/data/types.ts`).
+ *
+ * Supports Daypo question types:
+ *   - 0 / 1 (single / multiple choice) -> `mc`
+ *   - 2 (written answer)               -> `text`
+ *   - 3 (matching / arrows)            -> `matching` (or `text` fallback for many-to-many)
+ *   - 6 (order phrase)                 -> `text`
  *
  * Usage:
- *     tsx scripts/daypo_scraper.ts <url> [--output FILE] [--topic TOPIC] [--exam-id EXAM_ID] [--assets-dir DIR]
+ *   tsx scripts/daypo_scraper.ts <url> [options]
  *
- * Examples:
- *     tsx scripts/daypo_scraper.ts https://www.daypo.com/xp-practica.html
- *     tsx scripts/daypo_scraper.ts https://www.daypo.com/xp-teoria.html --topic teoria --exam-id scraped --output xp-teoria.ts
+ * Options:
+ *   -o, --output <FILE>          Output TypeScript file (default: <slug>.ts)
+ *   --topic <TOPIC>              Topic key (default: "scraped")
+ *   --exam-id <EXAM_ID>          Exam / recopilatorio ID (default: "scraped")
+ *   --points <N>                 Points per question (default: 1)
+ *   --assets-dir <DIR>           Directory for downloaded images (default: <outDir>/assets)
+ *   --start-index <N>            Starting 1-based index for question IDs (default: 1)
+ *   --dedupe                     Drop exact normalized internal duplicate questions
+ *   --dedupe-against <FILE>      Existing questions.ts to check overlap (repeatable)
+ *   --skip-existing              Skip questions matched by --dedupe-against (default: mark repeated: true)
+ *   --keep-numbers               Keep leading numbering (e.g. "1. ") in question prompts
+ *   --no-images                  Do not download question images
+ *   --dry-run, --inspect         Fetch, parse, and print quality summary without writing files
+ *   -h, --help                   Show this help message
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 
-const LETTERS = ["a", "b", "c", "d", "e"] as const;
+const FETCH_TIMEOUT_MS = 15_000;
+const USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
 
-interface DaypoQuestion {
-  type: string;
-  question: string;
-  code: string;
-  options: string[];
-  hint: string;
-  imageId: string;
+interface CliOptions {
+	url?: string;
+	output?: string;
+	topic: string;
+	examId: string;
+	points: number;
+	assetsDir?: string;
+	startIndex: number;
+	dedupe: boolean;
+	dedupeAgainst: string[];
+	skipExisting: boolean;
+	keepNumbers: boolean;
+	noImages: boolean;
+	dryRun: boolean;
+	help: boolean;
+}
+
+interface DaypoRawQuestion {
+	type: string;
+	question: string;
+	code: string;
+	rOptions: string[];
+	dOptions: string[];
+	hint: string;
+	imageId: string;
 }
 
 interface DaypoTest {
-  title: string;
-  description: string;
-  author: string;
-  questions: DaypoQuestion[];
+	ntest: number;
+	nautor: number;
+	url: string;
+	title: string;
+	description: string;
+	author: string;
+	dateModified: string;
+	questions: DaypoRawQuestion[];
 }
 
 interface DownloadedImage {
-  filename: string;
+	filename: string;
 }
 
-function parseArgs(args: string[]) {
-  const positional: string[] = [];
-  const flags: Record<string, string> = {};
-
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--output" || args[i] === "-o") {
-      flags.output = args[++i] ?? "";
-    } else if (args[i] === "--topic") {
-      flags.topic = args[++i] ?? "";
-    } else if (args[i] === "--exam-id") {
-      flags.examId = args[++i] ?? "";
-    } else if (args[i].startsWith("--")) {
-      const key = args[i].slice(2);
-      flags[key] = args[++i] ?? "";
-    } else {
-      positional.push(args[i]);
-    }
-  }
-
-  return { url: positional[0], flags };
+interface ConvertedQuestion {
+	type: "mc" | "text" | "matching";
+	question: string;
+	options?: string[];
+	correctAnswer: string | Record<string, string>;
+	explanation?: string;
+	imageId?: string;
+	repeated?: boolean;
+	warnings: string[];
 }
 
-function extractNtest(html: string): number | null {
-  const m = /ntest\s*=\s*(\d+)/.exec(html);
-  return m ? Number.parseInt(m[1], 10) : null;
+interface ConversionStats {
+	totalRaw: number;
+	exported: number;
+	byType: Record<"mc" | "text" | "matching", number>;
+	skippedUnsupported: Record<string, number>;
+	skippedInvalid: number;
+	internalDuplicatesFound: number;
+	internalDuplicatesDropped: number;
+	existingMatchesFound: number;
+	existingMatchesSkipped: number;
+	multiCorrectCount: number;
+	noCorrectCount: number;
+	hintCount: number;
+	imageQuestionCount: number;
 }
 
-async function fetchXml(ntest: number, referer: string): Promise<string> {
-  const response = await fetch("https://www.daypo.com/asps/load.php", {
-    method: "POST",
-    headers: {
-      "User-Agent": "Mozilla/5.0",
-      Referer: referer,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: `tes=${ntest}`,
-  });
-  if (!response.ok) {
-    throw new Error(`API returned ${response.status}`);
-  }
-  return response.text();
+function printHelp(): void {
+	console.log(`Usage: tsx scripts/daypo_scraper.ts <url> [options]
+
+Options:
+  -o, --output <FILE>          Output TypeScript file (default: <slug>.ts)
+  --topic <TOPIC>              Topic key (default: "scraped")
+  --exam-id <EXAM_ID>          Exam / recopilatorio ID (default: "scraped")
+  --points <N>                 Points per question (default: 1)
+  --assets-dir <DIR>           Directory for downloaded images (default: <outDir>/assets)
+  --start-index <N>            Starting 1-based index for question IDs (default: 1)
+  --dedupe                     Drop exact normalized internal duplicate questions
+  --dedupe-against <FILE>      Existing questions.ts to check overlap (repeatable)
+  --skip-existing              Skip questions matched by --dedupe-against (default: mark repeated: true)
+  --keep-numbers               Keep leading numbering (e.g. "1. ") in question prompts
+  --no-images                  Do not download question images
+  --dry-run, --inspect         Fetch, parse, and print quality summary without writing files
+  -h, --help                   Show this help message
+
+Examples:
+  tsx scripts/daypo_scraper.ts https://www.daypo.com/lsi-seguridad-v2025.html --inspect
+  tsx scripts/daypo_scraper.ts https://www.daypo.com/xp-practica.html --topic practica --exam-id daypo-practica -o src/subjects/equispe/daypo-practica.ts --dedupe`);
 }
 
-function parseCorrectIndices(code: string): number[] {
-  const indices: number[] = [];
-  for (let i = 0; i < code.length; i++) {
-    if (code[i] === "2") indices.push(i);
-  }
-  return indices;
+function parseArgs(args: string[]): CliOptions {
+	const opts: CliOptions = {
+		topic: "scraped",
+		examId: "scraped",
+		points: 1,
+		startIndex: 1,
+		dedupe: false,
+		dedupeAgainst: [],
+		skipExisting: false,
+		keepNumbers: false,
+		noImages: false,
+		dryRun: false,
+		help: false,
+	};
+
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i];
+		if (arg === "-h" || arg === "--help") {
+			opts.help = true;
+		} else if (arg === "-o" || arg === "--output") {
+			opts.output = args[++i];
+		} else if (arg === "--topic") {
+			opts.topic = args[++i] ?? "scraped";
+		} else if (arg === "--exam-id") {
+			opts.examId = args[++i] ?? "scraped";
+		} else if (arg === "--points") {
+			const val = Number(args[++i]);
+			if (!Number.isFinite(val) || val <= 0) {
+				throw new Error(`Invalid --points value: ${args[i]}`);
+			}
+			opts.points = val;
+		} else if (arg === "--assets-dir") {
+			opts.assetsDir = args[++i];
+		} else if (arg === "--start-index") {
+			const val = Number.parseInt(args[++i] ?? "", 10);
+			if (!Number.isFinite(val) || val < 1) {
+				throw new Error(`Invalid --start-index value: ${args[i]}`);
+			}
+			opts.startIndex = val;
+		} else if (arg === "--dedupe") {
+			opts.dedupe = true;
+		} else if (arg === "--dedupe-against") {
+			const file = args[++i];
+			if (file) {
+				for (const part of file.split(",").map((s) => s.trim()).filter(Boolean)) {
+					opts.dedupeAgainst.push(part);
+				}
+			}
+		} else if (arg === "--skip-existing") {
+			opts.skipExisting = true;
+		} else if (arg === "--keep-numbers") {
+			opts.keepNumbers = true;
+		} else if (arg === "--no-images") {
+			opts.noImages = true;
+		} else if (arg === "--dry-run" || arg === "--inspect") {
+			opts.dryRun = true;
+		} else if (arg.startsWith("-")) {
+			throw new Error(`Unknown flag: ${arg}`);
+		} else if (!opts.url) {
+			opts.url = arg;
+		} else {
+			throw new Error(`Unexpected positional argument: ${arg}`);
+		}
+	}
+
+	return opts;
 }
 
-function unescapeXml(s: string): string {
-  return s
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+function unescapeEntities(s: string): string {
+	return s
+		.replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) =>
+			String.fromCodePoint(Number.parseInt(hex, 16)),
+		)
+		.replace(/&#(\d+);/g, (_, dec: string) =>
+			String.fromCodePoint(Number.parseInt(dec, 10)),
+		)
+		.replace(/&nbsp;/g, " ")
+		.replace(/&apos;/g, "'")
+		.replace(/&#39;/g, "'")
+		.replace(/&quot;/g, '"')
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&amp;/g, "&");
 }
 
-function extractTag(xml: string, tag: string): string {
-  const open = `<${tag}>`;
-  const close = `</${tag}>`;
-  const start = xml.indexOf(open);
-  if (start === -1) return "";
-  const end = xml.indexOf(close, start);
-  if (end === -1) return "";
-  return xml.substring(start + open.length, end);
+function fixBrokenPdfAccents(s: string): string {
+	const acuteMap: Record<string, string> = {
+		a: "á",
+		e: "é",
+		i: "í",
+		ı: "í",
+		o: "ó",
+		u: "ú",
+		A: "Á",
+		E: "É",
+		I: "Í",
+		O: "Ó",
+		U: "Ú",
+	};
+	return s.replace(/´([aeiıouAEIOU])/g, (_, ch: string) => acuteMap[ch] ?? ch);
+}
+
+function cleanText(s: string): string {
+	return fixBrokenPdfAccents(unescapeEntities(s))
+		.replace(/\r\n?/g, "\n")
+		.replace(/[ \t]+\n/g, "\n")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+}
+
+function stripLeadingQuestionNumber(s: string): string {
+	// Strip patterns like "1. ", "12) ", "3.- ", "P4: " while keeping decimals/IPs intact
+	const stripped = s.replace(/^(?:P?\d{1,3})\s*(?:\.-|[.)-]|:(?!\d))\s+(?=\S)/, "");
+	return stripped.trim().length > 0 ? stripped.trim() : s;
+}
+
+function stripRedundantOptionPrefix(option: string, index: number): string {
+	const trimmed = option.trim();
+	// Strip bullet markers
+	if (/^[•·▪◦-]\s+/.test(trimmed)) {
+		const rest = trimmed.replace(/^[•·▪◦-]\s+/, "").trim();
+		if (rest.length > 0) return rest;
+	}
+	// Only strip a leading letter/number prefix when it matches THIS option's own position,
+	// so genuine answers like "a) y c)" at position D are preserved untouched.
+	const expectedLetter = String.fromCharCode(97 + index);
+	const expectedNumber = String(index + 1);
+	const letterPrefixRe = new RegExp(
+		`^[${expectedLetter}${expectedLetter.toUpperCase()}]\\s*[.)]\\s+(?!y\\s+[a-zA-Z][.)])`,
+	);
+	if (letterPrefixRe.test(trimmed)) {
+		const rest = trimmed.replace(letterPrefixRe, "").trim();
+		if (rest.length > 0) return rest;
+	}
+	const numPrefixRe = new RegExp(`^${expectedNumber}\\s*[.)]\\s+`);
+	if (numPrefixRe.test(trimmed)) {
+		const rest = trimmed.replace(numPrefixRe, "").trim();
+		if (rest.length > 0) return rest;
+	}
+	return trimmed;
+}
+
+function normalizeForDedupe(s: string): string {
+	return s
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, " ")
+		.trim();
 }
 
 function normalizeFilenamePart(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+	return s
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "")
+		.slice(0, 80);
 }
 
-function extractImageId(xml: string): string {
-  const questionEnd = xml.indexOf("</p>");
-  const searchStart = questionEnd === -1 ? 0 : questionEnd + 4;
-  const codeStart = xml.indexOf("<c>", searchStart);
-  const imageBlock = xml.slice(
-    searchStart,
-    codeStart === -1 ? undefined : codeStart,
-  );
-  const match = /<b\b[^>]*>([^<]+)<\/b>/.exec(imageBlock);
-  return match ? unescapeXml(match[1]).trim() : "";
+function extractTag(xml: string, tag: string): string {
+	const open = `<${tag}>`;
+	const close = `</${tag}>`;
+	const start = xml.indexOf(open);
+	if (start === -1) return "";
+	const end = xml.indexOf(close, start + open.length);
+	if (end === -1) return "";
+	return xml.substring(start + open.length, end);
+}
+
+function extractOptionsFromBlock(block: string): string[] {
+	const options: string[] = [];
+	let pos = 0;
+	while (true) {
+		const oStart = block.indexOf("<o>", pos);
+		if (oStart === -1) break;
+		const oEnd = block.indexOf("</o>", oStart + 3);
+		if (oEnd === -1) break;
+		options.push(cleanText(block.substring(oStart + 3, oEnd)));
+		pos = oEnd + 4;
+	}
+	return options;
+}
+
+function extractImageId(inner: string): string {
+	const questionEnd = inner.indexOf("</p>");
+	const searchStart = questionEnd === -1 ? 0 : questionEnd + 4;
+	const codeStart = inner.indexOf("<c>", searchStart);
+	const rStart = inner.indexOf("<r>", searchStart);
+	const dStart = inner.indexOf("<d>", searchStart);
+	const boundaries = [codeStart, rStart, dStart].filter((n) => n !== -1);
+	const blockEnd = boundaries.length > 0 ? Math.min(...boundaries) : undefined;
+	const imageBlock = inner.slice(searchStart, blockEnd);
+	const match = /<b\b[^>]*>([^<]+)<\/b>/.exec(imageBlock);
+	return match ? unescapeEntities(match[1]).trim() : "";
+}
+
+function extractPageMeta(html: string) {
+	const ntestMatch = /ntest\s*=\s*(\d+)/.exec(html);
+	const nautorMatch = /nautor\s*=\s*(\d+)/.exec(html);
+	const authorMatch =
+		/<div[^>]+itemprop=['"]name['"][^>]*>([\s\S]*?)<\/div>/i.exec(html);
+	const dateMatch =
+		/itemprop=["']dateModified["']\s+content=['"]([^'"]+)['"]/i.exec(html);
+	return {
+		ntest: ntestMatch ? Number.parseInt(ntestMatch[1], 10) : null,
+		nautor: nautorMatch ? Number.parseInt(nautorMatch[1], 10) : 0,
+		authorProfile: authorMatch
+			? cleanText(authorMatch[1].replace(/<[^>]+>/g, " "))
+			: "",
+		dateModified: dateMatch ? dateMatch[1].trim() : "",
+	};
+}
+
+async function fetchXml(ntest: number, referer: string): Promise<string> {
+	const response = await fetch("https://www.daypo.com/asps/load.php", {
+		method: "POST",
+		headers: {
+			"User-Agent": USER_AGENT,
+			Referer: referer,
+			"Content-Type": "application/x-www-form-urlencoded",
+		},
+		body: `tes=${ntest}`,
+		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+	});
+	if (!response.ok) {
+		throw new Error(`Daypo XML API returned HTTP ${response.status}`);
+	}
+	return response.text();
+}
+
+function parseXml(
+	xml: string,
+	meta: { ntest: number; nautor: number; url: string; authorProfile: string; dateModified: string },
+): DaypoTest {
+	const title = cleanText(extractTag(xml, "t"));
+	const description = cleanText(extractTag(xml, "d"));
+	const xmlAuthor = cleanText(extractTag(xml, "a"));
+	const author = meta.authorProfile || xmlAuthor || (meta.nautor ? `Usuario #${meta.nautor}` : "");
+
+	const questions: DaypoRawQuestion[] = [];
+	let pos = 0;
+	const startMarker = "<c><t>";
+
+	while ((pos = xml.indexOf(startMarker, pos)) !== -1) {
+		const typeStart = pos + startMarker.length;
+		const typeEnd = xml.indexOf("</t>", typeStart);
+		if (typeEnd === -1) {
+			pos++;
+			continue;
+		}
+		const type = xml.substring(typeStart, typeEnd).trim();
+
+		let depth = 1;
+		let searchPos = pos + 3;
+		while (depth > 0 && searchPos < xml.length) {
+			const nextOpen = xml.indexOf("<c>", searchPos);
+			const nextClose = xml.indexOf("</c>", searchPos);
+			if (nextClose === -1) break;
+			if (nextOpen !== -1 && nextOpen < nextClose) {
+				depth++;
+				searchPos = nextOpen + 3;
+			} else {
+				depth--;
+				searchPos = nextClose + 4;
+			}
+		}
+
+		let inner = xml.substring(pos, searchPos);
+		if (inner.startsWith("<c>")) inner = inner.substring(3);
+		if (inner.endsWith("</c>")) inner = inner.substring(0, inner.length - 4);
+
+		const question = cleanText(extractTag(inner, "p"));
+		const code = extractTag(inner, "c").trim();
+		const hint = cleanText(extractTag(inner, "h"));
+		const imageId = extractImageId(inner);
+		const rOptions = extractOptionsFromBlock(extractTag(inner, "r"));
+		const dOptions = extractOptionsFromBlock(extractTag(inner, "d"));
+
+		questions.push({
+			type,
+			question,
+			code,
+			rOptions,
+			dOptions,
+			hint,
+			imageId,
+		});
+
+		pos = searchPos;
+	}
+
+	return {
+		ntest: meta.ntest,
+		nautor: meta.nautor,
+		url: meta.url,
+		title,
+		description,
+		author,
+		dateModified: meta.dateModified,
+		questions,
+	};
+}
+
+function parseCorrectIndices(code: string): number[] {
+	const indices: number[] = [];
+	for (let i = 0; i < code.length; i++) {
+		if (code[i] === "2") indices.push(i);
+	}
+	return indices;
+}
+
+function indexToLowerLetter(idx: number): string {
+	return String.fromCharCode(97 + idx);
+}
+
+function indexToUpperLetter(idx: number): string {
+	return String.fromCharCode(65 + idx);
+}
+
+function convertMatchingQuestion(
+	raw: DaypoRawQuestion,
+	prompt: string,
+): ConvertedQuestion | null {
+	const { rOptions, dOptions, code, hint, imageId } = raw;
+	if (rOptions.length === 0 || dOptions.length === 0 || code.length < 2) {
+		return null;
+	}
+
+	// Per Daypo's test52.js (`contest3`): each 2-char slice of <c> is (rIndex, dIndex)
+	const pairs: Array<[number, number]> = [];
+	for (let i = 0; i + 1 < code.length; i += 2) {
+		const rIdx = Number.parseInt(code[i], 36);
+		const dIdx = Number.parseInt(code[i + 1], 36);
+		if (
+			Number.isFinite(rIdx) &&
+			Number.isFinite(dIdx) &&
+			rIdx >= 0 &&
+			rIdx < rOptions.length &&
+			dIdx >= 0 &&
+			dIdx < dOptions.length
+		) {
+			pairs.push([rIdx, dIdx]);
+		}
+	}
+
+	if (pairs.length === 0) return null;
+
+	const uniqueRCount = new Set(pairs.map(([r]) => r)).size;
+	const uniqueDCount = new Set(pairs.map(([, d]) => d)).size;
+	const rIsFunction = uniqueRCount === pairs.length;
+	const dIsFunction = uniqueDCount === pairs.length;
+
+	const buildNativeMatching = (
+		keys: string[],
+		targets: string[],
+		keyToTarget: Array<[number, number]>,
+	): ConvertedQuestion => {
+		// Preserve target order as they appear in `targets` (only referenced targets)
+		const usedTargetIndices = [...new Set(keyToTarget.map(([, t]) => t))].sort(
+			(a, b) => a - b,
+		);
+		const targetLetter = new Map<number, string>();
+		const legendLines: string[] = [];
+		usedTargetIndices.forEach((tIdx, pos) => {
+			const letter = indexToUpperLetter(pos);
+			targetLetter.set(tIdx, letter);
+			legendLines.push(`- **${letter}.** ${targets[tIdx]}`);
+		});
+
+		const correctMap: Record<string, string> = {};
+		const seenKeyText = new Map<string, number>();
+		for (const [kIdx, tIdx] of keyToTarget) {
+			const baseText = keys[kIdx];
+			const count = (seenKeyText.get(baseText) ?? 0) + 1;
+			seenKeyText.set(baseText, count);
+			const keyText = count === 1 ? baseText : `${baseText} (${count})`;
+			const letter = targetLetter.get(tIdx);
+			if (letter) {
+				correctMap[keyText] = letter;
+			}
+		}
+
+		const fullQuestion = `${prompt}\n\n${legendLines.join("\n")}`;
+		return {
+			type: "matching",
+			question: fullQuestion,
+			correctAnswer: correctMap,
+			explanation: hint || undefined,
+			imageId: imageId || undefined,
+			warnings: [],
+		};
+	};
+
+	if (rIsFunction && dOptions.length <= 26) {
+		return buildNativeMatching(rOptions, dOptions, pairs);
+	}
+	if (dIsFunction && rOptions.length <= 26) {
+		return buildNativeMatching(
+			dOptions,
+			rOptions,
+			pairs.map(([r, d]) => [d, r]),
+		);
+	}
+
+	// Many-to-many or >26 targets fallback -> clean Markdown text question
+	const tableLines = [
+		"| Elemento | Correspondencia |",
+		"| --- | --- |",
+		...pairs.map(
+			([r, d]) =>
+				`| ${rOptions[r].replace(/\|/g, "\\|")} | ${dOptions[d].replace(/\|/g, "\\|")} |`,
+		),
+	];
+	return {
+		type: "text",
+		question: prompt,
+		correctAnswer: tableLines.join("\n"),
+		explanation: hint || undefined,
+		imageId: imageId || undefined,
+		warnings: ["Many-to-many matching converted to text question"],
+	};
+}
+
+function convertOrderPhraseQuestion(
+	raw: DaypoRawQuestion,
+	prompt: string,
+): ConvertedQuestion | null {
+	const rawLine = raw.rOptions[0] ?? "";
+	if (!rawLine || raw.code.length < 2) return null;
+
+	// Per Daypo's test52.js (`contest6`): split by space, replace `_` with space,
+	// and each 2-digit slice of <c> gives the target index for token f.
+	const tokens = rawLine
+		.split(/\s+/)
+		.filter(Boolean)
+		.map((tok) => tok.replace(/_/g, " "));
+	const pairCount = Math.floor(raw.code.length / 2);
+	if (tokens.length === 0 || pairCount === 0) return null;
+
+	const ordered: string[] = [];
+	for (let f = 0; f < Math.min(tokens.length, pairCount); f++) {
+		const targetPos = Number.parseInt(raw.code.slice(f * 2, f * 2 + 2), 10);
+		if (Number.isFinite(targetPos) && targetPos >= 0) {
+			ordered[targetPos] = tokens[f];
+		}
+	}
+
+	const solution = ordered.filter((s) => s !== undefined).join(" ").trim();
+	if (!solution) return null;
+
+	const scrambledList = tokens.map((tok) => `\`${tok}\``).join(" · ");
+	return {
+		type: "text",
+		question: `${prompt}\n\nElementos: ${scrambledList}`,
+		correctAnswer: solution,
+		explanation: raw.hint || undefined,
+		imageId: raw.imageId || undefined,
+		warnings: [],
+	};
+}
+
+function loadExistingPrompts(files: string[]): Set<string> {
+	const prompts = new Set<string>();
+	for (const file of files) {
+		const abs = resolve(file);
+		if (!existsSync(abs)) {
+			throw new Error(`--dedupe-against file not found: ${abs}`);
+		}
+		const content = readFileSync(abs, "utf-8");
+		// Match double-quoted JSON-like strings and single-line/multiline template literals
+		for (const m of content.matchAll(/question:\s*("(?:[^"\\]|\\.)*")/g)) {
+			try {
+				const parsed = JSON.parse(m[1]) as string;
+				const norm = normalizeForDedupe(parsed);
+				if (norm.length >= 10) prompts.add(norm);
+			} catch {
+				// ignore unparseable snippet
+			}
+		}
+		for (const m of content.matchAll(/question:\s*`([^`]*)`/g)) {
+			const norm = normalizeForDedupe(m[1]);
+			if (norm.length >= 10) prompts.add(norm);
+		}
+	}
+	return prompts;
+}
+
+function convertQuestions(
+	test: DaypoTest,
+	opts: CliOptions,
+	existingPrompts: Set<string>,
+): { questions: ConvertedQuestion[]; stats: ConversionStats } {
+	const stats: ConversionStats = {
+		totalRaw: test.questions.length,
+		exported: 0,
+		byType: { mc: 0, text: 0, matching: 0 },
+		skippedUnsupported: {},
+		skippedInvalid: 0,
+		internalDuplicatesFound: 0,
+		internalDuplicatesDropped: 0,
+		existingMatchesFound: 0,
+		existingMatchesSkipped: 0,
+		multiCorrectCount: 0,
+		noCorrectCount: 0,
+		hintCount: 0,
+		imageQuestionCount: 0,
+	};
+
+	const converted: ConvertedQuestion[] = [];
+	const seenNormalized = new Set<string>();
+
+	for (const raw of test.questions) {
+		const prompt = opts.keepNumbers
+			? raw.question
+			: stripLeadingQuestionNumber(raw.question);
+
+		let item: ConvertedQuestion | null = null;
+
+		if (raw.type === "0" || raw.type === "1") {
+			if (raw.rOptions.length < 2) {
+				stats.skippedInvalid++;
+				continue;
+			}
+			const maxOptions = Math.min(raw.rOptions.length, 26);
+			const options = raw.rOptions
+				.slice(0, maxOptions)
+				.map(
+					(o, idx) =>
+						`${indexToUpperLetter(idx)}. ${stripRedundantOptionPrefix(o, idx)}`,
+				);
+			const correctIndices = parseCorrectIndices(raw.code).filter(
+				(idx) => idx >= 0 && idx < maxOptions,
+			);
+			const correctLetters = correctIndices.map(indexToLowerLetter);
+			const warnings: string[] = [];
+
+			let explanation = raw.hint;
+			if (correctLetters.length === 0) {
+				stats.noCorrectCount++;
+				warnings.push("No correct option marked in Daypo (defaulted to 'a')");
+				const note =
+					"TODO: Daypo no marcó ninguna opción correcta (valor temporal: A).";
+				explanation = explanation ? `${note} ${explanation}` : note;
+			} else if (correctLetters.length > 1) {
+				stats.multiCorrectCount++;
+				const multiNote = `Daypo correct options: ${correctLetters.map((l) => l.toUpperCase()).join(", ")}`;
+				warnings.push(multiNote);
+				explanation = explanation ? `${multiNote}. ${explanation}` : multiNote;
+			}
+
+			item = {
+				type: "mc",
+				question: prompt,
+				options,
+				correctAnswer: correctLetters[0] ?? "a",
+				explanation: explanation || undefined,
+				imageId: raw.imageId || undefined,
+				warnings,
+			};
+		} else if (raw.type === "2") {
+			const answers = raw.rOptions.filter(Boolean);
+			if (answers.length === 0) {
+				stats.skippedInvalid++;
+				continue;
+			}
+			item = {
+				type: "text",
+				question: prompt,
+				correctAnswer: answers.length === 1 ? answers[0] : answers.join(" / "),
+				explanation: raw.hint || undefined,
+				imageId: raw.imageId || undefined,
+				warnings: [],
+			};
+		} else if (raw.type === "3") {
+			item = convertMatchingQuestion(raw, prompt);
+			if (!item) {
+				stats.skippedInvalid++;
+				continue;
+			}
+		} else if (raw.type === "6") {
+			item = convertOrderPhraseQuestion(raw, prompt);
+			if (!item) {
+				stats.skippedInvalid++;
+				continue;
+			}
+		} else {
+			stats.skippedUnsupported[raw.type] =
+				(stats.skippedUnsupported[raw.type] ?? 0) + 1;
+			continue;
+		}
+
+		// Internal duplicate check (normalized prompt + options for MC)
+		const dedupeKey =
+			item.type === "mc" && item.options
+				? `${normalizeForDedupe(item.question)}||${item.options.map((o) => normalizeForDedupe(o.replace(/^[A-Z]\.\s*/, ""))).join("|")}`
+				: normalizeForDedupe(item.question);
+
+		if (dedupeKey.length >= 10) {
+			if (seenNormalized.has(dedupeKey)) {
+				stats.internalDuplicatesFound++;
+				if (opts.dedupe) {
+					stats.internalDuplicatesDropped++;
+					continue;
+				}
+			} else {
+				seenNormalized.add(dedupeKey);
+			}
+		}
+
+		// Overlap check against existing subject questions
+		const normPrompt = normalizeForDedupe(item.question);
+		if (normPrompt.length >= 10 && existingPrompts.has(normPrompt)) {
+			stats.existingMatchesFound++;
+			if (opts.skipExisting) {
+				stats.existingMatchesSkipped++;
+				continue;
+			}
+			item.repeated = true;
+		}
+
+		if (item.explanation) stats.hintCount++;
+		if (item.imageId) stats.imageQuestionCount++;
+		stats.byType[item.type]++;
+		converted.push(item);
+	}
+
+	stats.exported = converted.length;
+	return { questions: converted, stats };
 }
 
 function extensionFromContentType(contentType: string | null): string {
-  const type = contentType?.split(";", 1)[0]?.trim().toLowerCase();
-  if (type === "image/png") return "png";
-  if (type === "image/gif") return "gif";
-  if (type === "image/webp") return "webp";
-  return "jpg";
-}
-
-function buildImageGlobPattern(outPath: string, assetsDir: string): string {
-  const relativeAssetsDir = relative(dirname(outPath), assetsDir).replaceAll(
-    "\\",
-    "/",
-  );
-  const globDir =
-    relativeAssetsDir === ""
-      ? "."
-      : relativeAssetsDir.startsWith(".")
-        ? relativeAssetsDir
-        : `./${relativeAssetsDir}`;
-  return `${globDir}/*.{png,jpeg,jpg,gif,webp}`;
-}
-
-function parseXml(xml: string): DaypoTest {
-  const title = unescapeXml(extractTag(xml, "t"));
-  const description = unescapeXml(extractTag(xml, "d"));
-  const author = unescapeXml(extractTag(xml, "a"));
-
-  const questions: DaypoQuestion[] = [];
-
-  let pos = 0;
-  const startMarker = "<c><t>";
-
-  while ((pos = xml.indexOf(startMarker, pos)) !== -1) {
-    const typeStart = pos + startMarker.length;
-    const typeEnd = xml.indexOf("</t>", typeStart);
-    if (typeEnd === -1) {
-      pos++;
-      continue;
-    }
-    const type = xml.substring(typeStart, typeEnd);
-    if (type !== "0" && type !== "1") {
-      pos++;
-      continue;
-    }
-
-    let depth = 1;
-    let searchPos = pos + 3;
-    while (depth > 0 && searchPos < xml.length) {
-      const nextOpen = xml.indexOf("<c>", searchPos);
-      const nextClose = xml.indexOf("</c>", searchPos);
-      if (nextClose === -1) break;
-      if (nextOpen !== -1 && nextOpen < nextClose) {
-        depth++;
-        searchPos = nextOpen + 3;
-      } else {
-        depth--;
-        if (depth === 0) {
-          searchPos = nextClose + 4;
-          break;
-        }
-        searchPos = nextClose + 4;
-      }
-    }
-
-    const block = xml.substring(pos, searchPos);
-
-    let inner = block;
-    if (inner.startsWith("<c>")) inner = inner.substring(3);
-    if (inner.endsWith("</c>")) inner = inner.substring(0, inner.length - 4);
-
-    const question = unescapeXml(extractTag(inner, "p"));
-    const code = extractTag(inner, "c");
-    const hint = unescapeXml(extractTag(inner, "h"));
-    const imageId = extractImageId(inner);
-
-    const options: string[] = [];
-    let oPos = 0;
-    while (true) {
-      const oStart = inner.indexOf("<o>", oPos);
-      if (oStart === -1) break;
-      const oEnd = inner.indexOf("</o>", oStart);
-      if (oEnd === -1) break;
-      options.push(unescapeXml(inner.substring(oStart + 3, oEnd)));
-      oPos = oEnd + 4;
-    }
-
-    questions.push({ type, question, code, options, hint, imageId });
-
-    pos = searchPos;
-  }
-
-  return { title, description, author, questions };
+	const type = contentType?.split(";", 1)[0]?.trim().toLowerCase();
+	if (type === "image/png") return "png";
+	if (type === "image/gif") return "gif";
+	if (type === "image/webp") return "webp";
+	return "jpg";
 }
 
 async function downloadImages(
-  test: DaypoTest,
-  ntest: number,
-  referer: string,
-  assetsDir: string,
-  filenamePrefix: string,
+	questions: ConvertedQuestion[],
+	ntest: number,
+	referer: string,
+	assetsDir: string,
+	filenamePrefix: string,
 ): Promise<Map<string, DownloadedImage>> {
-  const imageIds = [
-    ...new Set(test.questions.map((q) => q.imageId).filter(Boolean)),
-  ];
-  const downloaded = new Map<string, DownloadedImage>();
+	const imageIds = [
+		...new Set(questions.map((q) => q.imageId).filter((id): id is string => Boolean(id))),
+	];
+	const downloaded = new Map<string, DownloadedImage>();
+	if (imageIds.length === 0) return downloaded;
 
-  if (imageIds.length === 0) {
-    return downloaded;
-  }
+	mkdirSync(assetsDir, { recursive: true });
+	const bucket = Math.floor(ntest / 10000);
 
-  mkdirSync(assetsDir, { recursive: true });
+	for (const imageId of imageIds) {
+		const encoded = encodeURIComponent(imageId);
+		const candidateUrls = [
+			`https://www.daypo.com/testimages/${bucket}/${ntest}_${encoded}.jpg`,
+			`https://www.daypo.com/testimages/${bucket}/${ntest}_${encoded}.png`,
+		];
 
-  for (const imageId of imageIds) {
-    const imageUrl = `https://www.daypo.com/testimages/${Math.floor(
-      ntest / 10000,
-    )}/${ntest}_${encodeURIComponent(imageId)}.jpg`;
-    const response = await fetch(imageUrl, {
-      headers: { "User-Agent": "Mozilla/5.0", Referer: referer },
-    });
+		let saved = false;
+		for (const imageUrl of candidateUrls) {
+			const response = await fetch(imageUrl, {
+				headers: { "User-Agent": USER_AGENT, Referer: referer },
+				signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+			});
+			if (!response.ok) continue;
 
-    if (!response.ok) {
-      console.warn(
-        `Warning: could not download image ${imageId}: ${response.status}`,
-      );
-      continue;
-    }
+			const ext = extensionFromContentType(response.headers.get("content-type"));
+			const filename = `${filenamePrefix}-image-${normalizeFilenamePart(imageId)}.${ext}`;
+			const bytes = new Uint8Array(await response.arrayBuffer());
+			writeFileSync(resolve(assetsDir, filename), bytes);
+			downloaded.set(imageId, { filename });
+			saved = true;
+			break;
+		}
 
-    const filename = `${filenamePrefix}-image-${normalizeFilenamePart(
-      imageId,
-    )}.${extensionFromContentType(response.headers.get("content-type"))}`;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    writeFileSync(resolve(assetsDir, filename), bytes);
-    downloaded.set(imageId, { filename });
-  }
+		if (!saved) {
+			console.warn(`Warning: could not download image "${imageId}" for test ${ntest}`);
+		}
+	}
 
-  return downloaded;
+	return downloaded;
+}
+
+function buildImageGlobPattern(outPath: string, assetsDir: string): string {
+	const relativeAssetsDir = relative(dirname(outPath), assetsDir).replaceAll(
+		"\\",
+		"/",
+	);
+	const globDir =
+		relativeAssetsDir === ""
+			? "."
+			: relativeAssetsDir.startsWith(".")
+				? relativeAssetsDir
+				: `./${relativeAssetsDir}`;
+	return `${globDir}/*.{png,jpeg,jpg,gif,webp}`;
+}
+
+function resolveImportPath(outPath: string, repoTargetRel: string, fallback: string): string {
+	const absTarget = resolve(process.cwd(), repoTargetRel);
+	const outDir = dirname(outPath);
+	const srcRoot = resolve(process.cwd(), "src");
+	if (!outDir.startsWith(srcRoot) || !existsSync(absTarget)) {
+		return fallback;
+	}
+	let rel = relative(outDir, absTarget)
+		.replaceAll("\\", "/")
+		.replace(/\.ts$/, "");
+	if (!rel.startsWith(".")) rel = `./${rel}`;
+	return rel;
+}
+
+function formatRecordLines(record: Record<string, string>, indent: string): string[] {
+	const entries = Object.entries(record);
+	const lines = ["{"];
+	for (const [key, value] of entries) {
+		lines.push(`${indent}\t${JSON.stringify(key)}: ${JSON.stringify(value)},`);
+	}
+	lines.push(`${indent}}`);
+	return lines;
 }
 
 function buildTsOutput(
-  test: DaypoTest,
-  topic: string,
-  examId: string,
-  images: Map<string, DownloadedImage>,
-  imageGlobPattern: string,
+	test: DaypoTest,
+	questions: ConvertedQuestion[],
+	opts: CliOptions,
+	outPath: string,
+	images: Map<string, DownloadedImage>,
+	imageGlobPattern: string,
 ): string {
-  const hasImages = test.questions.some(
-    (q) => q.imageId && images.has(q.imageId),
-  );
-  const lines: string[] = ['import type { Question } from "../../data/types";'];
+	const hasImages = questions.some((q) => q.imageId && images.has(q.imageId));
+	const typesImport = resolveImportPath(outPath, "src/data/types.ts", "../../data/types");
+	const imageImport = resolveImportPath(outPath, "src/lib/image.ts", "../../lib/image");
 
-  if (hasImages) {
-    lines.push('import type { Picture } from "vite-imagetools";');
-    lines.push('import { getImage } from "../../lib/image";');
-    lines.push('import type { ImageMap } from "../../lib/image";');
-    lines.push("");
-    lines.push(
-      `const imageMap = import.meta.glob<{ default: Picture }>(${JSON.stringify(
-        imageGlobPattern,
-      )}, {`,
-    );
-    lines.push(
-      '  query: { w: "400;800;1200", format: "avif;webp;png", as: "picture" },',
-    );
-    lines.push("  eager: true,");
-    lines.push("}) as ImageMap;");
-  }
+	const lines: string[] = [];
+	lines.push(`// Source: ${test.url} (ntest=${test.ntest})`);
+	if (test.title || test.author) {
+		lines.push(
+			`// Title: ${test.title || "(untitled)"}${test.author ? ` · Author: ${test.author}` : ""}${test.dateModified ? ` · Updated: ${test.dateModified}` : ""}`,
+		);
+	}
 
-  lines.push("");
-  lines.push("export const questions: Question[] = [");
+	if (hasImages) {
+		lines.push('import type { Picture } from "vite-imagetools";');
+	}
+	lines.push(`import type { Question } from ${JSON.stringify(typesImport)};`);
+	if (hasImages) {
+		lines.push(`import type { ImageMap } from ${JSON.stringify(imageImport)};`);
+		lines.push(`import { getImage } from ${JSON.stringify(imageImport)};`);
+		lines.push("");
+		lines.push(
+			`const imageMap = import.meta.glob<{ default: Picture }>(${JSON.stringify(imageGlobPattern)}, {`,
+		);
+		lines.push(
+			'\tquery: { w: "400;800;1200", format: "avif;webp;png", as: "picture" },',
+		);
+		lines.push("\teager: true,");
+		lines.push("}) as ImageMap;");
+	}
 
-  for (let i = 0; i < test.questions.length; i++) {
-    const q = test.questions[i];
-    const qId = `${examId}_${String(i + 1).padStart(2, "0")}`;
-    const correctIndices = parseCorrectIndices(q.code);
-    const correctLetters = correctIndices
-      .filter((idx) => idx >= 0 && idx < LETTERS.length)
-      .map((idx) => LETTERS[idx]);
-    const options = q.options.map(
-      (o, oi) => `${String.fromCharCode(65 + oi)}. ${o}`,
-    );
+	const maxIdNum = opts.startIndex + Math.max(questions.length - 1, 0);
+	const padWidth = Math.max(2, String(maxIdNum).length);
 
-    lines.push("  {");
-    lines.push(`    id: "${qId}",`);
-    lines.push(`    examId: "${exam}",`);
-    lines.push(`    topic: "${topic}",`);
-    lines.push(`    type: "mc",`);
-    lines.push(`    points: 1,`);
-    lines.push(`    question: ${JSON.stringify(q.question)},`);
+	lines.push("");
+	lines.push("export const questions: Question[] = [");
 
-    const image = q.imageId ? images.get(q.imageId) : undefined;
-    if (image) {
-      lines.push(
-        `    image: getImage(imageMap, ${JSON.stringify(image.filename)}),`,
-      );
-    }
+	for (let i = 0; i < questions.length; i++) {
+		const q = questions[i];
+		const qId = `${opts.examId}_${String(opts.startIndex + i).padStart(padWidth, "0")}`;
 
-    if (options.length > 0) {
-      lines.push(`    options: ${JSON.stringify(options)},`);
-    }
+		lines.push("\t{");
+		lines.push(`\t\tid: ${JSON.stringify(qId)},`);
+		lines.push(`\t\texamId: ${JSON.stringify(opts.examId)},`);
+		lines.push(`\t\ttopic: ${JSON.stringify(opts.topic)},`);
+		lines.push(`\t\ttype: ${JSON.stringify(q.type)},`);
+		lines.push(`\t\tpoints: ${opts.points},`);
+		lines.push(`\t\tquestion: ${JSON.stringify(q.question)},`);
 
-    const hasMultipleCorrect = correctLetters.length > 1;
-    const fallbackExplanation = hasMultipleCorrect
-      ? `Daypo correct options: ${correctLetters.join(", ").toUpperCase()}`
-      : "";
+		const image = q.imageId ? images.get(q.imageId) : undefined;
+		if (image) {
+			lines.push(
+				`\t\timage: getImage(imageMap, ${JSON.stringify(image.filename)}),`,
+			);
+		}
 
-    if (correctLetters.length >= 1) {
-      lines.push(`    correctAnswer: "${correctLetters[0]}",`);
-    } else {
-      lines.push(`    correctAnswer: "a",`);
-    }
+		if (q.options && q.options.length > 0) {
+			lines.push("\t\toptions: [");
+			for (const opt of q.options) {
+				lines.push(`\t\t\t${JSON.stringify(opt)},`);
+			}
+			lines.push("\t\t],");
+		}
 
-    if (q.hint && fallbackExplanation) {
-      lines.push(
-        `    explanation: ${JSON.stringify(`${fallbackExplanation}. ${q.hint}`)},`,
-      );
-    } else if (fallbackExplanation) {
-      lines.push(`    explanation: ${JSON.stringify(fallbackExplanation)},`);
-    } else if (q.hint) {
-      lines.push(`    explanation: ${JSON.stringify(q.hint)},`);
-    }
+		if (typeof q.correctAnswer === "string") {
+			lines.push(`\t\tcorrectAnswer: ${JSON.stringify(q.correctAnswer)},`);
+		} else {
+			const recordLines = formatRecordLines(q.correctAnswer, "\t\t");
+			lines.push(`\t\tcorrectAnswer: ${recordLines[0]}`);
+			for (let r = 1; r < recordLines.length - 1; r++) {
+				lines.push(recordLines[r]);
+			}
+			lines.push(`${recordLines[recordLines.length - 1]},`);
+		}
 
-    lines.push("  },");
-  }
+		if (q.explanation) {
+			lines.push(`\t\texplanation: ${JSON.stringify(q.explanation)},`);
+		}
 
-  lines.push("];");
-  lines.push("");
+		if (q.repeated) {
+			lines.push("\t\trepeated: true,");
+		}
 
-  return lines.join("\n");
+		lines.push("\t},");
+	}
+
+	lines.push("];");
+	lines.push("");
+
+	return lines.join("\n");
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  const { url, flags } = parseArgs(args);
+function printSummary(test: DaypoTest, stats: ConversionStats): void {
+	console.log(`\nTest:        ${test.title || "(sin título)"}`);
+	if (test.description) console.log(`Description: ${test.description}`);
+	console.log(
+		`Author:      ${test.author || "(anónimo)"}${test.dateModified ? ` · Updated: ${test.dateModified}` : ""}`,
+	);
+	console.log(`Daypo ID:    ntest=${test.ntest}${test.nautor ? ` · nautor=${test.nautor}` : ""}`);
+	console.log(
+		`Questions:   ${stats.exported}/${stats.totalRaw} exported (mc=${stats.byType.mc}, text=${stats.byType.text}, matching=${stats.byType.matching})`,
+	);
+	console.log(
+		`Extras:      ${stats.hintCount} with explanation · ${stats.imageQuestionCount} with image`,
+	);
 
-  if (!url) {
-    console.error("Usage: tsx scripts/daypo_scraper.ts <url> [--output FILE]");
-    process.exit(1);
-  }
-
-  const topic = flags.topic || "scraped";
-  const examId = flags.examId || "scraped";
-
-  console.log(`Fetching page: ${url}`);
-  const htmlResp = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0" },
-  });
-  if (!htmlResp.ok) {
-    console.error(`Failed to fetch page: ${htmlResp.status}`);
-    process.exit(1);
-  }
-  const html = await htmlResp.text();
-
-  const ntest = extractNtest(html);
-  if (!ntest) {
-    console.error("Error: could not extract test ID from the page.");
-    process.exit(1);
-  }
-
-  console.log(`Downloading test data (ID: ${ntest})...`);
-  const xml = await fetchXml(ntest, url);
-
-  console.log("Parsing questions...");
-  const test = parseXml(xml);
-
-  const pathname = new URL(url).pathname;
-  const lastSegment = pathname.split("/").filter(Boolean).pop();
-  const slug = lastSegment?.replace(/\.html$/, "") || `daypo-${ntest}`;
-  const outPath = resolve(flags.output || `${slug}.ts`);
-  const assetsDir = flags["assets-dir"]
-    ? resolve(flags["assets-dir"])
-    : resolve(dirname(outPath), "assets");
-  const filenamePrefix =
-    normalizeFilenamePart(examId || slug) || `daypo-${ntest}`;
-
-  const imageCount = test.questions.filter((q) => q.imageId).length;
-  let images = new Map<string, DownloadedImage>();
-  if (imageCount > 0) {
-    console.log(
-      `Downloading ${
-        new Set(test.questions.map((q) => q.imageId).filter(Boolean)).size
-      } image(s)...`,
-    );
-    images = await downloadImages(test, ntest, url, assetsDir, filenamePrefix);
-  }
-
-  const multiCorrectCount = test.questions.filter(
-    (q) => parseCorrectIndices(q.code).length > 1,
-  ).length;
-
-  if (multiCorrectCount > 0) {
-    console.warn(
-      `Warning: ${multiCorrectCount} question(s) have multiple correct answers in Daypo. Only the first correct answer is used; check the explanation field for all correct options.`,
-    );
-  }
-
-  console.log("Generating TypeScript...");
-  const ts = buildTsOutput(
-    test,
-    topic,
-    examId,
-    images,
-    buildImageGlobPattern(outPath, assetsDir),
-  );
-
-  writeFileSync(outPath, ts, "utf-8");
-  console.log(
-    `Done. ${test.questions.length} questions exported to: ${outPath}`,
-  );
-
-  if (images.size > 0) {
-    console.log(`Images saved to: ${assetsDir}`);
-  }
+	if (stats.multiCorrectCount > 0) {
+		console.warn(
+			`Warning:     ${stats.multiCorrectCount} multi-correct MC question(s) — first answer used in correctAnswer; all correct letters saved in explanation.`,
+		);
+	}
+	if (stats.noCorrectCount > 0) {
+		console.warn(
+			`Warning:     ${stats.noCorrectCount} MC question(s) had NO correct option in Daypo (marked with TODO).`,
+		);
+	}
+	if (stats.internalDuplicatesFound > 0) {
+		console.log(
+			`Duplicates:  ${stats.internalDuplicatesFound} internal duplicate(s) detected (${stats.internalDuplicatesDropped} dropped).`,
+		);
+	}
+	if (stats.existingMatchesFound > 0) {
+		console.log(
+			`Overlap:     ${stats.existingMatchesFound} question(s) matched --dedupe-against (${stats.existingMatchesSkipped} skipped, ${stats.existingMatchesFound - stats.existingMatchesSkipped} marked repeated: true).`,
+		);
+	}
+	if (stats.skippedInvalid > 0) {
+		console.warn(`Skipped:     ${stats.skippedInvalid} invalid/empty question(s).`);
+	}
+	const unsupportedEntries = Object.entries(stats.skippedUnsupported);
+	if (unsupportedEntries.length > 0) {
+		console.warn(
+			`Unsupported: ${unsupportedEntries.map(([t, n]) => `type=${t} (${n})`).join(", ")} skipped.`,
+		);
+	}
 }
 
-main().catch((err) => {
-  console.error("Failed:", err);
-  process.exit(1);
+async function main(): Promise<void> {
+	const opts = parseArgs(process.argv.slice(2));
+	if (opts.help || !opts.url) {
+		printHelp();
+		process.exit(opts.help ? 0 : 1);
+	}
+
+	console.log(`Fetching page: ${opts.url}`);
+	const htmlResp = await fetch(opts.url, {
+		headers: { "User-Agent": USER_AGENT },
+		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+	});
+	if (!htmlResp.ok) {
+		throw new Error(`Failed to fetch page: HTTP ${htmlResp.status}`);
+	}
+	const html = await htmlResp.text();
+
+	const pageMeta = extractPageMeta(html);
+	if (!pageMeta.ntest) {
+		throw new Error(
+			"Could not extract test ID (ntest) from the page. The URL may not be a valid Daypo test.",
+		);
+	}
+
+	console.log(`Downloading test XML (ntest=${pageMeta.ntest})...`);
+	const xml = await fetchXml(pageMeta.ntest, opts.url);
+	const test = parseXml(xml, {
+		ntest: pageMeta.ntest,
+		nautor: pageMeta.nautor,
+		url: opts.url,
+		authorProfile: pageMeta.authorProfile,
+		dateModified: pageMeta.dateModified,
+	});
+
+	const existingPrompts = loadExistingPrompts(opts.dedupeAgainst);
+	const { questions, stats } = convertQuestions(test, opts, existingPrompts);
+
+	printSummary(test, stats);
+
+	if (opts.dryRun) {
+		console.log("\n--- Sample converted questions (first 3) ---");
+		for (const sample of questions.slice(0, 3)) {
+			console.log(JSON.stringify(sample, null, 2));
+		}
+		console.log("\nDry run complete — no files written.");
+		return;
+	}
+
+	const pathname = new URL(opts.url).pathname;
+	const lastSegment = pathname.split("/").filter(Boolean).pop();
+	const slug = lastSegment?.replace(/\.html$/, "") || `daypo-${pageMeta.ntest}`;
+	const outPath = resolve(opts.output || `${slug}.ts`);
+	const assetsDir = opts.assetsDir
+		? resolve(opts.assetsDir)
+		: resolve(dirname(outPath), "assets");
+	const filenamePrefix =
+		normalizeFilenamePart(opts.examId === "scraped" ? slug : opts.examId) ||
+		`daypo-${pageMeta.ntest}`;
+
+	let images = new Map<string, DownloadedImage>();
+	if (!opts.noImages && stats.imageQuestionCount > 0) {
+		const uniqueImageCount = new Set(
+			questions.map((q) => q.imageId).filter(Boolean),
+		).size;
+		console.log(`\nDownloading ${uniqueImageCount} image(s)...`);
+		images = await downloadImages(
+			questions,
+			pageMeta.ntest,
+			opts.url,
+			assetsDir,
+			filenamePrefix,
+		);
+	}
+
+	mkdirSync(dirname(outPath), { recursive: true });
+	const ts = buildTsOutput(
+		test,
+		questions,
+		opts,
+		outPath,
+		images,
+		buildImageGlobPattern(outPath, assetsDir),
+	);
+
+	writeFileSync(outPath, ts, "utf-8");
+	console.log(`\nDone. ${questions.length} question(s) exported to: ${outPath}`);
+	if (images.size > 0) {
+		console.log(`Images saved to: ${assetsDir} (${images.size} file(s))`);
+	}
+}
+
+main().catch((err: unknown) => {
+	console.error("Failed:", err instanceof Error ? err.message : err);
+	process.exit(1);
 });
