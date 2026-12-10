@@ -105,6 +105,7 @@ La lista siguiente se genera con `pnpm readme`. No edites sus filas a mano.
 | 🧠 Sistemas Intelixentes            | Grao en Enxeñaría informática |    2º | 5 (2023 a 2026) |
 | 💽 Sistemas Operativos              | Grao en Enxeñaría informática |    2º | 4 (2023 a 2024) |
 | 🌐 Internet y Sistemas Distribuidos | Grao en Enxeñaría informática |    3º |               1 |
+| 🔐 Lexislación e Seguridade Informática | Grao en Enxeñaría informática |    3º |        2 (2025) |
 | 🔗 Programación Integrativa         | Grao en Enxeñaría informática |    3º |               1 |
 | 🏗️ Xestión de Infraestruturas       | Grao en Enxeñaría informática |    3º |        4 (2024) |
 | 📋 Xestión de Proxectos             | Grao en Enxeñaría informática |    3º | 5 (2024 a 2026) |
