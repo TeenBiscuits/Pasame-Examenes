@@ -1114,16 +1114,16 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál de los siguientes no es un tipo de proxy orientado a la privacidad/anonimato?",
+			"En la clasificación por anonimato, ¿qué tipo de proxy revela al servidor de destino la dirección IP del cliente?",
 		options: [
 			"A. Proxy transparente",
 			"B. Proxy anónimo",
 			"C. Proxy élite",
-			"D. Proxy ruidoso",
+			"D. Proxy distorsionador",
 		],
 		correctAnswer: "a",
 		explanation:
-			"El proxy transparente no oculta la IP original (usa cabeceras como x_forwarded_for), por lo que no proporciona anonimato.",
+			"En esta clasificación, el proxy transparente transmite la IP del cliente al servidor de destino, por ejemplo mediante la cabecera X-Forwarded-For.",
 	},
 	{
 		id: "daypo-seguridad_067",
@@ -1555,7 +1555,8 @@ export const questions: Question[] = [
 			"D. Un modo especial de repetidor WiFi que amplifica la señal",
 		],
 		correctAnswer: "b",
-		explanation: "Un modo especial de repetidor WiFi que amplifica la señal",
+		explanation:
+			"Un Evil Twin es un punto de acceso malicioso que imita el SSID de una red legítima para que los usuarios lo confundan con ella y se conecten a él.",
 	},
 	{
 		id: "daypo-seguridad_092",
