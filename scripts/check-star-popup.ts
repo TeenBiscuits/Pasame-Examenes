@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import {
 	claimStarPopupMilestone,
+	notifyStarPopupMilestone,
 	recordStarPopupQuestions,
 	shouldShowRandomStarPopup,
-	STAR_POPUP_PROGRESS_EVENT,
+	STAR_POPUP_MILESTONE_EVENT,
 	writeStarPopupDismissed,
 } from "../src/lib/star-popup";
 
@@ -18,18 +19,29 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 Object.defineProperty(globalThis, "window", { configurable: true, value: events });
 let notifications = 0;
-events.addEventListener(STAR_POPUP_PROGRESS_EVENT, () => notifications++);
+events.addEventListener(STAR_POPUP_MILESTONE_EVENT, () => notifications++);
 
 // Four distinct questions, spread across sessions; repeated checks/grades don't count.
 recordStarPopupQuestions("a", ["1", "2"]);
 recordStarPopupQuestions("a", ["1", "2", "3", "4"]);
 assert.equal(claimStarPopupMilestone(), false);
 assert.equal(JSON.parse(data.get("star_popup_first_questions")!).length, 4);
-assert.equal(notifications, 2);
+assert.equal(notifications, 0);
 // The same local question ID in another subject is a different question.
 writeStarPopupDismissed();
 recordStarPopupQuestions("b", ["1"]);
-assert.equal(claimStarPopupMilestone(), true, "milestone bypasses random cooldown");
+assert.equal(notifications, 0, "validating the fifth question leaves the dialog closed");
+let shown = false;
+events.addEventListener(
+	STAR_POPUP_MILESTONE_EVENT,
+	() => {
+		shown = claimStarPopupMilestone();
+	},
+	{ once: true },
+);
+notifyStarPopupMilestone();
+assert.equal(shown, true, "navigation shows the milestone even during the random cooldown");
+assert.equal(notifications, 1);
 assert.equal(claimStarPopupMilestone(), false, "milestone is consumed only once");
 recordStarPopupQuestions("a", ["5", "6"]);
 assert.equal(JSON.parse(data.get("star_popup_first_questions")!).length, 5);

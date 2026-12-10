@@ -3,7 +3,10 @@ import { saveAttempt } from "../data/store";
 import type { Question } from "../data/types";
 import { getQuestionScore, isSelfGradedQuestion } from "../lib/grading";
 import { playError, playSound, playSuccess } from "../lib/sound";
-import { recordStarPopupQuestions } from "../lib/star-popup";
+import {
+	notifyStarPopupMilestone,
+	recordStarPopupQuestions,
+} from "../lib/star-popup";
 import { track } from "../lib/umami";
 
 const getNow = () => Date.now();
@@ -79,13 +82,18 @@ export function usePracticeSession(
 		});
 	}, [questions.length]);
 
+	// A source change in another tab can shrink the list while the session is open.
+	const maxIndex = Math.max(0, questions.length - 1);
+	const currentIndex = Math.min(state.currentIndex, maxIndex);
+
 	const setCurrentIndex = useCallback(
-		(index: number) =>
-			dispatch({
-				type: "SET_CURRENT_INDEX",
-				index: Math.max(0, Math.min(index, Math.max(0, questions.length - 1))),
-			}),
-		[questions.length],
+		(index: number) => {
+			const nextIndex = Math.max(0, Math.min(index, maxIndex));
+			if (nextIndex === currentIndex) return;
+			dispatch({ type: "SET_CURRENT_INDEX", index: nextIndex });
+			notifyStarPopupMilestone();
+		},
+		[currentIndex, maxIndex],
 	);
 
 	const handleAnswer = useCallback((questionId: string, answer: string) => {
@@ -125,6 +133,7 @@ export function usePracticeSession(
 			subjectId,
 			questions.filter((q) => state.answers[q.id]?.trim()).map((q) => q.id),
 		);
+		notifyStarPopupMilestone();
 	}, [subjectId, topic, questions, state.answers, state.selfGrades]);
 
 	const handleSelfGrade = useCallback(
@@ -177,12 +186,6 @@ export function usePracticeSession(
 			}
 		},
 		[subjectId, topic, questions, state.answers],
-	);
-
-	// A source change in another tab can shrink the list while the session is open.
-	const currentIndex = Math.max(
-		0,
-		Math.min(state.currentIndex, Math.max(0, questions.length - 1)),
 	);
 
 	return {

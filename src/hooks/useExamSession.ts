@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { Question } from "../data/types";
 import { getQuestionScore } from "../lib/grading";
-import { recordStarPopupQuestions } from "../lib/star-popup";
+import {
+	notifyStarPopupMilestone,
+	recordStarPopupQuestions,
+} from "../lib/star-popup";
 import { track } from "../lib/umami";
 
 const getNow = () => Date.now();
@@ -72,8 +75,12 @@ export function useExamSession(
 	const timeUpTrackedRef = useRef(false);
 
 	const setCurrentIndex = useCallback(
-		(index: number) => dispatch({ type: "SET_CURRENT_INDEX", index }),
-		[],
+		(index: number) => {
+			if (index === state.currentIndex) return;
+			dispatch({ type: "SET_CURRENT_INDEX", index });
+			notifyStarPopupMilestone();
+		},
+		[state.currentIndex],
 	);
 
 	const handleAnswer = useCallback((questionId: string, answer: string) => {
@@ -121,6 +128,7 @@ export function useExamSession(
 				subjectId,
 				questions.filter((q) => state.answers[q.id]?.trim()).map((q) => q.id),
 			);
+			notifyStarPopupMilestone();
 		},
 		[subjectId, examId, questions, state.answers, state.selfGrades, t],
 	);

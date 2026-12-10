@@ -5,7 +5,7 @@ import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import { playSound } from "../lib/sound";
 import {
 	claimStarPopupMilestone,
-	STAR_POPUP_PROGRESS_EVENT,
+	STAR_POPUP_MILESTONE_EVENT,
 	shouldShowRandomStarPopup,
 	writeStarPopupDismissed,
 } from "../lib/star-popup";
@@ -57,10 +57,8 @@ export default function StarPopup() {
 		};
 		const handleClose = () => dismissRef.current();
 		dialog.addEventListener("close", handleClose);
-		window.addEventListener(STAR_POPUP_PROGRESS_EVENT, showMilestone);
-		window.addEventListener("storage", showMilestone);
+		window.addEventListener(STAR_POPUP_MILESTONE_EVENT, showMilestone);
 
-		showMilestone();
 		if (openRef.current === null) {
 			openRef.current = shouldShowRandomStarPopup();
 		}
@@ -70,8 +68,7 @@ export default function StarPopup() {
 		}
 		return () => {
 			dialog.removeEventListener("close", handleClose);
-			window.removeEventListener(STAR_POPUP_PROGRESS_EVENT, showMilestone);
-			window.removeEventListener("storage", showMilestone);
+			window.removeEventListener(STAR_POPUP_MILESTONE_EVENT, showMilestone);
 		};
 	}, []);
 
