@@ -34,7 +34,11 @@ export function writeStarPopupDismissed() {
 const QUESTIONS_KEY = "star_popup_first_questions";
 const MILESTONE_KEY = "star_popup_first_questions_shown";
 const FIRST_QUESTIONS = 5;
-export const STAR_POPUP_PROGRESS_EVENT = "star-popup-progress";
+export const STAR_POPUP_MILESTONE_EVENT = "star-popup-milestone";
+
+export function notifyStarPopupMilestone() {
+	window.dispatchEvent(new Event(STAR_POPUP_MILESTONE_EVENT));
+}
 
 function readQuestions(): string[] {
 	const value: unknown = JSON.parse(
@@ -64,7 +68,6 @@ export function recordStarPopupQuestions(
 			}
 		}
 		localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
-		window.dispatchEvent(new Event(STAR_POPUP_PROGRESS_EVENT));
 	} catch {
 		/* Storage unavailable: studying must still work. */
 	}
