@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { readFileSync } from "node:fs";
-import ts from "typescript6";
+import { dirname, resolve } from "node:path";
+import * as ast from "typescript/ast/is";
+import { API } from "typescript/sync";
 
 const root = resolve(import.meta.dirname, "..");
-const config = ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile);
-const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
+using api = new API();
+const config = api.parseConfigFile(resolve(root, "tsconfig.json"));
+assert.deepEqual(config.errors, []);
+using resolver = api.createModuleResolver(config.options);
 const visited = new Set<string>();
 const forbiddenFiles = new Set([
 	resolve(root, "src/components/QuestionCard.tsx"),
@@ -17,21 +19,22 @@ function checkStaticImports(file: string, chain: string[]) {
 	if (visited.has(file)) return;
 	visited.add(file);
 	assert(!forbiddenFiles.has(file), `Loading view imports question rendering: ${chain.join(" → ")}`);
-	const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+	using parsed = api.createSourceFileFromFile(file);
+	const source = parsed.sourceFile;
 	for (const statement of source.statements) {
-		if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
-		if (!statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
-		if (ts.isImportDeclaration(statement)) {
+		if (!ast.isImportDeclaration(statement) && !ast.isExportDeclaration(statement)) continue;
+		if (!statement.moduleSpecifier || !ast.isStringLiteral(statement.moduleSpecifier)) continue;
+		if (ast.isImportDeclaration(statement)) {
 			const clause = statement.importClause;
 			if (clause?.isTypeOnly) continue;
-			if (clause && !clause.name && clause.namedBindings && ts.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly)) continue;
+			if (clause && !clause.name && clause.namedBindings && ast.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly)) continue;
 		} else {
 			if (statement.isTypeOnly) continue;
-			if (statement.exportClause && ts.isNamedExports(statement.exportClause) && statement.exportClause.elements.length > 0 && statement.exportClause.elements.every((element) => element.isTypeOnly)) continue;
+			if (statement.exportClause && ast.isNamedExports(statement.exportClause) && statement.exportClause.elements.length > 0 && statement.exportClause.elements.every((element) => element.isTypeOnly)) continue;
 		}
 		const name = statement.moduleSpecifier.text;
 		assert(!/^(react-markdown|remark-|rehype-|katex|react-syntax-highlighter|refractor)/.test(name), `Loading view imports ${name}: ${chain.join(" → ")}`);
-		const resolved = ts.resolveModuleName(name, file, options, ts.sys).resolvedModule;
+		const resolved = resolver.resolveModuleName(name, dirname(file)).resolvedModule;
 		if (resolved && !resolved.isExternalLibraryImport && /\.[cm]?tsx?$/.test(resolved.resolvedFileName)) {
 			checkStaticImports(resolved.resolvedFileName, [...chain, name]);
 		}

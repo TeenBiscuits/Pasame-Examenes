@@ -76,8 +76,7 @@
     "@types/react-syntax-highlighter": "^15.5.13",
     "@vitejs/plugin-react": "^6.3.1",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "typescript6": "npm:@typescript/typescript6@^6.0.2",
+    "typescript": "7.1.1-rc",
     "vite": "^8.4.2",
     "vite-imagetools": "^12.0.2"
   },
