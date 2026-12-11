@@ -29,7 +29,7 @@ function TrashIcon() {
 function PlaceholderCard() {
 	return (
 		<div
-			className="border-border block w-full rounded-xl border-2 border-dashed p-5"
+			className="border-border flex h-full w-full items-center rounded-xl border-2 border-dashed p-5"
 			aria-hidden="true"
 		>
 			<div className="invisible flex items-center gap-3">
@@ -130,16 +130,14 @@ export default function Home({
 													location: "recent",
 												});
 											}}
-											className="interactive-card border-border bg-surface-alt block w-full rounded-xl border-2 px-5 py-4 hover:shadow-md"
+											className="interactive-card border-border bg-surface-alt flex h-full w-full items-center gap-3 rounded-xl border-2 px-5 py-4 hover:shadow-md"
 										>
-											<div className="flex items-center gap-3">
-												<span className="text-4xl" aria-hidden="true">
-													{slot.subject.icon}
-												</span>
-												<span className="text-fg text-base font-semibold">
-													{slot.subject.name}
-												</span>
-											</div>
+											<span className="shrink-0 text-4xl" aria-hidden="true">
+												{slot.subject.icon}
+											</span>
+											<span className="text-fg min-w-0 text-base font-semibold wrap-break-word">
+												{slot.subject.name}
+											</span>
 										</LangLink>
 									) : (
 										<PlaceholderCard />

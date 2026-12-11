@@ -1,15 +1,24 @@
 import { getRouteApi, useParams } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { MorphIcon } from "morphicons/react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import {
 	AngleLeftSquare,
 	AngleRightSquare,
 	Exit,
-	Eye,
 	Send,
 	Trash5,
 	Trophy,
 } from "reicon-react";
+import { TextMorph } from "torph/react";
 import AnimatedNumber from "../components/AnimatedNumber";
+import CommandShortcut from "../components/CommandShortcut";
 import Disclaimer from "../components/Disclaimer";
 import { PracticeTopicLoading } from "../components/PracticeTopicLoading";
 import QuestionCard from "../components/QuestionCard";
@@ -33,10 +42,15 @@ import {
 	isAutomaticallyCorrect,
 	isFullySelfGraded,
 	isSelfGradedQuestion,
+	type QuestionResult,
 } from "../lib/grading";
-import { useCommandHandlers } from "../lib/keyboard-commands";
+import {
+	useCommandHandlers,
+	useKeyboardCommands,
+} from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
 import { formatPoints, roundPoints } from "../lib/points";
+import { practiceResultIcons } from "../lib/practice-result-icons";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
 
@@ -71,13 +85,7 @@ interface PracticePlayerProps {
 
 type PracticeSubject = PracticePlayerProps["subject"];
 
-type HoveredPracticeControl =
-	| "prev"
-	| "next"
-	| "clear"
-	| "check"
-	| "submit"
-	| null;
+type HoveredPracticeControl = "prev" | "next" | "clear" | "submit" | null;
 
 type PracticeHoverAction =
 	| { type: "enter"; control: Exclude<HoveredPracticeControl, null> }
@@ -152,7 +160,11 @@ function PracticePlayerHeader({
 					{t.practice.backToTopics}
 				</Link>
 			</div>
-			<div ref={headerAnchorRef} className="h-0" aria-hidden="true" />
+			<div
+				ref={headerAnchorRef}
+				className="h-0 scroll-mt-[env(safe-area-inset-top)] sm:scroll-mt-14"
+				aria-hidden="true"
+			/>
 			<div className="sticky-player-header bg-surface border-border sticky z-40 -mx-4 mb-4 border-b px-4 pt-2 pb-3 sm:mb-6">
 				<div className="flex items-center justify-between gap-4">
 					<div className="min-w-0">
@@ -329,6 +341,7 @@ interface PracticeControlsProps {
 	submitted: boolean;
 	setDirection: (d: "next" | "prev" | undefined) => void;
 	scrollToNav: (index: number) => void;
+	scrollToQuestionNav: () => void;
 	scrollToHeader: () => void;
 	onSubmit: () => void;
 	onCheckQuestion: (questionId: string) => void;
@@ -355,6 +368,7 @@ function usePracticeControlsState({
 	submitted,
 	setDirection,
 	scrollToNav,
+	scrollToQuestionNav,
 	scrollToHeader,
 	onSubmit,
 	onCheckQuestion,
@@ -386,7 +400,7 @@ function usePracticeControlsState({
 		});
 		setCurrentIndex(nextIndex);
 		scrollToNav(nextIndex);
-		scrollToHeader();
+		scrollToQuestionNav();
 	};
 
 	const navigateToBoundary = (boundary: "first" | "last") => {
@@ -404,7 +418,7 @@ function usePracticeControlsState({
 		});
 		setCurrentIndex(nextIndex);
 		scrollToNav(nextIndex);
-		scrollToHeader();
+		scrollToQuestionNav();
 	};
 
 	const canCheckQuestion =
@@ -416,11 +430,9 @@ function usePracticeControlsState({
 		!submitted &&
 		!checkedQuestions[currentQuestion.id];
 	const canClearAnswer =
-		!!answers[currentQuestion.id] &&
+		Boolean(answers[currentQuestion.id]?.trim()) &&
 		!submitted &&
 		!checkedQuestions[currentQuestion.id];
-	const showActions = canCheckQuestion;
-	const answer = answers[currentQuestion.id];
 
 	const clearCurrentAnswer = () => {
 		track("practice_clear_answer", {
@@ -461,8 +473,7 @@ function usePracticeControlsState({
 		currentIndex,
 		questions,
 		submitted,
-		answer,
-		showActions,
+		canCheckQuestion,
 		canClearAnswer,
 		navigateQuestion,
 		clearCurrentAnswer,
@@ -496,7 +507,7 @@ function PracticeNavigationButton({
 			ref={buttonRef}
 			aria-label={label}
 			data-cuelume-navigate
-			className={`border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2 ${direction === "prev" ? "order-1" : "order-3"}`}
+			className={`border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2 ${direction === "prev" ? "order-2 sm:order-1" : "order-3"}`}
 			onPointerEnter={(event) =>
 				dispatchPracticeHover(event, dispatchHover, {
 					type: "enter",
@@ -513,9 +524,7 @@ function PracticeNavigationButton({
 			disabled={disabled}
 		>
 			{direction === "next" && (
-				<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-					{label}
-				</span>
+				<span className="min-w-0 truncate">{label}</span>
 			)}
 			{direction === "prev" ? (
 				<AngleLeftSquare
@@ -533,17 +542,15 @@ function PracticeNavigationButton({
 				/>
 			)}
 			{direction === "prev" && (
-				<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-					{label}
-				</span>
+				<span className="min-w-0 truncate">{label}</span>
 			)}
 		</button>
 	);
 }
 
 interface PracticeActionButtonsProps {
-	answer?: string;
-	showActions: boolean;
+	questionResult: QuestionResult;
+	canCheckQuestion: boolean;
 	canClearAnswer: boolean;
 	submitted: boolean;
 	hoveredControl: HoveredPracticeControl;
@@ -555,8 +562,8 @@ interface PracticeActionButtonsProps {
 }
 
 function PracticeActionButtons({
-	answer,
-	showActions,
+	questionResult,
+	canCheckQuestion,
 	canClearAnswer,
 	submitted,
 	hoveredControl,
@@ -566,109 +573,131 @@ function PracticeActionButtons({
 	onSubmit,
 	t,
 }: PracticeActionButtonsProps) {
-	const canShowClear = canClearAnswer && Boolean(answer?.trim());
+	const { assignments } = useKeyboardCommands();
+	const [morphingLabel, setMorphingLabel] = useState(false);
+	const checkLabel = questionResult
+		? t.practice.checkResult[questionResult]
+		: t.practice.check;
+	const checkIcon =
+		questionResult ?? (canCheckQuestion ? "check" : "checkDisabled");
+	const checkColors = questionResult
+		? {
+				correct: "bg-correct-bg text-correct-fg",
+				incorrect: "bg-incorrect-bg text-incorrect-fg",
+				pending: "bg-pending-bg text-pending-fg",
+			}[questionResult]
+		: "bg-info text-on-info enabled:hover:bg-info-hover disabled:border disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30";
 
 	return (
 		<>
-			{showActions && (
-				<>
-					{canShowClear && (
-						<button
-							type="button"
-							aria-label={t.practice.clear}
-							data-cuelume-close
-							className="border-border text-fg-muted hover:text-fg-secondary hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 sm:py-2"
-							onPointerEnter={(event) =>
-								dispatchPracticeHover(event, dispatchHover, {
-									type: "enter",
-									control: "clear",
-								})
-							}
-							onPointerLeave={(event) =>
-								dispatchPracticeHover(event, dispatchHover, {
-									type: "leave",
-									control: "clear",
-								})
-							}
-							onClick={onClear}
-						>
-							<Trash5
-								size={18}
-								weight={hoveredControl === "clear" ? "Filled" : "Outline"}
-								aria-hidden="true"
-								className="shrink-0"
-							/>
-							<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-								{t.practice.clear}
-							</span>
-						</button>
-					)}
-					<button
-						type="button"
-						aria-label={t.practice.check}
-						className="bg-info text-on-info hover:bg-info-hover focus-visible:ring-info-fg flex min-w-0 items-center gap-1.5 rounded-lg px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 sm:py-2"
-						onPointerEnter={(event) =>
-							dispatchPracticeHover(event, dispatchHover, {
-								type: "enter",
-								control: "check",
-							})
-						}
-						onPointerLeave={(event) =>
-							dispatchPracticeHover(event, dispatchHover, {
-								type: "leave",
-								control: "check",
-							})
-						}
-						onClick={onCheck}
+			<button
+				type="button"
+				aria-label={t.practice.clear}
+				disabled={!canClearAnswer}
+				data-cuelume-close
+				className="border-border text-fg-muted enabled:hover:text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:py-2"
+				onPointerEnter={(event) =>
+					dispatchPracticeHover(event, dispatchHover, {
+						type: "enter",
+						control: "clear",
+					})
+				}
+				onPointerLeave={(event) =>
+					dispatchPracticeHover(event, dispatchHover, {
+						type: "leave",
+						control: "clear",
+					})
+				}
+				onClick={onClear}
+			>
+				<Trash5
+					size={18}
+					weight={hoveredControl === "clear" ? "Filled" : "Outline"}
+					aria-hidden="true"
+					className="shrink-0"
+				/>
+				<span className="min-w-0 truncate">{t.practice.clear}</span>
+				<CommandShortcut
+					className="hidden min-[744px]:inline-block"
+					assignment={assignments["clear-answer"]}
+				/>
+			</button>
+			<button
+				type="button"
+				aria-label={checkLabel}
+				disabled={!canCheckQuestion}
+				className={`focus-visible:ring-info-fg flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 motion-reduce:transition-none sm:px-4 sm:py-2 ${checkColors}`}
+				onClick={onCheck}
+			>
+				<MorphIcon
+					icon={practiceResultIcons[checkIcon]}
+					size={18}
+					reducedMotion="user"
+					className="shrink-0"
+				/>
+				<span className="relative min-w-0 overflow-hidden" aria-hidden="true">
+					<span
+						className={`block truncate ${morphingLabel ? "invisible" : ""}`}
 					>
-						<Eye
-							size={18}
-							weight={hoveredControl === "check" ? "Filled" : "Outline"}
-							aria-hidden="true"
-							className="shrink-0"
-						/>
-						<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-							{t.practice.check}
-						</span>
-					</button>
-				</>
-			)}
-			{!submitted && (
-				<button
-					type="button"
-					aria-label={t.practice.submit}
-					data-cuelume-tap
-					className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent flex min-w-0 items-center gap-1.5 rounded-lg px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 sm:py-2"
-					onPointerEnter={(event) =>
-						dispatchPracticeHover(event, dispatchHover, {
-							type: "enter",
-							control: "submit",
-						})
-					}
-					onPointerLeave={(event) =>
-						dispatchPracticeHover(event, dispatchHover, {
-							type: "leave",
-							control: "submit",
-						})
-					}
-					onClick={onSubmit}
-				>
-					<Send
-						size={18}
-						weight={hoveredControl === "submit" ? "Filled" : "Outline"}
-						aria-hidden="true"
-						className="shrink-0"
-					/>
-					<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-						{t.practice.submit}
+						{checkLabel}
 					</span>
-				</button>
-			)}
+					<span
+						className={`absolute inset-0 whitespace-nowrap ${morphingLabel ? "" : "invisible"}`}
+					>
+						<TextMorph
+							onAnimationStart={() => setMorphingLabel(true)}
+							onAnimationComplete={() => setMorphingLabel(false)}
+							onAnimationCancel={() => setMorphingLabel(false)}
+						>
+							{checkLabel}
+						</TextMorph>
+					</span>
+				</span>
+				<CommandShortcut
+					className="hidden min-[744px]:inline-block"
+					assignment={assignments["check-question"]}
+				/>
+			</button>
+			<button
+				type="button"
+				aria-label={t.practice.submitShort}
+				disabled={submitted}
+				data-cuelume-tap
+				className="bg-accent text-on-accent enabled:hover:bg-accent-hover focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 disabled:border disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:py-2"
+				onPointerEnter={(event) =>
+					dispatchPracticeHover(event, dispatchHover, {
+						type: "enter",
+						control: "submit",
+					})
+				}
+				onPointerLeave={(event) =>
+					dispatchPracticeHover(event, dispatchHover, {
+						type: "leave",
+						control: "submit",
+					})
+				}
+				onClick={onSubmit}
+			>
+				<Send
+					size={18}
+					weight={hoveredControl === "submit" ? "Filled" : "Outline"}
+					aria-hidden="true"
+					className="shrink-0"
+				/>
+				<span className="min-w-0 truncate">{t.practice.submitShort}</span>
+				<CommandShortcut
+					className="hidden min-[744px]:inline-block"
+					assignment={assignments["submit-session"]}
+				/>
+			</button>
 		</>
 	);
 }
 
-function PracticeControls(props: PracticeControlsProps) {
+function PracticeControls({
+	questionResult,
+	...props
+}: PracticeControlsProps & { questionResult: QuestionResult }) {
 	const {
 		t,
 		hoveredControl,
@@ -676,8 +705,7 @@ function PracticeControls(props: PracticeControlsProps) {
 		currentIndex,
 		questions,
 		submitted,
-		answer,
-		showActions,
+		canCheckQuestion,
 		canClearAnswer,
 		navigateQuestion,
 		clearCurrentAnswer,
@@ -689,25 +717,16 @@ function PracticeControls(props: PracticeControlsProps) {
 
 	return (
 		<div
-			className="mt-4 flex items-center gap-2 sm:mt-6 sm:justify-between sm:gap-3"
+			className="mt-2.5 grid grid-cols-2 items-center gap-2 sm:mt-6 sm:flex sm:justify-between sm:gap-3"
 			data-tour="practice-nav-btns"
 		>
-			<PracticeNavigationButton
-				direction="prev"
-				label={t.practice.previous}
-				disabled={currentIndex === 0}
-				hovered={hoveredControl === "prev"}
-				dispatchHover={dispatchHover}
-				onClick={() => navigateQuestion("prev")}
-				buttonRef={prevBtnRef}
-			/>
 			<div
-				className="order-2 flex min-w-0 flex-1 justify-center gap-2 sm:flex-none"
+				className="order-1 col-span-2 grid min-w-0 grid-cols-3 gap-2 sm:order-2 sm:flex"
 				data-tour="practice-actions"
 			>
 				<PracticeActionButtons
-					answer={answer}
-					showActions={showActions}
+					questionResult={questionResult}
+					canCheckQuestion={canCheckQuestion}
 					canClearAnswer={canClearAnswer}
 					submitted={submitted}
 					hoveredControl={hoveredControl}
@@ -718,6 +737,15 @@ function PracticeControls(props: PracticeControlsProps) {
 					t={t}
 				/>
 			</div>
+			<PracticeNavigationButton
+				direction="prev"
+				label={t.practice.previous}
+				disabled={currentIndex === 0}
+				hovered={hoveredControl === "prev"}
+				dispatchHover={dispatchHover}
+				onClick={() => navigateQuestion("prev")}
+				buttonRef={prevBtnRef}
+			/>
 			<PracticeNavigationButton
 				direction="next"
 				label={t.practice.next}
@@ -759,22 +787,11 @@ function PracticePlayer({
 }: PracticePlayerProps) {
 	const currentQuestion = questions[currentIndex];
 	const headerAnchorRef = useRef<HTMLDivElement>(null);
+	const questionBodyRef = useRef<HTMLDivElement>(null);
+	const disclaimerRef = useRef<HTMLDivElement>(null);
 
 	const scrollToHeader = useCallback(() => {
-		const anchor = headerAnchorRef.current;
-		if (!anchor) return;
-
-		const desktopHeaderOffset = window.matchMedia("(min-width: 640px)").matches
-			? 56
-			: 0;
-		window.scrollTo({
-			top: Math.max(
-				0,
-				anchor.getBoundingClientRect().top +
-					window.scrollY -
-					desktopHeaderOffset,
-			),
-		});
+		headerAnchorRef.current?.scrollIntoView({ block: "start" });
 	}, []);
 
 	useEffect(() => {
@@ -783,6 +800,14 @@ function PracticePlayer({
 			scrollToHeaderRef.current = () => {};
 		};
 	}, [scrollToHeaderRef, scrollToHeader]);
+
+	useEffect(() => {
+		const frame = requestAnimationFrame(() => {
+			// A restored scroll position takes priority when returning to the topic.
+			if (window.scrollY === 0) scrollToHeader();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [scrollToHeader, subject.id, topic]);
 
 	const currentExam = useMemo(() => {
 		return currentQuestion
@@ -848,7 +873,9 @@ function PracticePlayer({
 	const { compact: scoreCompact, scrollToQuestionNav } = useCompactScore(
 		headerAnchorRef,
 		hasScoreSummary,
-		true,
+		questionBodyRef,
+		disclaimerRef,
+		!submitted && checkedCount > 0,
 	);
 
 	return (
@@ -888,48 +915,56 @@ function PracticePlayer({
 				}
 			/>
 
-			<div data-tour="practice-card">
-				<QuestionCard
-					key={currentQuestion.id}
-					question={currentQuestion}
-					index={currentIndex}
-					total={questions.length}
-					topicLabel={topicInfo?.label || topic || ""}
-					megatopicLabel={megatopicLabel}
-					examTitle={examTitle}
-					subjectId={subject.id}
-					topicKey={topic || undefined}
-					examId={currentQuestion?.examId}
-					mode="practice"
-					onAnswer={onAnswer}
-					savedAnswer={answers[currentQuestion.id]}
-					showResult={submitted || !!checkedQuestions[currentQuestion.id]}
-					selfGrade={selfGrades[currentQuestion.id]}
-					selfGrades={selfGrades}
-					onSelfGrade={onSelfGrade}
-					direction={direction}
+			<div
+				ref={questionBodyRef}
+				className="flex min-h-(--question-body-min-height) flex-col justify-between sm:justify-start"
+			>
+				<div data-tour="practice-card">
+					<QuestionCard
+						key={currentQuestion.id}
+						question={currentQuestion}
+						index={currentIndex}
+						total={questions.length}
+						topicLabel={topicInfo?.label || topic || ""}
+						megatopicLabel={megatopicLabel}
+						examTitle={examTitle}
+						subjectId={subject.id}
+						topicKey={topic || undefined}
+						examId={currentQuestion?.examId}
+						mode="practice"
+						onAnswer={onAnswer}
+						savedAnswer={answers[currentQuestion.id]}
+						showResult={submitted || !!checkedQuestions[currentQuestion.id]}
+						selfGrade={selfGrades[currentQuestion.id]}
+						selfGrades={selfGrades}
+						onSelfGrade={onSelfGrade}
+						direction={direction}
+					/>
+				</div>
+
+				<PracticeControls
+					questionResult={questionResults[currentQuestion.id]}
+					subject={subject}
+					topic={topic}
+					questions={questions}
+					currentQuestion={currentQuestion}
+					currentIndex={currentIndex}
+					setCurrentIndex={setCurrentIndex}
+					answers={answers}
+					checkedQuestions={checkedQuestions}
+					submitted={submitted}
+					setDirection={setDirection}
+					scrollToNav={scrollToNav}
+					scrollToQuestionNav={scrollToQuestionNav}
+					scrollToHeader={scrollToHeader}
+					onSubmit={onSubmit}
+					onCheckQuestion={onCheckQuestion}
+					onClearAnswer={onClearAnswer}
 				/>
 			</div>
 
-			<PracticeControls
-				subject={subject}
-				topic={topic}
-				questions={questions}
-				currentQuestion={currentQuestion}
-				currentIndex={currentIndex}
-				setCurrentIndex={setCurrentIndex}
-				answers={answers}
-				checkedQuestions={checkedQuestions}
-				submitted={submitted}
-				setDirection={setDirection}
-				scrollToNav={scrollToNav}
-				scrollToHeader={scrollToHeader}
-				onSubmit={onSubmit}
-				onCheckQuestion={onCheckQuestion}
-				onClearAnswer={onClearAnswer}
-			/>
-
 			<Disclaimer
+				ref={disclaimerRef}
 				subjectId={subject.id}
 				questionId={currentQuestion.id}
 				questionType={currentQuestion.type}
@@ -1020,7 +1055,7 @@ function PracticeTopicContent({
 			</p>
 			<button
 				type="button"
-				className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent mt-4 rounded-lg px-4 py-2 font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
+				className="bg-accent text-on-accent enabled:hover:bg-accent-hover focus-visible:ring-accent mt-4 rounded-lg px-4 py-2 font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				onClick={retry}
 			>
 				{t.practice.retry}

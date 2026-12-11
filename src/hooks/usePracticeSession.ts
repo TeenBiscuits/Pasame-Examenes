@@ -101,6 +101,8 @@ export function usePracticeSession(
 	}, []);
 
 	const handleSubmit = useCallback(() => {
+		if (attemptIdRef.current) return;
+
 		const id = getNow().toString();
 		attemptIdRef.current = id;
 		let score = 0;
@@ -135,6 +137,14 @@ export function usePracticeSession(
 		);
 		notifyStarPopupMilestone();
 	}, [subjectId, topic, questions, state.answers, state.selfGrades]);
+
+	const allQuestionsChecked =
+		questions.length > 0 &&
+		questions.every((question) => state.checkedQuestions[question.id]);
+
+	useEffect(() => {
+		if (allQuestionsChecked) handleSubmit();
+	}, [allQuestionsChecked, handleSubmit]);
 
 	const handleSelfGrade = useCallback(
 		(questionId: string, grade: "correct" | "incorrect") => {

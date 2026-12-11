@@ -11,6 +11,7 @@ import {
 	Verified,
 } from "reicon-react";
 import AnimatedNumber from "../components/AnimatedNumber";
+import CommandShortcut from "../components/CommandShortcut";
 import Disclaimer from "../components/Disclaimer";
 import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import QuestionCard from "../components/QuestionCard";
@@ -39,7 +40,10 @@ import {
 	isFullySelfGraded,
 	isSelfGradedQuestion,
 } from "../lib/grading";
-import { useCommandHandlers } from "../lib/keyboard-commands";
+import {
+	useCommandHandlers,
+	useKeyboardCommands,
+} from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
 import { formatPoints, roundPoints } from "../lib/points";
 import { playError, playSound } from "../lib/sound";
@@ -294,7 +298,11 @@ function ExamPlayerHeader({
 					{t.exam.backToSubject}
 				</Link>
 			</div>
-			<div ref={headerAnchorRef} className="h-0" aria-hidden="true" />
+			<div
+				ref={headerAnchorRef}
+				className="h-0 scroll-mt-[env(safe-area-inset-top)] sm:scroll-mt-14"
+				aria-hidden="true"
+			/>
 			<div
 				className="sticky-player-header bg-surface border-border sticky z-40 -mx-4 mb-4 border-b px-4 pt-2 pb-3 sm:mb-6"
 				data-tour="exam-header"
@@ -543,7 +551,7 @@ interface ExamControlsProps {
 	submitted: boolean;
 	setDirection: (d: "next" | "prev" | undefined) => void;
 	scrollToNav: (index: number) => void;
-	scrollToHeader: () => void;
+	scrollToQuestionNav: () => void;
 	submitDialogRef: React.RefObject<HTMLDialogElement | null>;
 }
 
@@ -556,10 +564,11 @@ function ExamControls({
 	submitted,
 	setDirection,
 	scrollToNav,
-	scrollToHeader,
+	scrollToQuestionNav,
 	submitDialogRef,
 }: ExamControlsProps) {
 	const t = useT();
+	const { assignments } = useKeyboardCommands();
 	const [hoverPrev, setHoverPrev] = useState(false);
 	const [hoverNext, setHoverNext] = useState(false);
 	const prevBtnRef = useRef<HTMLButtonElement>(null);
@@ -585,7 +594,7 @@ function ExamControls({
 		});
 		setCurrentIndex(nextIndex);
 		scrollToNav(nextIndex);
-		scrollToHeader();
+		scrollToQuestionNav();
 	};
 
 	const navigateToBoundary = (boundary: "first" | "last") => {
@@ -603,7 +612,7 @@ function ExamControls({
 		});
 		setCurrentIndex(nextIndex);
 		scrollToNav(nextIndex);
-		scrollToHeader();
+		scrollToQuestionNav();
 	};
 
 	useCommandHandlers("exam-controls", {
@@ -625,13 +634,13 @@ function ExamControls({
 	});
 
 	return (
-		<div className="mt-4 flex items-center gap-2 sm:mt-6 sm:justify-between sm:gap-3">
+		<div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-2 sm:mt-6 sm:flex sm:justify-between sm:gap-3">
 			<button
 				type="button"
 				ref={prevBtnRef}
 				aria-label={t.exam.previous}
 				data-cuelume-navigate
-				className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent order-1 flex min-w-0 items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2"
+				className="border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent order-1 flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 sm:px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2"
 				onPointerEnter={(event) => {
 					if (event.pointerType === "mouse") setHoverPrev(true);
 				}}
@@ -647,35 +656,34 @@ function ExamControls({
 					aria-hidden="true"
 					className="shrink-0"
 				/>
-				<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-					{t.exam.previous}
-				</span>
+				<span className="min-w-0 truncate">{t.exam.previous}</span>
 			</button>
 			<div
-				className="order-2 flex min-w-0 flex-1 justify-center gap-2 sm:flex-none"
+				className="order-2 flex min-w-0 justify-center"
 				data-tour="exam-submit"
 			>
-				{!submitted && (
-					<button
-						type="button"
-						aria-label={t.exam.submitExam}
-						data-cuelume-open
-						className="bg-danger text-on-danger hover:bg-danger-hover focus-visible:ring-danger-fg flex min-w-0 items-center gap-1.5 rounded-lg px-4 py-3 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 sm:py-2"
-						onClick={() => showDialog(submitDialogRef.current)}
-					>
-						<Send size={18} aria-hidden="true" className="shrink-0" />
-						<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-							{t.exam.submitExam}
-						</span>
-					</button>
-				)}
+				<button
+					type="button"
+					aria-label={t.exam.submitExam}
+					disabled={submitted}
+					data-cuelume-open
+					className="bg-danger text-on-danger enabled:hover:bg-danger-hover focus-visible:ring-danger-fg flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-transparent px-2 py-3 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:px-4 sm:py-2"
+					onClick={() => showDialog(submitDialogRef.current)}
+				>
+					<Send size={18} aria-hidden="true" className="shrink-0" />
+					<span className="min-w-0 truncate">{t.exam.submitExam}</span>
+					<CommandShortcut
+						assignment={assignments["submit-session"]}
+						className="hidden min-[744px]:inline-block"
+					/>
+				</button>
 			</div>
 			<button
 				type="button"
 				ref={nextBtnRef}
 				aria-label={t.exam.next}
 				data-cuelume-navigate
-				className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent order-3 flex min-w-0 items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2"
+				className="border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent order-3 flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 sm:px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2"
 				onPointerEnter={(event) => {
 					if (event.pointerType === "mouse") setHoverNext(true);
 				}}
@@ -685,9 +693,7 @@ function ExamControls({
 				onClick={() => navigateQuestion("next")}
 				disabled={currentIndex === questions.length - 1}
 			>
-				<span className="sr-only sm:not-sr-only sm:inline sm:min-w-0 sm:truncate">
-					{t.exam.next}
-				</span>
+				<span className="min-w-0 truncate">{t.exam.next}</span>
 				<AngleRightSquare
 					size={18}
 					weight={hoverNext ? "Filled" : "Outline"}
@@ -826,6 +832,8 @@ function ExamPlayer({
 	const submitDialogRef = useRef<HTMLDialogElement>(null);
 	const exitDialogRef = useRef<HTMLDialogElement>(null);
 	const headerAnchorRef = useRef<HTMLDivElement>(null);
+	const questionBodyRef = useRef<HTMLDivElement>(null);
+	const disclaimerRef = useRef<HTMLDivElement>(null);
 
 	useCommandHandlers("exam-exit", {
 		"go-home": !submitted
@@ -837,20 +845,7 @@ function ExamPlayer({
 	});
 
 	const scrollToHeader = useCallback(() => {
-		const anchor = headerAnchorRef.current;
-		if (!anchor) return;
-
-		const desktopHeaderOffset = window.matchMedia("(min-width: 640px)").matches
-			? 56
-			: 0;
-		window.scrollTo({
-			top: Math.max(
-				0,
-				anchor.getBoundingClientRect().top +
-					window.scrollY -
-					desktopHeaderOffset,
-			),
-		});
+		headerAnchorRef.current?.scrollIntoView({ block: "start" });
 	}, []);
 
 	const submitAndScroll = useCallback(() => {
@@ -909,6 +904,8 @@ function ExamPlayer({
 	const { compact: scoreCompact, scrollToQuestionNav } = useCompactScore(
 		headerAnchorRef,
 		hasScoreSummary,
+		questionBodyRef,
+		disclaimerRef,
 	);
 
 	return (
@@ -949,43 +946,49 @@ function ExamPlayer({
 				}
 			/>
 
-			<div data-tour="exam-card">
-				<QuestionCard
-					key={currentQuestion.id}
-					question={currentQuestion}
-					index={currentIndex}
-					total={questions.length}
-					topicLabel={currentTopic?.label || currentQuestion.topic}
-					megatopicLabel={megatopicLabels[currentQuestion.topic]}
-					examTitle={examInfo?.title}
-					subjectId={subject.id}
-					topicKey={currentQuestion.topic}
-					examId={examInfo.id}
-					mode="exam"
-					onAnswer={onAnswer}
-					savedAnswer={answers[currentQuestion.id]}
-					showResult={submitted}
-					selfGrade={selfGrades[currentQuestion.id]}
-					selfGrades={selfGrades}
-					onSelfGrade={onSelfGrade}
-					direction={direction}
+			<div
+				ref={questionBodyRef}
+				className="flex min-h-(--question-body-min-height) flex-col justify-between sm:justify-start"
+			>
+				<div data-tour="exam-card">
+					<QuestionCard
+						key={currentQuestion.id}
+						question={currentQuestion}
+						index={currentIndex}
+						total={questions.length}
+						topicLabel={currentTopic?.label || currentQuestion.topic}
+						megatopicLabel={megatopicLabels[currentQuestion.topic]}
+						examTitle={examInfo?.title}
+						subjectId={subject.id}
+						topicKey={currentQuestion.topic}
+						examId={examInfo.id}
+						mode="exam"
+						onAnswer={onAnswer}
+						savedAnswer={answers[currentQuestion.id]}
+						showResult={submitted}
+						selfGrade={selfGrades[currentQuestion.id]}
+						selfGrades={selfGrades}
+						onSelfGrade={onSelfGrade}
+						direction={direction}
+					/>
+				</div>
+
+				<ExamControls
+					subject={subject}
+					examInfo={examInfo}
+					questions={questions}
+					currentIndex={currentIndex}
+					setCurrentIndex={setCurrentIndex}
+					submitted={submitted}
+					setDirection={setDirection}
+					scrollToNav={scrollToNav}
+					scrollToQuestionNav={scrollToQuestionNav}
+					submitDialogRef={submitDialogRef}
 				/>
 			</div>
 
-			<ExamControls
-				subject={subject}
-				examInfo={examInfo}
-				questions={questions}
-				currentIndex={currentIndex}
-				setCurrentIndex={setCurrentIndex}
-				submitted={submitted}
-				setDirection={setDirection}
-				scrollToNav={scrollToNav}
-				scrollToHeader={scrollToHeader}
-				submitDialogRef={submitDialogRef}
-			/>
-
 			<Disclaimer
+				ref={disclaimerRef}
 				subjectId={subject.id}
 				questionId={currentQuestion.id}
 				questionType={currentQuestion.type}

@@ -166,7 +166,7 @@ body {
 ) {
     /* iOS zooms focused controls below 16px, even when the page is otherwise
      correctly configured. */
-    font-size: 1rem;
+    font-size: max(16px, 1rem);
 }
 
 @media (pointer: coarse) {

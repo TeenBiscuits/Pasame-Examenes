@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { type ChangeEvent, type KeyboardEvent, useState } from "react";
-import { Language, VolumeDown, VolumeMute, VolumeUp } from "reicon-react";
+import { Language, Text, VolumeDown, VolumeMute, VolumeUp } from "reicon-react";
 import type { Lang } from "../i18n/context";
 import { useLang, useT } from "../i18n/hooks";
 import { getLanguageDownloadLabel } from "../i18n/language-download";
@@ -14,6 +14,12 @@ import {
 	unlockSound,
 	updateSoundVolume,
 } from "../lib/sound";
+import {
+	getStoredTextSize,
+	MAX_TEXT_SIZE,
+	MIN_TEXT_SIZE,
+	updateTextSize,
+} from "../lib/text-size";
 import { track as trackEvent } from "../lib/umami";
 import { APP_VERSION } from "../lib/version";
 import AnimatedNumber from "./AnimatedNumber";
@@ -60,6 +66,7 @@ export default function SettingsGeneralPanel() {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const [volume, setVolumeState] = useState(getStoredSoundVolume);
+	const [textSize, setTextSize] = useState(getStoredTextSize);
 	const [isChangingLanguage, setIsChangingLanguage] = useState(false);
 	const [languageDownload, setLanguageDownload] = useState<{
 		lang: Lang;
@@ -174,76 +181,116 @@ export default function SettingsGeneralPanel() {
 				</p>
 			</div>
 
-			<div className="max-w-sm space-y-2">
-				<label
-					htmlFor="settings-language"
-					className="text-fg inline-flex items-center gap-2 text-sm font-semibold"
-				>
-					<Language size={18} aria-hidden="true" />
-					{t.settings.language}
-				</label>
-				<select
-					id="settings-language"
-					name="language"
-					value={lang}
-					disabled={isChangingLanguage}
-					onChange={handleLanguageChange}
-					className="border-border bg-surface text-fg focus-visible:ring-accent min-h-11 w-full cursor-pointer rounded-lg border-2 px-3 text-base transition-[border-color,box-shadow,background-color] focus-visible:ring-2 focus-visible:outline-none"
-				>
-					{languageOptions.map((option) => (
-						<option key={option.value} value={option.value}>
-							{option.label}
-						</option>
-					))}
-				</select>
-			</div>
-
-			<div className="space-y-3">
-				<div className="flex items-center justify-between gap-4">
+			<div className="grid gap-6 sm:grid-cols-2 sm:gap-y-2">
+				<div className="min-w-0 space-y-2 sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:space-y-0">
 					<label
-						htmlFor="settings-volume"
+						htmlFor="settings-language"
 						className="text-fg inline-flex items-center gap-2 text-sm font-semibold"
 					>
-						<VolumeIcon volume={volume} />
-						{t.settings.volume}
+						<Language size={18} aria-hidden="true" />
+						{t.settings.language}
+					</label>
+					<select
+						id="settings-language"
+						name="language"
+						value={lang}
+						disabled={isChangingLanguage}
+						onChange={handleLanguageChange}
+						className="border-border bg-surface text-fg focus-visible:ring-accent min-h-11 w-full cursor-pointer rounded-lg border-2 px-3 text-base transition-[border-color,box-shadow,background-color] focus-visible:ring-2 focus-visible:outline-none"
+					>
+						{languageOptions.map((option) => (
+							<option key={option.value} value={option.value}>
+								{option.label}
+							</option>
+						))}
+					</select>
+				</div>
+
+				<div className="min-w-0 space-y-2 sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:space-y-0">
+					<div className="flex items-center justify-between gap-1">
+						<label
+							htmlFor="settings-volume"
+							className="text-fg inline-flex items-center gap-2 text-sm font-semibold"
+						>
+							<VolumeIcon volume={volume} />
+							{t.settings.volume}
+						</label>
+						<output
+							htmlFor="settings-volume"
+							className="bg-code text-fg-secondary shrink-0 rounded-md px-1.5 py-1 text-center font-mono text-xs tabular-nums"
+						>
+							{volume}%
+						</output>
+					</div>
+					<div className="flex items-center gap-2 sm:gap-3">
+						<button
+							type="button"
+							onClick={toggleMuted}
+							className="border-border bg-surface text-fg-secondary hover:border-accent hover:text-accent-fg focus-visible:ring-accent inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
+							aria-label={volume > 0 ? t.settings.mute : t.settings.unmute}
+							aria-pressed={volume === 0}
+						>
+							<VolumeIcon volume={volume} />
+						</button>
+						<input
+							id="settings-volume"
+							name="sound-volume"
+							type="range"
+							min="0"
+							max="100"
+							step="10"
+							value={volume}
+							aria-label={t.settings.volume}
+							onChange={handleVolumeChange}
+							onPointerUp={(event) =>
+								commitVolume(Number(event.currentTarget.value))
+							}
+							onKeyUp={handleVolumeKeyUp}
+							className="accent-accent h-11 min-w-0 flex-1 cursor-pointer"
+						/>
+					</div>
+				</div>
+			</div>
+
+			<div className="space-y-2">
+				<div className="flex items-center justify-between gap-4">
+					<label
+						htmlFor="settings-text-size"
+						className="text-fg inline-flex items-center gap-2 text-sm font-semibold"
+					>
+						<Text size={18} aria-hidden="true" />
+						{t.settings.textSize}
 					</label>
 					<output
-						htmlFor="settings-volume"
+						htmlFor="settings-text-size"
+						aria-hidden="true"
 						className="bg-code text-fg-secondary min-w-12 rounded-md px-2 py-1 text-center font-mono text-xs tabular-nums"
 					>
-						{volume}%
+						{textSize}%
 					</output>
 				</div>
-				<div className="flex items-center gap-3">
-					<button
-						type="button"
-						onClick={toggleMuted}
-						className="border-border bg-surface text-fg-secondary hover:border-accent hover:text-accent-fg focus-visible:ring-accent inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
-						aria-label={volume > 0 ? t.settings.mute : t.settings.unmute}
-						aria-pressed={volume === 0}
-					>
-						<VolumeIcon volume={volume} />
-					</button>
-					<input
-						id="settings-volume"
-						name="sound-volume"
-						type="range"
-						min="0"
-						max="100"
-						step="10"
-						value={volume}
-						aria-label={t.settings.volume}
-						onChange={handleVolumeChange}
-						onPointerUp={(event) =>
-							commitVolume(Number(event.currentTarget.value))
-						}
-						onKeyUp={handleVolumeKeyUp}
-						className="accent-accent h-11 min-w-0 flex-1 cursor-pointer"
-					/>
-				</div>
+				<input
+					id="settings-text-size"
+					name="text-size"
+					type="range"
+					min={MIN_TEXT_SIZE}
+					max={MAX_TEXT_SIZE}
+					step={5}
+					value={textSize}
+					aria-valuetext={`${textSize}%`}
+					onChange={(event) => {
+						const value = event.currentTarget.valueAsNumber;
+						setTextSize(value);
+						updateTextSize(value);
+					}}
+					className="accent-accent focus-visible:ring-accent h-11 w-full cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none"
+				/>
 				<p className="text-fg-muted text-xs leading-relaxed">
-					{t.settings.volumeDescription}
+					{t.settings.textSizeExampleLabel}
 				</p>
+				<div className="markdown-body typeset typeset-study border-border bg-surface-alt text-fg rounded-lg border p-3">
+					<p>{t.settings.textSizeExample}</p>
+				</div>
 			</div>
 
 			<div className="border-border flex items-center justify-between gap-3 border-t pt-4 sm:hidden">
