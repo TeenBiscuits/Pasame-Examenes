@@ -6,6 +6,7 @@ export const en = {
 		subject: "Subject",
 		topic: "Topic",
 		exam: "Exam",
+		compilation: "Compilation",
 		clear: "Clear search",
 		close: "Close search",
 	},

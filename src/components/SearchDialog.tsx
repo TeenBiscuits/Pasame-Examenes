@@ -1,7 +1,6 @@
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import {
 	Backspace,
-	DocText,
 	FilePlus,
 	HelpCircle,
 	PlusCircle2,
@@ -29,6 +28,7 @@ import { LangLink } from "../lib/lang-link";
 import AddExamModal, { type AddExamModalHandle } from "./AddExamModal";
 import AddSubjectModal, { type AddSubjectModalHandle } from "./AddSubjectModal";
 import CommandShortcut from "./CommandShortcut";
+import { examIcons } from "./exam-icons";
 
 const fieldActionClass =
 	"text-fg-muted hover:text-fg hover:bg-surface focus-visible:ring-accent grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg p-0 hover:shadow-sm focus-visible:ring-2 focus-visible:outline-none";
@@ -277,6 +277,8 @@ export default function SearchDialog() {
 								)}
 								{matches.map((result, offset) => {
 									const isSubject = result.kind === "subject";
+									const ExamIcon =
+										result.examType && examIcons[result.examType];
 									const index = groupStart + offset;
 									return (
 										<LangLink
@@ -293,18 +295,17 @@ export default function SearchDialog() {
 												aria-hidden="true"
 												className="grid size-9 shrink-0 place-items-center text-3xl"
 											>
-												{result.kind === "exam" ? (
-													<DocText size={30} />
-												) : (
-													result.icon
-												)}
+												{ExamIcon ? <ExamIcon size={30} /> : result.icon}
 											</span>
 											<span className="min-w-0 flex-1 wrap-break-word">
 												{result.title}
 											</span>
 											{(result.kind === "topic" || result.kind === "exam") && (
 												<span className="text-fg-muted shrink-0 text-sm">
-													{t[result.kind]}
+													{result.kind === "exam" &&
+													result.examType !== "official"
+														? t.compilation
+														: t[result.kind]}
 												</span>
 											)}
 										</LangLink>

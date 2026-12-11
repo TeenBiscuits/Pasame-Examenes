@@ -2,6 +2,7 @@ import { ficComputerEngineeringSubjects } from "../data/fic-computer-engineering
 import type { TitleTranslations } from "../data/types";
 import { subjects } from "../subjects";
 import { isIndexableSubject } from "../subjects/visibility";
+import { getExamType } from "./content-policy";
 
 interface SearchEntry {
 	kind: "subject" | "topic" | "exam" | "unavailableSubject";
@@ -9,8 +10,10 @@ interface SearchEntry {
 	title: string;
 	aliases: string[];
 	initialisms: string[];
+	megatopicAliases?: string[];
 	icon?: string;
 	courseCode?: string;
+	examType?: ReturnType<typeof getExamType>;
 }
 
 function normalizeSearchText(text: string) {
@@ -83,16 +86,50 @@ function entry(
 
 const availableSubjects = subjects.filter(({ id }) => isIndexableSubject(id));
 
-export const catalogSearchIndex = availableSubjects.flatMap(
-	({ id, name, translations, topics, exams, icon }) => [
-		entry("subject", `/${id}`, name, translations, icon),
-		...topics.map(({ key, label, icon: topicIcon, translations: titles }) =>
-			entry("topic", `/${id}/practice/${key}`, label, titles, topicIcon),
-		),
-		...exams.map(({ id: examId, title, translations: titles }) =>
-			entry("exam", `/${id}/exam/${examId}`, title, titles),
-		),
-	],
+export const catalogSearchIndex = availableSubjects.flatMap<SearchEntry>(
+	(subject) => {
+		const { id, name, translations, topics, megatopics, exams, icon } = subject;
+		return [
+			entry("subject", `/${id}`, name, translations, icon),
+			...topics.map(
+				({ key, label, icon: topicIcon, translations: titles }) =>
+					({
+						...entry(
+							"topic",
+							`/${id}/practice/${key}`,
+							label,
+							titles,
+							topicIcon,
+						),
+						megatopicAliases: megatopics
+							?.filter((megatopic) => megatopic.topics.includes(key))
+							.flatMap(({ label, translations }) =>
+								[label, ...Object.values(translations)].map(
+									normalizeSearchText,
+								),
+							),
+					}) satisfies SearchEntry,
+			),
+			...exams.map((exam) => {
+				const item = entry(
+					"exam",
+					`/${id}/exam/${exam.id}`,
+					exam.title,
+					exam.translations,
+				);
+				const examType = getExamType(subject, exam);
+				if (examType === "daypo") {
+					item.aliases.push(
+						...item.aliases
+							.filter((alias) => !alias.split(" ").includes("daypo"))
+							.map((alias) => `${alias} daypo`),
+					);
+				}
+				item.examType = examType;
+				return item;
+			}),
+		];
+	},
 );
 
 const indexedSubjects = new Map(
@@ -176,11 +213,15 @@ export function findContributionSubject(query: string) {
 		}))
 		.filter(({ score }) => score > 0)
 		.sort((a, b) => b.score - a.score);
-	const [best, next] = ranked;
-	if (!best || best.score === next?.score || best.subject.kind !== "subject")
-		return undefined;
+	// Prefer a unique available subject if an unavailable one shares its initials.
+	const bestScore = ranked[0]?.score;
+	const availableMatches = ranked.filter(
+		({ subject, score }) => score === bestScore && subject.kind === "subject",
+	);
+	const [match] = availableMatches;
+	if (!match || availableMatches.length !== 1) return undefined;
 
-	const subject = best.subject;
+	const { subject } = match;
 	return !subject.initialisms.includes(initials) &&
 		words.some((word) => !matchesSubjectWord(subject, word))
 		? subject
@@ -205,6 +246,26 @@ function matchesSubjectAndTitle(item: SearchEntry, words: string[]) {
 	});
 }
 
+function matchesMegatopic(item: SearchEntry, query: string, words: string[]) {
+	if (!item.megatopicAliases?.length) return false;
+
+	const subject = indexedSubjects.get(item.path.split("/", 2).join("/"));
+	if (!subject || subject.aliases.includes(query)) return false;
+
+	return item.megatopicAliases.some((alias) => {
+		const groupWords = alias.split(" ");
+		const matchesGroup = (word: string) =>
+			groupWords.some((part) => part.startsWith(word));
+
+		return (
+			words.some(matchesGroup) &&
+			words.every(
+				(word) => matchesGroup(word) || matchesSubjectWord(subject, word),
+			)
+		);
+	});
+}
+
 function scoreMatch(alias: string, query: string, words: string[]) {
 	if (alias === query) return 4;
 	if (alias.startsWith(query)) return 3;
@@ -213,6 +274,18 @@ function scoreMatch(alias: string, query: string, words: string[]) {
 		return 2;
 	}
 	return words.every((word) => alias.includes(word)) ? 1 : 0;
+}
+
+function matchesUnavailableSubject(
+	item: SearchEntry,
+	query: string,
+	words: string[],
+) {
+	return (
+		item.kind === "unavailableSubject" &&
+		(words.some((word) => item.initialisms.includes(word)) ||
+			item.aliases.some((alias) => ` ${query} `.includes(` ${alias} `)))
+	);
 }
 
 export function searchCatalog(query: string) {
@@ -228,10 +301,16 @@ export function searchCatalog(query: string) {
 				item.initialisms.includes(initials) ? 5 : 0,
 				...item.aliases.map((alias) => scoreMatch(alias, normalized, words)),
 				matchesSubjectAndTitle(item, words) ? 2 : 0,
+				matchesMegatopic(item, normalized, words) ? 2 : 0,
+				matchesUnavailableSubject(item, normalized, words) ? 1 : 0,
 			),
 		}))
 		.filter(({ score }) => score > 0)
-		.sort((a, b) => b.score - a.score)
+		.sort(
+			(a, b) =>
+				Number(a.item.kind === "unavailableSubject") -
+					Number(b.item.kind === "unavailableSubject") || b.score - a.score,
+		)
 		.slice(0, 20)
 		.map(({ item }) => item);
 }

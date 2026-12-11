@@ -8,6 +8,7 @@ export const gl: Translations = {
 		subject: "Materia",
 		topic: "Tema",
 		exam: "Exame",
+		compilation: "Recompilación",
 		clear: "Limpar busca",
 		close: "Pechar busca",
 	},

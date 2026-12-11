@@ -8,6 +8,7 @@ export const es: Translations = {
 		subject: "Asignatura",
 		topic: "Tema",
 		exam: "Examen",
+		compilation: "Recopilatorio",
 		clear: "Borrar búsqueda",
 		close: "Cerrar búsqueda",
 	},
