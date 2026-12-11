@@ -94,11 +94,11 @@ function interpolate(
 }
 
 function ogImageForSubject(subject?: SubjectMeta): string {
-	return subject ? `/og/${subject.id}.png` : "/og.jpg";
+	return subject ? `/og/${subject.id}.png?v=4` : "/og.jpg";
 }
 
 function imageType(imageUrl: string): string {
-	return imageUrl.endsWith(".png") ? "image/png" : "image/jpeg";
+	return imageUrl.split("?")[0].endsWith(".png") ? "image/png" : "image/jpeg";
 }
 
 function fullUrl(path: string): string {
