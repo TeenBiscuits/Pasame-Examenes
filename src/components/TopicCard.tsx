@@ -158,8 +158,10 @@ export default function TopicCard({
 					<span className="tabular-nums">
 						{progress ? (
 							<AnimatedNumber
-								value={`${Math.round(fill * 100)}%`}
-								reserve="100%"
+								value={String(Math.round(fill * 100))}
+								reserve="100"
+								suffix="%"
+								duration={600}
 							/>
 						) : (
 							<span className="invisible" aria-hidden="true">
@@ -176,7 +178,7 @@ export default function TopicCard({
 					aria-valuenow={Math.round(progressValue * 100)}
 				>
 					<div
-						className={`absolute inset-y-0 left-0 rounded-full bg-current ${pending && revealed ? "transition-[width] duration-[600ms] ease-out motion-reduce:transition-none" : ""}`}
+						className="absolute inset-y-0 left-0 rounded-full bg-current transition-[width] duration-[600ms] ease-out motion-reduce:transition-none"
 						style={{ width: `${fill * 100}%` }}
 					/>
 				</div>

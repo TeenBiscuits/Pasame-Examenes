@@ -147,10 +147,11 @@ export default function SubjectHome({
 			subjectId: currentSubjectId,
 			clearedCount,
 		});
-		if (clearedCount > 0) {
-			setProgressRevision((revision) => revision + 1);
-		}
-		closeDialog(resetProgressDialogRef.current);
+		closeDialog(resetProgressDialogRef.current, () => {
+			if (clearedCount > 0) {
+				setProgressRevision((revision) => revision + 1);
+			}
+		});
 	}
 
 	return (

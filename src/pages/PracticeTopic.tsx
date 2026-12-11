@@ -1,4 +1,3 @@
-import { useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { getRouteApi, useParams } from "@tanstack/react-router";
 import { MorphIcon } from "morphicons/react";
 import {
@@ -19,6 +18,7 @@ import {
 } from "reicon-react";
 import { TextMorph } from "torph/react";
 import AnimatedNumber from "../components/AnimatedNumber";
+import CommandShortcut from "../components/CommandShortcut";
 import Disclaimer from "../components/Disclaimer";
 import { PracticeTopicLoading } from "../components/PracticeTopicLoading";
 import QuestionCard from "../components/QuestionCard";
@@ -44,7 +44,6 @@ import {
 	isSelfGradedQuestion,
 	type QuestionResult,
 } from "../lib/grading";
-import type { CommandAssignment } from "../lib/commands";
 import {
 	useCommandHandlers,
 	useKeyboardCommands,
@@ -549,28 +548,6 @@ function PracticeNavigationButton({
 	);
 }
 
-function PracticeShortcut({ assignment }: { assignment: CommandAssignment }) {
-	const formatForDisplay = useFormatForDisplay();
-	const shortcut =
-		assignment.type === "sequence"
-			? formatForDisplay(assignment.sequence)
-			: assignment.hotkeys
-					.map((hotkey) => formatForDisplay(hotkey))
-					.join(" / ");
-
-	if (!shortcut) return null;
-
-	return (
-		<kbd
-			title={shortcut}
-			aria-hidden="true"
-			className="hidden max-w-28 shrink-0 truncate rounded border border-current/25 bg-current/10 px-1 py-0.5 font-mono text-[0.625rem] leading-none min-[744px]:inline-block"
-		>
-			{shortcut}
-		</kbd>
-	);
-}
-
 interface PracticeActionButtonsProps {
 	questionResult: QuestionResult;
 	canCheckQuestion: boolean;
@@ -640,7 +617,10 @@ function PracticeActionButtons({
 					className="shrink-0"
 				/>
 				<span className="min-w-0 truncate">{t.practice.clear}</span>
-				<PracticeShortcut assignment={assignments["clear-answer"]} />
+				<CommandShortcut
+					className="hidden min-[744px]:inline-block"
+					assignment={assignments["clear-answer"]}
+				/>
 			</button>
 			<button
 				type="button"
@@ -673,7 +653,10 @@ function PracticeActionButtons({
 						</TextMorph>
 					</span>
 				</span>
-				<PracticeShortcut assignment={assignments["check-question"]} />
+				<CommandShortcut
+					className="hidden min-[744px]:inline-block"
+					assignment={assignments["check-question"]}
+				/>
 			</button>
 			<button
 				type="button"
@@ -702,7 +685,10 @@ function PracticeActionButtons({
 					className="shrink-0"
 				/>
 				<span className="min-w-0 truncate">{t.practice.submitShort}</span>
-				<PracticeShortcut assignment={assignments["submit-session"]} />
+				<CommandShortcut
+					className="hidden min-[744px]:inline-block"
+					assignment={assignments["submit-session"]}
+				/>
 			</button>
 		</>
 	);
