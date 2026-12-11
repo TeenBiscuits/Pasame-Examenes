@@ -4,6 +4,11 @@ export const meta: SubjectMeta = {
 	id: "equisi",
 	lastmod: "2026-07-25",
 	name: "Xestión de Infraestruturas",
+	translations: {
+		gl: "Xestión de Infraestruturas",
+		es: "Gestión de Infraestructuras",
+		en: "Infrastructure Management",
+	},
 	degree: "Grao en Enxeñaría informática",
 	degreeAbbreviation: "GEI",
 	course: 3,
@@ -16,11 +21,21 @@ export const meta: SubjectMeta = {
 		{
 			key: "modulo-i",
 			label: "Módulo I: Sinais e Comunicacións",
+			translations: {
+				gl: "Módulo I: Sinais e Comunicacións",
+				es: "Módulo I: Señales y Comunicaciones",
+				en: "Module I: Signals and Communications",
+			},
 			icon: "📡",
 		},
 		{
 			key: "modulo-ii",
 			label: "Módulo II: Infraestruturas TI",
+			translations: {
+				gl: "Módulo II: Infraestruturas TI",
+				es: "Módulo II: Infraestructuras TI",
+				en: "Module II: IT Infrastructure",
+			},
 			icon: "🖥️",
 		},
 	],
@@ -28,11 +43,17 @@ export const meta: SubjectMeta = {
 		{
 			id: "2024-07",
 			title: "Xullo 2024",
+			translations: { gl: "Xullo 2024", es: "Julio 2024", en: "July 2024" },
 			durationMinutes: 45,
 		},
 		{
 			id: "daypo-modulo-i",
 			title: "Daypo Módulo I",
+			translations: {
+				gl: "Daypo Módulo I",
+				es: "Daypo Módulo I",
+				en: "Daypo Module I",
+			},
 			durationMinutes: 120,
 			hasPdf: false,
 			originalUrl: "https://www.daypo.com/xi-udc-modulo-i.html",
@@ -40,6 +61,11 @@ export const meta: SubjectMeta = {
 		{
 			id: "daypo-modulo-ii",
 			title: "Daypo Módulo II",
+			translations: {
+				gl: "Daypo Módulo II",
+				es: "Daypo Módulo II",
+				en: "Daypo Module II",
+			},
 			durationMinutes: 120,
 			hasPdf: false,
 			originalUrl: "https://www.daypo.com/xi-udc-modulo-ii.html",
@@ -47,6 +73,11 @@ export const meta: SubjectMeta = {
 		{
 			id: "megarecopilacion",
 			title: "Megarecopilación Test XI",
+			translations: {
+				gl: "Megacompilación Test XI",
+				es: "Megarecopilación Test XI",
+				en: "Mega Compilation Test XI",
+			},
 			durationMinutes: 90,
 		},
 	],

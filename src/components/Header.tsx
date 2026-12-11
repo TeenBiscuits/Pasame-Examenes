@@ -4,6 +4,7 @@ import { LangLink as Link } from "../lib/lang-link";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
 import GitHubStarButton from "./GitHubStarButton";
+import SearchDialog from "./SearchDialog";
 import SettingsModal from "./SettingsModal";
 
 function acronym(name: string): string {
@@ -40,7 +41,7 @@ export default function Header() {
 					to="/"
 					data-cuelume-hover="sparkle"
 					data-cuelume-navigate
-					className="text-fg hover:text-accent-fg focus-visible:ring-accent group flex items-center gap-2 rounded-md text-lg font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+					className="text-fg hover:text-accent-fg focus-visible:ring-accent group flex min-w-0 items-center gap-2 rounded-md text-lg font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
 					onClick={() => {
 						track("nav_click", { target: "home" });
 					}}
@@ -50,11 +51,11 @@ export default function Header() {
 						alt="Logotipo de Pásame Exámenes"
 						width={36}
 						height={36}
-						className="size-9"
+						className="size-9 shrink-0"
 					/>
-					<p className="text-sm sm:text-lg">{t.home.title}</p>
+					<p className="truncate text-sm sm:text-lg">{t.home.title}</p>
 				</Link>
-				<div className="flex items-center gap-1 text-sm sm:gap-3">
+				<div className="flex shrink-0 items-center gap-1 text-sm sm:min-w-0 sm:shrink sm:gap-3">
 					{subject && (
 						<>
 							<Link
@@ -89,6 +90,7 @@ export default function Header() {
 							</Link>
 						</>
 					)}
+					<SearchDialog />
 					<GitHubStarButton />
 					<SettingsModal />
 				</div>

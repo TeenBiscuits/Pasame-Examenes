@@ -9,10 +9,7 @@ import {
 } from "react";
 import {
 	ArrowRightUp,
-	ClipboardList,
 	Copyright,
-	DocText,
-	FileCheck,
 	FilePdf,
 	FilePlus,
 	Filter,
@@ -28,6 +25,7 @@ import CopyrightReportModal, {
 	type CopyrightReportModalHandle,
 } from "../components/CopyrightReportModal";
 import ExamSourceSelector from "../components/ExamSourceSelector";
+import { examIcons } from "../components/exam-icons";
 import Hero from "../components/Hero";
 import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import TopicCard from "../components/TopicCard";
@@ -35,7 +33,7 @@ import { clearTopicProgress, getTopicProgress } from "../data/store";
 import type { SubjectMeta, Topic } from "../data/types";
 import { useExamSelection } from "../hooks/useExamSelection";
 import { useT } from "../i18n/hooks";
-import { hasAuthorizedExamContent } from "../lib/content-policy";
+import { getExamType, hasAuthorizedExamContent } from "../lib/content-policy";
 import {
 	getSelectedSubjectBuildStats,
 	type SubjectBuildStats,
@@ -535,14 +533,7 @@ function ExamCard({
 	stats: ExamQuestionStats | undefined;
 }) {
 	const t = useT();
-	const isDaypo = /^https?:\/\/(?:www\.)?daypo\.com(?:[/:?#]|$)/i.test(
-		exam.originalUrl ?? "",
-	);
-	const ExamIcon = isDaypo
-		? ClipboardList
-		: hasAuthorizedExamContent(subject)
-			? FileCheck
-			: DocText;
+	const ExamIcon = examIcons[getExamType(subject, exam)];
 
 	return (
 		<Link

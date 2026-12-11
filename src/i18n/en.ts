@@ -1,4 +1,15 @@
 export const en = {
+	search: {
+		open: "Search",
+		placeholder: "Search subjects, topics, compilations, and exams",
+		empty: "No results",
+		subject: "Subject",
+		topic: "Topic",
+		exam: "Exam",
+		compilation: "Compilation",
+		clear: "Clear search",
+		close: "Close search",
+	},
 	tab: {
 		awayTitle: "Aren’t you going to keep studying?",
 	},
@@ -168,6 +179,7 @@ export const en = {
 			practiceExam: "Topic and exam",
 		},
 		shortcutCommands: {
+			"open-search": "Search",
 			"open-settings": "Open settings",
 			"go-home": "Go to home",
 			"cycle-theme": "Change theme",
@@ -511,6 +523,8 @@ export const en = {
 		community: "Community practice materials",
 	},
 	addSubject: {
+		unavailableTitle: "{subject} is unavailable",
+		unavailablePrompt: "Would you like to add this subject?",
 		title: "Add a Subject",
 		close: "Close",
 		openIssue: "Open an Issue",

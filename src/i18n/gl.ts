@@ -1,6 +1,17 @@
 import type { Translations } from "./en";
 
 export const gl: Translations = {
+	search: {
+		open: "Buscar",
+		placeholder: "Buscar materias, temas, recompilacións e exames",
+		empty: "Sen resultados",
+		subject: "Materia",
+		topic: "Tema",
+		exam: "Exame",
+		compilation: "Recompilación",
+		clear: "Limpar busca",
+		close: "Pechar busca",
+	},
 	tab: {
 		awayTitle: "Non vas seguir estudando?",
 	},
@@ -171,6 +182,7 @@ export const gl: Translations = {
 			practiceExam: "Tema e exame",
 		},
 		shortcutCommands: {
+			"open-search": "Buscar",
 			"open-settings": "Abrir axustes",
 			"go-home": "Ir ao inicio",
 			"cycle-theme": "Cambiar a aparencia",
@@ -515,6 +527,8 @@ export const gl: Translations = {
 		community: "Materiais de práctica da comunidade",
 	},
 	addSubject: {
+		unavailableTitle: "{subject} non está dispoñible",
+		unavailablePrompt: "Queres engadir esta materia?",
 		title: "Engadir materia",
 		close: "Pechar",
 		openIssue: "Abrir un issue",

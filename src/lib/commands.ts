@@ -17,6 +17,7 @@ export interface CommandDefinition {
 }
 
 export const COMMANDS = [
+	{ id: "open-search", scope: "global", kind: "hotkeys", ignoreInputs: false },
 	{
 		id: "open-settings",
 		scope: "global",
@@ -117,7 +118,7 @@ export const COMMAND_MODULES = [
 	{
 		id: "global",
 		scope: "global",
-		commands: ["open-settings", "go-home", "cycle-theme"],
+		commands: ["open-search", "open-settings", "go-home", "cycle-theme"],
 	},
 	{
 		id: "practice-exam-player",
@@ -149,6 +150,7 @@ export const COMMAND_MODULES = [
 
 export const DEFAULT_COMMAND_ASSIGNMENTS: Record<CommandId, CommandAssignment> =
 	{
+		"open-search": { type: "hotkeys", hotkeys: ["Mod+K"] },
 		"open-settings": { type: "hotkeys", hotkeys: ["Mod+,"] },
 		"go-home": { type: "hotkeys", hotkeys: ["Mod+Shift+H"] },
 		"cycle-theme": { type: "hotkeys", hotkeys: ["Mod+Shift+L"] },

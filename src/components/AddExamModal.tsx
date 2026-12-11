@@ -1,4 +1,4 @@
-import { type Ref, useImperativeHandle, useRef } from "react";
+import { type Ref, useId, useImperativeHandle, useRef } from "react";
 import {
 	BranchUp,
 	Envelope,
@@ -36,6 +36,7 @@ function AddExamModal({
 	ref,
 }: AddExamModalProps) {
 	const t = useT();
+	const titleId = useId();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const closeMethodRef = useRef<"x" | "backdrop" | "esc">("backdrop");
 
@@ -64,10 +65,10 @@ function AddExamModal({
 			ref={dialogRef}
 			closedby="any"
 			className={`${compactModalDialogClass} p-6`}
-			aria-labelledby="add-exam-title"
+			aria-labelledby={titleId}
 		>
 			<ModalHeader
-				titleId="add-exam-title"
+				titleId={titleId}
 				closeLabel={t.addExam.close}
 				onClose={() => {
 					closeMethodRef.current = "x";

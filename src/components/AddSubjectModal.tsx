@@ -1,5 +1,12 @@
-import { type Ref, useImperativeHandle, useRef } from "react";
-import { Book, BranchUp, Envelope, PlusCircle2 } from "reicon-react";
+import {
+	type Ref,
+	useEffect,
+	useId,
+	useImperativeHandle,
+	useRef,
+	useState,
+} from "react";
+import { Book, BranchUp, Envelope, PlusCircle2, SadSquare } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import {
 	closeDialog,
@@ -7,12 +14,19 @@ import {
 	useDialogClose,
 	useDialogDismiss,
 } from "../lib/dialog";
+
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { compactModalDialogClass, ModalActionLink, ModalHeader } from "./Modal";
 
+interface RequestedSubject {
+	title: string;
+	courseCode: string;
+	initialism: string;
+}
+
 export interface AddSubjectModalHandle {
-	open: () => void;
+	open: (subject?: RequestedSubject) => void;
 	close: () => void;
 }
 
@@ -23,13 +37,22 @@ interface AddSubjectModalProps {
 
 function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 	const t = useT();
+	const titleId = useId();
+	const [subject, setSubject] = useState<RequestedSubject>();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const closeMethodRef = useRef<"x" | "backdrop" | "esc">("backdrop");
 
 	useImperativeHandle(ref, () => ({
-		open: () => showDialog(dialogRef.current),
+		open: (requestedSubject) => {
+			if (requestedSubject) setSubject(requestedSubject);
+			else showDialog(dialogRef.current);
+		},
 		close: () => closeDialog(dialogRef.current),
 	}));
+
+	useEffect(() => {
+		if (subject) showDialog(dialogRef.current);
+	}, [subject]);
 
 	useDialogDismiss(dialogRef, (method) => {
 		closeMethodRef.current = method;
@@ -40,31 +63,52 @@ function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 			modal: "add_subject",
 			method: closeMethodRef.current,
 		});
+		setSubject(undefined);
 		onClose();
 	});
+
+	const issueUrl = subject
+		? `${t.addSubject.openIssueUrl}&${new URLSearchParams({
+				title: `[Nueva Asignatura] ${subject.title}`,
+				"subject-name": subject.title,
+				"course-code": subject.courseCode,
+				degree: "Grao en Enxeñaría Informática",
+			})}`
+		: t.addSubject.openIssueUrl;
+	const Icon = subject ? SadSquare : Book;
 
 	return (
 		<dialog
 			ref={dialogRef}
 			closedby="any"
 			className={`${compactModalDialogClass} p-6`}
-			aria-labelledby="add-subject-title"
+			aria-labelledby={titleId}
 		>
 			<ModalHeader
-				titleId="add-subject-title"
+				titleId={titleId}
 				closeLabel={t.addSubject.close}
 				onClose={() => {
 					closeMethodRef.current = "x";
 					closeDialog(dialogRef.current);
 				}}
 			>
-				<Book className="size-5 shrink-0" aria-hidden="true" />
-				{t.addSubject.title}
+				<Icon className="size-5 shrink-0" aria-hidden="true" />
+				{subject
+					? t.addSubject.unavailableTitle.replace(
+							"{subject}",
+							subject.initialism || subject.title,
+						)
+					: t.addSubject.title}
 			</ModalHeader>
 
+			{subject && (
+				<p className="text-fg-secondary mb-4 text-sm">
+					{t.addSubject.unavailablePrompt}
+				</p>
+			)}
 			<div className="space-y-2.5">
 				<ModalActionLink
-					href={t.addSubject.openIssueUrl}
+					href={issueUrl}
 					target="_blank"
 					rel="noopener noreferrer"
 					icon={<PlusCircle2 className="size-5" aria-hidden="true" />}
@@ -88,7 +132,11 @@ function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 				/>
 
 				<ModalActionLink
-					href="mailto:pablo.portas@udc.es"
+					href={
+						subject
+							? `mailto:pablo.portas@udc.es?subject=${encodeURIComponent(subject.title)}`
+							: "mailto:pablo.portas@udc.es"
+					}
 					icon={<Envelope className="size-5" aria-hidden="true" />}
 					iconClassName="bg-surface text-fg-secondary"
 					title={t.addSubject.email}
