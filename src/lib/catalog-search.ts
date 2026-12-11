@@ -342,9 +342,15 @@ function findExamSearchSubjects(words: string[]) {
 
 	const title = subjectWords.join(" ");
 	const initials = subjectWords.join("");
-	return [...indexedSubjects.values()].filter(
+	const subjects = [...indexedSubjects.values()];
+	const exactMatches = subjects.filter(
 		(subject) =>
 			subject.aliases.includes(title) || subject.initialisms.has(initials),
+	);
+	if (exactMatches.length) return exactMatches;
+
+	return subjects.filter((subject) =>
+		subject.aliases.some((alias) => scoreMatch(alias, title, subjectWords) > 0),
 	);
 }
 
