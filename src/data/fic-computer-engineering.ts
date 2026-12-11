@@ -6,6 +6,7 @@ export const ficComputerEngineeringSubjects = [
 	{
 		courseCode: "202303",
 		course: 1,
+		searchAliases: ["Pro 1"],
 		titles: {
 			gl: "Programación I",
 			es: "Programación I",
@@ -51,6 +52,7 @@ export const ficComputerEngineeringSubjects = [
 	{
 		courseCode: "202308",
 		course: 1,
+		searchAliases: ["Pro 2"],
 		titles: {
 			gl: "Programación II",
 			es: "Programación II",

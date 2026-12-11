@@ -61,9 +61,14 @@ function entry(
 	original: string,
 	titles: TitleTranslations,
 	icon?: string,
+	searchAliases: string[] = [],
 ): SearchEntry {
 	const aliases = [
-		...new Set([original, ...Object.values(titles)].map(normalizeSearchText)),
+		...new Set(
+			[original, ...Object.values(titles), ...searchAliases].map(
+				normalizeSearchText,
+			),
+		),
 	];
 	return {
 		kind,
@@ -156,8 +161,15 @@ const unavailableSubjects = ficComputerEngineeringSubjects
 				availableTitles.has(normalizeSearchText(title)),
 			),
 	)
-	.map(({ courseCode, titles }) => ({
-		...entry("unavailableSubject", `/${courseCode}`, titles.gl, titles),
+	.map(({ courseCode, titles, searchAliases }) => ({
+		...entry(
+			"unavailableSubject",
+			`/${courseCode}`,
+			titles.gl,
+			titles,
+			undefined,
+			searchAliases,
+		),
 		courseCode,
 	}));
 
