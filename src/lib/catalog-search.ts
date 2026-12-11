@@ -9,7 +9,7 @@ interface SearchEntry {
 	path: string;
 	title: string;
 	aliases: string[];
-	initialisms: string[];
+	initialisms: ReadonlySet<string>;
 	megatopicAliases?: string[];
 	icon?: string;
 	courseCode?: string;
@@ -71,16 +71,11 @@ function entry(
 		title: original,
 		icon,
 		aliases,
-		initialisms:
+		initialisms: new Set(
 			kind === "subject" || kind === "unavailableSubject"
-				? [
-						...new Set(
-							aliases
-								.map(getSubjectInitialism)
-								.filter((value) => value.length > 1),
-						),
-					]
+				? aliases.map(getSubjectInitialism).filter((value) => value.length > 1)
 				: [],
+		),
 	};
 }
 
@@ -138,6 +133,10 @@ const indexedSubjects = new Map(
 		.map((subject) => [subject.path, subject]),
 );
 
+export function getIndexedSubject(path: string) {
+	return indexedSubjects.get(path);
+}
+
 const availableCourseCodes = new Set(
 	availableSubjects.map(({ courseCode }) => courseCode),
 );
@@ -178,7 +177,7 @@ function matchesPartialTitle(titleWord: string, queryWord: string) {
 
 function matchesSubjectWord(subject: SearchEntry, word: string) {
 	return (
-		subject.initialisms.includes(word) ||
+		subject.initialisms.has(word) ||
 		subject.aliases.some((alias) =>
 			alias.split(" ").some((part) => part.startsWith(word)),
 		)
@@ -198,7 +197,7 @@ export function findContributionSubject(query: string) {
 		.map((subject) => ({
 			subject,
 			score:
-				subject.initialisms.includes(initials) ||
+				subject.initialisms.has(initials) ||
 				subject.aliases.includes(normalized)
 					? words.length * 2 + 2
 					: meaningfulWords.filter(
@@ -222,7 +221,7 @@ export function findContributionSubject(query: string) {
 	if (!match || availableMatches.length !== 1) return undefined;
 
 	const { subject } = match;
-	return !subject.initialisms.includes(initials) &&
+	return !subject.initialisms.has(initials) &&
 		words.some((word) => !matchesSubjectWord(subject, word))
 		? subject
 		: undefined;
@@ -283,10 +282,17 @@ function matchesUnavailableSubject(
 ) {
 	return (
 		item.kind === "unavailableSubject" &&
-		(words.some((word) => item.initialisms.includes(word)) ||
+		(words.some((word) => item.initialisms.has(word)) ||
 			item.aliases.some((alias) => ` ${query} `.includes(` ${alias} `)))
 	);
 }
+
+const resultPriority: Record<SearchEntry["kind"], number> = {
+	subject: 0,
+	unavailableSubject: 1,
+	topic: 2,
+	exam: 2,
+};
 
 export function searchCatalog(query: string) {
 	const normalized = normalizeSearchText(query.slice(0, 200));
@@ -298,7 +304,7 @@ export function searchCatalog(query: string) {
 		.map((item) => ({
 			item,
 			score: Math.max(
-				item.initialisms.includes(initials) ? 5 : 0,
+				item.initialisms.has(initials) ? 5 : 0,
 				...item.aliases.map((alias) => scoreMatch(alias, normalized, words)),
 				matchesSubjectAndTitle(item, words) ? 2 : 0,
 				matchesMegatopic(item, normalized, words) ? 2 : 0,
@@ -308,8 +314,8 @@ export function searchCatalog(query: string) {
 		.filter(({ score }) => score > 0)
 		.sort(
 			(a, b) =>
-				Number(a.item.kind === "unavailableSubject") -
-					Number(b.item.kind === "unavailableSubject") || b.score - a.score,
+				resultPriority[a.item.kind] - resultPriority[b.item.kind] ||
+				b.score - a.score,
 		)
 		.slice(0, 20)
 		.map(({ item }) => item);
