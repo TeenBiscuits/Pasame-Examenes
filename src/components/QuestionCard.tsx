@@ -1250,7 +1250,7 @@ export default function QuestionCard(props: QuestionCardProps) {
 					)}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-fg-muted hover:text-incorrect-fg focus-visible:ring-incorrect-fg inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
+					className="text-fg-muted hover:text-incorrect-fg focus-visible:ring-incorrect-fg inline-flex shrink-0 items-center gap-1 rounded py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
 					onClick={() => {
 						track("report_issue", {
 							questionId: question.id,

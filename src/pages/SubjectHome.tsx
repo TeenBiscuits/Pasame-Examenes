@@ -9,11 +9,14 @@ import {
 } from "react";
 import {
 	ArrowRightUp,
+	ClipboardList,
 	Copyright,
 	DocText,
+	FileCheck,
 	FilePdf,
 	FilePlus,
 	Filter,
+	Globe,
 	Restart,
 } from "reicon-react";
 import AddExamModal, {
@@ -531,6 +534,14 @@ function ExamCard({
 	stats: ExamQuestionStats | undefined;
 }) {
 	const t = useT();
+	const isDaypo = /^https?:\/\/(?:www\.)?daypo\.com(?:[/:?#]|$)/i.test(
+		exam.originalUrl ?? "",
+	);
+	const ExamIcon = isDaypo
+		? ClipboardList
+		: hasAuthorizedExamContent(subject)
+			? FileCheck
+			: DocText;
 
 	return (
 		<Link
@@ -549,7 +560,7 @@ function ExamCard({
 			<div className="border-border bg-surface-alt flex flex-col rounded-t-xl border-x-2 border-t-2 px-4 pt-4 pb-1">
 				<div className="flex items-start justify-between gap-4">
 					<div className="text-3xl leading-none" aria-hidden="true">
-						<DocText className="size-7" aria-hidden="true" />
+						<ExamIcon className="size-7" aria-hidden="true" />
 					</div>
 					<ContentPolicyIcon subject={subject} variant="verified" />
 				</div>
@@ -702,7 +713,7 @@ function OriginalContentLinksSection({ subject }: { subject: SubjectMeta }) {
 						});
 					}}
 				>
-					<span aria-hidden="true">🌐</span> {exam.title}{" "}
+					<Globe className="size-4" aria-hidden="true" /> {exam.title}{" "}
 					{t.subjectHome.original}{" "}
 					<ArrowRightUp weight="Filled" className="size-3.5" />
 				</a>

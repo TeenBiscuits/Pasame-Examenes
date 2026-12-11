@@ -20,55 +20,55 @@ interface TopicCardProps {
 const topicCardVariants = [
 	{
 		lower: "bg-topic-blue-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-blue-border",
+		lowerBorder: "border-topic-blue-border",
 		track: "bg-topic-blue-border/20",
 		progress: "text-topic-blue-border",
 	},
 	{
 		lower: "bg-topic-indigo-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-indigo-border",
+		lowerBorder: "border-topic-indigo-border",
 		track: "bg-topic-indigo-border/20",
 		progress: "text-topic-indigo-border",
 	},
 	{
 		lower: "bg-topic-green-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-green-border",
+		lowerBorder: "border-topic-green-border",
 		track: "bg-topic-green-border/20",
 		progress: "text-topic-green-border",
 	},
 	{
 		lower: "bg-topic-purple-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-purple-border",
+		lowerBorder: "border-topic-purple-border",
 		track: "bg-topic-purple-border/20",
 		progress: "text-topic-purple-border",
 	},
 	{
 		lower: "bg-topic-pink-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-pink-border",
+		lowerBorder: "border-topic-pink-border",
 		track: "bg-topic-pink-border/20",
 		progress: "text-topic-pink-border",
 	},
 	{
 		lower: "bg-topic-amber-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-amber-border",
+		lowerBorder: "border-topic-amber-border",
 		track: "bg-topic-amber-border/20",
 		progress: "text-topic-amber-border",
 	},
 	{
 		lower: "bg-topic-red-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-red-border",
+		lowerBorder: "border-topic-red-border",
 		track: "bg-topic-red-border/20",
 		progress: "text-topic-red-border",
 	},
 	{
 		lower: "bg-topic-cyan-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-cyan-border",
+		lowerBorder: "border-topic-cyan-border",
 		track: "bg-topic-cyan-border/20",
 		progress: "text-topic-cyan-border",
 	},
 	{
 		lower: "bg-topic-orange-bg/60",
-		lowerBorder: "border-x-2 border-b-2 border-topic-orange-border",
+		lowerBorder: "border-topic-orange-border",
 		track: "bg-topic-orange-border/20",
 		progress: "text-topic-orange-border",
 	},
@@ -124,17 +124,17 @@ export default function TopicCard({
 			rel="nofollow"
 			data-cuelume-hover="tick"
 			data-cuelume-navigate
-			className="interactive-card focus-visible:ring-accent flex h-full min-h-[142px] flex-col rounded-xl hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
+			className="interactive-card focus-visible:ring-accent flex h-full min-h-[142px] flex-col rounded-(--topic-card-radius) [--topic-card-radius:var(--radius-xl)] [--topic-card-border:2px] [--topic-card-padding:--spacing(2)] [--topic-card-inner-radius:max(0px,calc(var(--topic-card-radius)-var(--topic-card-border)-var(--topic-card-padding)))] hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 			onClick={() => {
 				track("topic_card_click", { subjectId, topic: topic.key });
 			}}
 		>
-			<div className="border-border bg-surface-alt flex flex-1 flex-col rounded-t-xl border-x-2 border-t-2 px-3 pt-2 pb-1">
+			<div className="border-border bg-surface-alt flex flex-1 flex-col rounded-t-(--topic-card-radius) border-x-(length:--topic-card-border) border-t-(length:--topic-card-border) p-(--topic-card-padding)">
 				<div className="flex items-start justify-between gap-4">
 					<span className="text-3xl leading-none" aria-hidden="true">
 						{topic.icon}
 					</span>
-					<span className="bg-code text-fg-secondary inline-flex shrink-0 items-center rounded px-2 py-1 text-xs font-semibold whitespace-nowrap tabular-nums">
+					<span className="bg-code text-fg-secondary inline-flex shrink-0 items-center rounded-(--topic-card-inner-radius) px-2 py-1 text-xs font-semibold whitespace-nowrap tabular-nums">
 						{questionCount}{" "}
 						{questionCount === 1
 							? t.subjectCard.question
@@ -149,7 +149,7 @@ export default function TopicCard({
 				</h3>
 			</div>
 			<div
-				className={`${variant.lower} ${variant.lowerBorder} text-fg-muted shrink-0 rounded-b-xl px-3 py-2 text-sm`}
+				className={`${variant.lower} ${variant.lowerBorder} text-fg-muted shrink-0 rounded-b-(--topic-card-radius) border-x-(length:--topic-card-border) border-b-(length:--topic-card-border) p-(--topic-card-padding) text-sm`}
 			>
 				<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
 					<span>
@@ -176,8 +176,8 @@ export default function TopicCard({
 					aria-valuenow={Math.round(progressValue * 100)}
 				>
 					<div
-						className={`absolute inset-0 origin-left rounded-full bg-current ${pending && revealed ? "transition-transform duration-[600ms] ease-out motion-reduce:transition-none" : ""}`}
-						style={{ transform: `scaleX(${fill})` }}
+						className={`absolute inset-y-0 left-0 rounded-full bg-current ${pending && revealed ? "transition-[width] duration-[600ms] ease-out motion-reduce:transition-none" : ""}`}
+						style={{ width: `${fill * 100}%` }}
 					/>
 				</div>
 			</div>
