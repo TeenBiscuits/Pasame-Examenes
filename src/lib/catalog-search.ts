@@ -84,7 +84,19 @@ function entry(
 	};
 }
 
-const availableSubjects = subjects.filter(({ id }) => isIndexableSubject(id));
+const finalDegreeProjectCourseCodes = new Set([
+	"200217",
+	"200218",
+	"200220",
+	"200222",
+	"201781",
+]);
+
+const availableSubjects = subjects.filter(
+	({ id, courseCode }) =>
+		isIndexableSubject(id) &&
+		!(courseCode && finalDegreeProjectCourseCodes.has(courseCode)),
+);
 
 export const catalogSearchIndex = availableSubjects.flatMap<SearchEntry>(
 	(subject) => {
@@ -156,6 +168,7 @@ const availableTitles = new Set(
 const unavailableSubjects = ficComputerEngineeringSubjects
 	.filter(
 		({ courseCode, titles }) =>
+			!finalDegreeProjectCourseCodes.has(courseCode) &&
 			!availableCourseCodes.has(courseCode) &&
 			!Object.values(titles).some((title) =>
 				availableTitles.has(normalizeSearchText(title)),
@@ -303,16 +316,59 @@ function matchesUnavailableSubject(
 
 const resultPriority: Record<SearchEntry["kind"], number> = {
 	subject: 0,
-	unavailableSubject: 1,
-	topic: 2,
-	exam: 2,
+	topic: 1,
+	exam: 1,
+	unavailableSubject: 2,
 };
+
+const examSearchTerms = new Set([
+	"examen",
+	"examenes",
+	"recopilatorio",
+	"recopilatorios",
+	"exame",
+	"exames",
+	"recompilacion",
+	"recompilacions",
+	"exam",
+	"exams",
+	"compilation",
+	"compilations",
+]);
+
+function findExamSearchSubjects(words: string[]) {
+	const subjectWords = words.filter((word) => !examSearchTerms.has(word));
+	if (!subjectWords.length || subjectWords.length === words.length) return [];
+
+	const title = subjectWords.join(" ");
+	const initials = subjectWords.join("");
+	const subjects = [...indexedSubjects.values()];
+	const exactMatches = subjects.filter(
+		(subject) =>
+			subject.aliases.includes(title) || subject.initialisms.has(initials),
+	);
+	if (exactMatches.length) return exactMatches;
+
+	return subjects.filter((subject) =>
+		subject.aliases.some((alias) => scoreMatch(alias, title, subjectWords) > 0),
+	);
+}
 
 export function searchCatalog(query: string) {
 	const normalized = normalizeSearchText(query.slice(0, 200));
 	if (!normalized) return [];
 
 	const words = normalized.split(" ");
+	const examSubjects = findExamSearchSubjects(words);
+	if (examSubjects.length) {
+		const subjectPaths = new Set(examSubjects.map(({ path }) => path));
+		return catalogSearchIndex.filter(
+			(item) =>
+				item.kind === "exam" &&
+				subjectPaths.has(item.path.split("/", 2).join("/")),
+		);
+	}
+
 	const initials = words.join("");
 	return searchIndex
 		.map((item) => ({

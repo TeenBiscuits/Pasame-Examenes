@@ -133,8 +133,6 @@ export const en = {
 		general: "General",
 		generalDescription: "Language, sound and text size.",
 		textSize: "Text size",
-		textSizeExampleLabel: "Sample text",
-		textSizeExample: "Which of the following statements is correct?",
 		appearance: "Appearance",
 		appearanceDescription: "Choose how the app looks.",
 		menuNavigation: "Settings sections",
@@ -416,6 +414,9 @@ export const en = {
 			pending: "Self-grade",
 		},
 		submitShort: "Submit",
+		submitModalTitle: "Submit practice?",
+		submitModalBody:
+			"After submitting, you’ll see the solutions and can no longer change your answers.",
 		submit: "Submit & Show Answers",
 		runningScore: "Running score",
 		checked: "checked",

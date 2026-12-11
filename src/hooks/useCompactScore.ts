@@ -31,14 +31,12 @@ export function useCompactScore(
 		const target = compactRow ?? header?.querySelector("[data-question-nav]");
 		const body = bodyRef.current;
 		const disclaimer = disclaimerRef.current;
-		const disclaimerText = disclaimer?.firstElementChild;
 		if (
 			!anchor ||
 			!(header instanceof HTMLElement) ||
 			!target ||
 			!body ||
-			!disclaimer ||
-			!disclaimerText
+			!disclaimer
 		) {
 			setCompact(null);
 			return;
@@ -69,17 +67,15 @@ export function useCompactScore(
 				const disclaimerMargin = Number.parseFloat(
 					getComputedStyle(disclaimer).marginTop,
 				);
-				const visibleDisclaimerHeight = window.matchMedia("(min-width: 640px)")
-					.matches
-					? disclaimerRect.height
-					: disclaimerText.getBoundingClientRect().top -
-						disclaimerRect.top +
-						Number.parseFloat(getComputedStyle(disclaimerText).lineHeight);
-				const reservedHeight =
-					bodyOffset + stickyTop + disclaimerMargin + visibleDisclaimerHeight;
+				const desktop = window.matchMedia("(min-width: 640px)").matches;
+				const topOffset = bodyOffset + stickyTop;
+				const desktopOffset =
+					topOffset + disclaimerMargin + disclaimerRect.height;
 				body.style.setProperty(
 					"--question-body-min-height",
-					`calc(100dvh - ${reservedHeight}px)`,
+					desktop
+						? `calc(100dvh - ${desktopOffset}px)`
+						: `calc(100dvh - ${topOffset}px - env(safe-area-inset-bottom) - 0.5rem)`,
 				);
 			}
 			update();

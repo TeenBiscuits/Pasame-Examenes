@@ -12,7 +12,6 @@ import {
 	AngleLeftSquare,
 	AngleRightSquare,
 	Exit,
-	Send,
 	Trash5,
 	Trophy,
 } from "reicon-react";
@@ -20,6 +19,7 @@ import { TextMorph } from "torph/react";
 import AnimatedNumber from "../components/AnimatedNumber";
 import CommandShortcut from "../components/CommandShortcut";
 import Disclaimer from "../components/Disclaimer";
+import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import { PracticeTopicLoading } from "../components/PracticeTopicLoading";
 import QuestionCard from "../components/QuestionCard";
 import QuestionNavChips from "../components/QuestionNavChips";
@@ -35,6 +35,7 @@ import { usePracticeSession } from "../hooks/usePracticeSession";
 import { usePracticeTopicNavigation } from "../hooks/usePracticeTopicNavigation";
 import { useTopicQuestions } from "../hooks/useTopicQuestions";
 import { useT } from "../i18n/hooks";
+import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import {
 	computeQuestionResults,
 	getPendingSelfGradePoints,
@@ -51,6 +52,7 @@ import {
 import { LangLink as Link } from "../lib/lang-link";
 import { formatPoints, roundPoints } from "../lib/points";
 import { practiceResultIcons } from "../lib/practice-result-icons";
+import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
 
@@ -85,7 +87,7 @@ interface PracticePlayerProps {
 
 type PracticeSubject = PracticePlayerProps["subject"];
 
-type HoveredPracticeControl = "prev" | "next" | "clear" | "submit" | null;
+type HoveredPracticeControl = "prev" | "next" | "clear" | null;
 
 type PracticeHoverAction =
 	| { type: "enter"; control: Exclude<HoveredPracticeControl, null> }
@@ -118,6 +120,8 @@ interface PracticePlayerHeaderProps {
 	navRef: React.RefObject<HTMLDivElement | null>;
 	scrollToNav: (index: number) => void;
 	scoreSummary: React.ReactNode;
+	submitted: boolean;
+	requestSubmit: () => void;
 }
 
 function PracticePlayerHeader({
@@ -139,6 +143,8 @@ function PracticePlayerHeader({
 	navRef,
 	scrollToNav,
 	scoreSummary,
+	submitted,
+	requestSubmit,
 }: PracticePlayerHeaderProps) {
 	const t = useT();
 
@@ -179,6 +185,11 @@ function PracticePlayerHeader({
 				</div>
 				{scoreSummary && <div className="mt-3">{scoreSummary}</div>}
 				<QuestionNavChips
+					submit={{
+						label: t.practice.submitShort,
+						disabled: submitted,
+						onClick: requestSubmit,
+					}}
 					questions={questions}
 					answers={answers}
 					currentIndex={currentIndex}
@@ -344,6 +355,8 @@ interface PracticeControlsProps {
 	scrollToQuestionNav: () => void;
 	scrollToHeader: () => void;
 	onSubmit: () => void;
+	submitDialogRef: React.RefObject<HTMLDialogElement | null>;
+	requestSubmit: () => void;
 	onCheckQuestion: (questionId: string) => void;
 	onClearAnswer: (questionId: string) => void;
 }
@@ -371,10 +384,13 @@ function usePracticeControlsState({
 	scrollToQuestionNav,
 	scrollToHeader,
 	onSubmit,
+	submitDialogRef,
+	requestSubmit,
 	onCheckQuestion,
 	onClearAnswer,
 }: PracticeControlsProps) {
 	const t = useT();
+	useDialogDismiss(submitDialogRef, () => playSound("close"));
 	const [hoveredControl, dispatchHover] = useReducer(
 		practiceHoverReducer,
 		null,
@@ -443,9 +459,11 @@ function usePracticeControlsState({
 		onClearAnswer(currentQuestion.id);
 	};
 	const checkCurrentQuestion = () => onCheckQuestion(currentQuestion.id);
-	const submitCurrentPractice = () => {
-		onSubmit();
-		scrollToHeader();
+	const confirmSubmit = () => {
+		closeDialog(submitDialogRef.current, () => {
+			onSubmit();
+			scrollToHeader();
+		});
 	};
 
 	useCommandHandlers("practice-controls", {
@@ -463,7 +481,7 @@ function usePracticeControlsState({
 				: undefined,
 		"check-question": canCheckQuestion ? checkCurrentQuestion : undefined,
 		"clear-answer": canClearAnswer ? clearCurrentAnswer : undefined,
-		"submit-session": !submitted ? submitCurrentPractice : undefined,
+		"submit-session": !submitted ? requestSubmit : undefined,
 	});
 
 	return {
@@ -472,13 +490,12 @@ function usePracticeControlsState({
 		dispatchHover,
 		currentIndex,
 		questions,
-		submitted,
 		canCheckQuestion,
 		canClearAnswer,
 		navigateQuestion,
 		clearCurrentAnswer,
 		checkCurrentQuestion,
-		submitCurrentPractice,
+		confirmSubmit,
 	};
 }
 
@@ -507,7 +524,7 @@ function PracticeNavigationButton({
 			ref={buttonRef}
 			aria-label={label}
 			data-cuelume-navigate
-			className={`border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2 ${direction === "prev" ? "order-2 sm:order-1" : "order-3"}`}
+			className={`border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2 ${direction === "prev" ? "sm:order-1 sm:me-auto" : "sm:order-3 sm:ms-auto"}`}
 			onPointerEnter={(event) =>
 				dispatchPracticeHover(event, dispatchHover, {
 					type: "enter",
@@ -552,12 +569,10 @@ interface PracticeActionButtonsProps {
 	questionResult: QuestionResult;
 	canCheckQuestion: boolean;
 	canClearAnswer: boolean;
-	submitted: boolean;
 	hoveredControl: HoveredPracticeControl;
 	dispatchHover: (action: PracticeHoverAction) => void;
 	onClear: () => void;
 	onCheck: () => void;
-	onSubmit: () => void;
 	t: ReturnType<typeof useT>;
 }
 
@@ -565,12 +580,10 @@ function PracticeActionButtons({
 	questionResult,
 	canCheckQuestion,
 	canClearAnswer,
-	submitted,
 	hoveredControl,
 	dispatchHover,
 	onClear,
 	onCheck,
-	onSubmit,
 	t,
 }: PracticeActionButtonsProps) {
 	const { assignments } = useKeyboardCommands();
@@ -589,7 +602,10 @@ function PracticeActionButtons({
 		: "bg-info text-on-info enabled:hover:bg-info-hover disabled:border disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30";
 
 	return (
-		<>
+		<div
+			className="col-span-2 grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 sm:order-2 sm:flex"
+			data-tour="practice-actions"
+		>
 			<button
 				type="button"
 				aria-label={t.practice.clear}
@@ -658,85 +674,48 @@ function PracticeActionButtons({
 					assignment={assignments["check-question"]}
 				/>
 			</button>
-			<button
-				type="button"
-				aria-label={t.practice.submitShort}
-				disabled={submitted}
-				data-cuelume-tap
-				className="bg-accent text-on-accent enabled:hover:bg-accent-hover focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 disabled:border disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:py-2"
-				onPointerEnter={(event) =>
-					dispatchPracticeHover(event, dispatchHover, {
-						type: "enter",
-						control: "submit",
-					})
-				}
-				onPointerLeave={(event) =>
-					dispatchPracticeHover(event, dispatchHover, {
-						type: "leave",
-						control: "submit",
-					})
-				}
-				onClick={onSubmit}
-			>
-				<Send
-					size={18}
-					weight={hoveredControl === "submit" ? "Filled" : "Outline"}
-					aria-hidden="true"
-					className="shrink-0"
-				/>
-				<span className="min-w-0 truncate">{t.practice.submitShort}</span>
-				<CommandShortcut
-					className="hidden min-[744px]:inline-block"
-					assignment={assignments["submit-session"]}
-				/>
-			</button>
-		</>
+		</div>
 	);
 }
 
 function PracticeControls({
 	questionResult,
 	...props
-}: PracticeControlsProps & { questionResult: QuestionResult }) {
+}: PracticeControlsProps & {
+	questionResult: QuestionResult;
+}) {
 	const {
 		t,
 		hoveredControl,
 		dispatchHover,
 		currentIndex,
 		questions,
-		submitted,
 		canCheckQuestion,
 		canClearAnswer,
 		navigateQuestion,
 		clearCurrentAnswer,
 		checkCurrentQuestion,
-		submitCurrentPractice,
+		confirmSubmit,
 	} = usePracticeControlsState(props);
+	const { submitDialogRef } = props;
 	const prevBtnRef = useRef<HTMLButtonElement>(null);
 	const nextBtnRef = useRef<HTMLButtonElement>(null);
 
 	return (
 		<div
-			className="mt-2.5 grid grid-cols-2 items-center gap-2 sm:mt-6 sm:flex sm:justify-between sm:gap-3"
+			className="mt-2.5 grid grid-cols-2 items-center gap-2 sm:mt-6 sm:flex"
 			data-tour="practice-nav-btns"
 		>
-			<div
-				className="order-1 col-span-2 grid min-w-0 grid-cols-3 gap-2 sm:order-2 sm:flex"
-				data-tour="practice-actions"
-			>
-				<PracticeActionButtons
-					questionResult={questionResult}
-					canCheckQuestion={canCheckQuestion}
-					canClearAnswer={canClearAnswer}
-					submitted={submitted}
-					hoveredControl={hoveredControl}
-					dispatchHover={dispatchHover}
-					onClear={clearCurrentAnswer}
-					onCheck={checkCurrentQuestion}
-					onSubmit={submitCurrentPractice}
-					t={t}
-				/>
-			</div>
+			<PracticeActionButtons
+				questionResult={questionResult}
+				canCheckQuestion={canCheckQuestion}
+				canClearAnswer={canClearAnswer}
+				hoveredControl={hoveredControl}
+				dispatchHover={dispatchHover}
+				onClear={clearCurrentAnswer}
+				onCheck={checkCurrentQuestion}
+				t={t}
+			/>
 			<PracticeNavigationButton
 				direction="prev"
 				label={t.practice.previous}
@@ -755,6 +734,47 @@ function PracticeControls({
 				onClick={() => navigateQuestion("next")}
 				buttonRef={nextBtnRef}
 			/>
+			<dialog
+				ref={submitDialogRef}
+				closedby="any"
+				className={`${compactModalDialogClass} p-6`}
+				aria-labelledby="practice-submit-title"
+				aria-describedby="practice-submit-description"
+			>
+				<div>
+					<ModalHeader
+						titleId="practice-submit-title"
+						closeLabel={t.footer.close}
+						onClose={() => closeDialog(submitDialogRef.current)}
+					>
+						{t.practice.submitModalTitle}
+					</ModalHeader>
+					<p
+						id="practice-submit-description"
+						className="text-fg-secondary mb-6 text-sm"
+					>
+						{t.practice.submitModalBody}
+					</p>
+					<div className="flex gap-3">
+						<button
+							type="button"
+							data-cuelume-close
+							onClick={() => closeDialog(submitDialogRef.current)}
+							className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+						>
+							{t.exam.submitModalCancel}
+						</button>
+						<button
+							type="button"
+							data-cuelume-tap
+							onClick={confirmSubmit}
+							className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent flex-1 rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
+						>
+							{t.practice.submitShort}
+						</button>
+					</div>
+				</div>
+			</dialog>
 		</div>
 	);
 }
@@ -788,6 +808,10 @@ function PracticePlayer({
 	const currentQuestion = questions[currentIndex];
 	const headerAnchorRef = useRef<HTMLDivElement>(null);
 	const questionBodyRef = useRef<HTMLDivElement>(null);
+	const submitDialogRef = useRef<HTMLDialogElement>(null);
+	const requestSubmit = () => {
+		if (!submitDialogRef.current?.open) showDialog(submitDialogRef.current);
+	};
 	const disclaimerRef = useRef<HTMLDivElement>(null);
 
 	const scrollToHeader = useCallback(() => {
@@ -898,6 +922,8 @@ function PracticePlayer({
 				showRightFade={showRightFade}
 				navRef={navRef}
 				scrollToNav={scrollToNav}
+				submitted={submitted}
+				requestSubmit={requestSubmit}
 				scoreSummary={
 					hasScoreSummary ? (
 						<PracticeScoreSummary
@@ -944,6 +970,8 @@ function PracticePlayer({
 
 				<PracticeControls
 					questionResult={questionResults[currentQuestion.id]}
+					submitDialogRef={submitDialogRef}
+					requestSubmit={requestSubmit}
 					subject={subject}
 					topic={topic}
 					questions={questions}
