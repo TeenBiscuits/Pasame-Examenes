@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-// TypeScript 7 supplies the CLI; the content parser needs the classic compiler API.
-import ts from "typescript6";
+import { type Expression, type PropertyName, SyntaxKind } from "typescript/ast";
+import * as ast from "typescript/ast/is";
+import { API } from "typescript/sync";
 import type { QuestionSummary } from "../src/data/types";
 
 interface TopicStats {
@@ -20,27 +21,28 @@ interface GeneratedSubjectBuildStats {
 	repeatedQuestionCountByExam: Record<string, number>;
 }
 
+using api = new API();
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const subjectsDir = resolve(root, "src", "subjects");
 const outPath = resolve(subjectsDir, "questionSummaries.generated.ts");
 
-function propertyName(node: ts.PropertyName): string | undefined {
-  if (ts.isIdentifier(node) || ts.isStringLiteral(node)) return node.text;
+function propertyName(node: PropertyName): string | undefined {
+  if (ast.isIdentifier(node) || ast.isStringLiteral(node)) return node.text;
   return undefined;
 }
 
-function stringValue(node: ts.Expression): string | undefined {
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+function stringValue(node: Expression): string | undefined {
+  if (ast.isStringLiteral(node) || ast.isNoSubstitutionTemplateLiteral(node)) {
     return node.text;
   }
   return undefined;
 }
 
-function numberValue(node: ts.Expression): number | undefined {
-  if (ts.isNumericLiteral(node)) return Number(node.text);
+function numberValue(node: Expression): number | undefined {
+  if (ast.isNumericLiteral(node)) return Number(node.text);
   if (
-    ts.isBinaryExpression(node) &&
-    node.operatorToken.kind === ts.SyntaxKind.SlashToken
+    ast.isBinaryExpression(node) &&
+    node.operatorToken.kind === SyntaxKind.SlashToken
   ) {
     const left = numberValue(node.left);
     const right = numberValue(node.right);
@@ -56,16 +58,16 @@ function isQuestionType(value: string | undefined): value is QuestionSummary["ty
 }
 
 function parseQuestion(
-  node: ts.Expression,
+  node: Expression,
   sourcePath: string,
 ): QuestionSummary {
-  if (!ts.isObjectLiteralExpression(node)) {
+  if (!ast.isObjectLiteralExpression(node)) {
     throw new Error(`Expected a question object in ${sourcePath}`);
   }
 
-  const values = new Map<string, ts.Expression>();
+  const values = new Map<string, Expression>();
   for (const property of node.properties) {
-    if (!ts.isPropertyAssignment(property)) continue;
+    if (!ast.isPropertyAssignment(property)) continue;
     const name = propertyName(property.name);
     if (name) values.set(name, property.initializer);
   }
@@ -76,7 +78,7 @@ function parseQuestion(
   const type = values.get("type") && stringValue(values.get("type")!);
   const points = values.get("points") && numberValue(values.get("points")!);
   const repeatedNode = values.get("repeated");
-  const repeated = repeatedNode?.kind === ts.SyntaxKind.TrueKeyword;
+  const repeated = repeatedNode?.kind === SyntaxKind.TrueKeyword;
 
   if (!id || !examId || !topic || !isQuestionType(type) || points === undefined) {
     throw new Error(
@@ -89,28 +91,23 @@ function parseQuestion(
   return {
     id, examId, topic, type, points,
     ...(repeated ? { repeated } : {}),
-    ...(options && ts.isArrayLiteralExpression(options) ? { optionCount: options.elements.length } : {}),
-    ...(textParts && ts.isArrayLiteralExpression(textParts) ? { textPartCount: textParts.elements.length } : {}),
+    ...(options && ast.isArrayLiteralExpression(options) ? { optionCount: options.elements.length } : {}),
+    ...(textParts && ast.isArrayLiteralExpression(textParts) ? { textPartCount: textParts.elements.length } : {}),
   };
 }
 
 function parseQuestions(sourcePath: string): QuestionSummary[] {
-  const source = ts.createSourceFile(
-    sourcePath,
-    readFileSync(sourcePath, "utf-8"),
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TS,
-  );
+  using parsed = api.createSourceFileFromFile(sourcePath);
+  const source = parsed.sourceFile;
 
   for (const statement of source.statements) {
-    if (!ts.isVariableStatement(statement)) continue;
+    if (!ast.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
       if (
-        ts.isIdentifier(declaration.name) &&
+        ast.isIdentifier(declaration.name) &&
         declaration.name.text === "questions" &&
         declaration.initializer &&
-        ts.isArrayLiteralExpression(declaration.initializer)
+        ast.isArrayLiteralExpression(declaration.initializer)
       ) {
         return declaration.initializer.elements.map((element) =>
           parseQuestion(element, sourcePath),
