@@ -136,8 +136,6 @@ export const gl: Translations = {
 		general: "Xeral",
 		generalDescription: "Idioma, son e tamaño da letra.",
 		textSize: "Tamaño da letra",
-		textSizeExampleLabel: "Texto de exemplo",
-		textSizeExample: "Cal das seguintes afirmacións é correcta?",
 		appearance: "Aparencia",
 		appearanceDescription: "Escolle como se ve a aplicación.",
 		menuNavigation: "Seccións de axustes",
@@ -419,6 +417,9 @@ export const gl: Translations = {
 			pending: "Avalíate",
 		},
 		submitShort: "Enviar",
+		submitModalTitle: "Queres enviar a práctica?",
+		submitModalBody:
+			"Ao enviar a práctica verás as solucións e xa non poderás cambiar as túas respostas.",
 		submit: "Enviar e ver solucións",
 		runningScore: "Puntuación parcial",
 		checked: "corrixidas",

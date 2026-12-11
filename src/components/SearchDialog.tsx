@@ -30,12 +30,19 @@ function groupResults(
 	contributionSubjectPath?: string,
 ) {
 	const subjects: CatalogSearchGroup[] = [];
+	const unavailableSubjects: CatalogSearchGroup[] = [];
 	const content = new Map<string, SearchResult[]>();
 
 	for (const result of results) {
 		const subjectPath = result.path.split("/", 2).join("/");
-		if (result.kind === "subject" || result.kind === "unavailableSubject") {
+		if (result.kind === "subject") {
 			subjects.push({ subjectPath, matches: [result], canAddExam: false });
+		} else if (result.kind === "unavailableSubject") {
+			unavailableSubjects.push({
+				subjectPath,
+				matches: [result],
+				canAddExam: false,
+			});
 		} else {
 			const matches = content.get(subjectPath) ?? [];
 			matches.push(result);
@@ -53,6 +60,7 @@ function groupResults(
 			matches,
 			canAddExam: subjectPath === contributionSubjectPath,
 		})),
+		...unavailableSubjects,
 	];
 }
 

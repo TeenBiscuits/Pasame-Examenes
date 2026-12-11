@@ -1,4 +1,10 @@
-import { Alarm, AngleLeftSquare, AngleRightSquare, Exit } from "reicon-react";
+import {
+	Alarm,
+	AngleLeftSquare,
+	AngleRightSquare,
+	Exit,
+	Send,
+} from "reicon-react";
 import { SkeletonBox } from "skullet/react";
 import type { QuestionType } from "../data/types";
 import { useT } from "../i18n/hooks";
@@ -166,15 +172,23 @@ export default function SimulatorPreview({
 							</span>
 						)}
 					</div>
-					<div className="question-nav-scroll mt-4 mb-0 flex gap-2 overflow-x-auto overflow-y-hidden pb-0 sm:pb-2">
-						{sampleChips.slice(0, questionCount).map((number) => (
-							<span
-								key={number}
-								className="border-border text-fg-muted flex size-[42px] shrink-0 items-center justify-center rounded-md border font-mono text-xs"
-							>
-								{number}
-							</span>
-						))}
+					<div className="mt-4 flex items-start gap-2">
+						<span
+							className={`flex h-[42px] shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium sm:px-3 ${kind === "exam" ? "bg-danger text-on-danger" : "bg-accent text-on-accent"}`}
+						>
+							<Send size={18} aria-hidden="true" />
+							{kind === "exam" ? t.exam.submitExam : t.practice.submitShort}
+						</span>
+						<div className="question-nav-scroll flex min-w-0 flex-1 gap-2 overflow-x-auto overflow-y-hidden pb-0 sm:pb-2">
+							{sampleChips.slice(0, questionCount).map((number) => (
+								<span
+									key={number}
+									className="border-border text-fg-muted flex size-[42px] shrink-0 items-center justify-center rounded-md border font-mono text-xs"
+								>
+									{number}
+								</span>
+							))}
+						</div>
 					</div>
 				</div>
 				<div className="flex flex-col rounded-xl shadow-sm">
@@ -207,9 +221,7 @@ export default function SimulatorPreview({
 						<AngleLeftSquare size={18} aria-hidden="true" />
 						{labels.previous}
 					</span>
-					<span className="bg-accent text-on-accent rounded-lg px-4 py-2 text-sm font-medium">
-						{kind === "exam" ? t.exam.submitExam : t.practice.submit}
-					</span>
+
 					<span className="border-border inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-2 text-sm">
 						{labels.next}
 						<AngleRightSquare size={18} aria-hidden="true" />

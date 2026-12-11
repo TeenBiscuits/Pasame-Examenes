@@ -285,12 +285,6 @@ export default function SettingsGeneralPanel() {
 					}}
 					className="accent-accent focus-visible:ring-accent h-11 w-full cursor-pointer rounded-md focus-visible:ring-2 focus-visible:outline-none"
 				/>
-				<p className="text-fg-muted text-xs leading-relaxed">
-					{t.settings.textSizeExampleLabel}
-				</p>
-				<div className="markdown-body typeset typeset-study border-border bg-surface-alt text-fg rounded-lg border p-3">
-					<p>{t.settings.textSizeExample}</p>
-				</div>
 			</div>
 
 			<div className="border-border flex items-center justify-between gap-3 border-t pt-4 sm:hidden">

@@ -6,12 +6,10 @@ import {
 	AngleRightSquare,
 	Bulb,
 	Exit,
-	Send,
 	Trophy,
 	Verified,
 } from "reicon-react";
 import AnimatedNumber from "../components/AnimatedNumber";
-import CommandShortcut from "../components/CommandShortcut";
 import Disclaimer from "../components/Disclaimer";
 import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import QuestionCard from "../components/QuestionCard";
@@ -40,10 +38,7 @@ import {
 	isFullySelfGraded,
 	isSelfGradedQuestion,
 } from "../lib/grading";
-import {
-	useCommandHandlers,
-	useKeyboardCommands,
-} from "../lib/keyboard-commands";
+import { useCommandHandlers } from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
 import { formatPoints, roundPoints } from "../lib/points";
 import { playError, playSound } from "../lib/sound";
@@ -249,6 +244,7 @@ interface ExamPlayerHeaderProps {
 	scrollToQuestionNav: () => void;
 	exitDialogRef: React.RefObject<HTMLDialogElement | null>;
 	scoreSummary: React.ReactNode;
+	submitDialogRef: React.RefObject<HTMLDialogElement | null>;
 }
 
 function ExamPlayerHeader({
@@ -274,6 +270,7 @@ function ExamPlayerHeader({
 	scrollToQuestionNav,
 	exitDialogRef,
 	scoreSummary,
+	submitDialogRef,
 }: ExamPlayerHeaderProps) {
 	const t = useT();
 	const isAuthorized = hasAuthorizedExamContent(subject);
@@ -364,6 +361,11 @@ function ExamPlayerHeader({
 				</div>
 				{scoreSummary && <div className="mt-3">{scoreSummary}</div>}
 				<QuestionNavChips
+					submit={{
+						label: t.exam.submitExam,
+						disabled: submitted,
+						onClick: () => showDialog(submitDialogRef.current),
+					}}
 					questions={questions}
 					answers={answers}
 					currentIndex={currentIndex}
@@ -568,7 +570,6 @@ function ExamControls({
 	submitDialogRef,
 }: ExamControlsProps) {
 	const t = useT();
-	const { assignments } = useKeyboardCommands();
 	const [hoverPrev, setHoverPrev] = useState(false);
 	const [hoverNext, setHoverNext] = useState(false);
 	const prevBtnRef = useRef<HTMLButtonElement>(null);
@@ -634,7 +635,7 @@ function ExamControls({
 	});
 
 	return (
-		<div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-2 sm:mt-6 sm:flex sm:justify-between sm:gap-3">
+		<div className="mt-4 grid grid-cols-2 items-center gap-2 sm:mt-6 sm:flex sm:justify-between sm:gap-3">
 			<button
 				type="button"
 				ref={prevBtnRef}
@@ -658,26 +659,6 @@ function ExamControls({
 				/>
 				<span className="min-w-0 truncate">{t.exam.previous}</span>
 			</button>
-			<div
-				className="order-2 flex min-w-0 justify-center"
-				data-tour="exam-submit"
-			>
-				<button
-					type="button"
-					aria-label={t.exam.submitExam}
-					disabled={submitted}
-					data-cuelume-open
-					className="bg-danger text-on-danger enabled:hover:bg-danger-hover focus-visible:ring-danger-fg flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-transparent px-2 py-3 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:px-4 sm:py-2"
-					onClick={() => showDialog(submitDialogRef.current)}
-				>
-					<Send size={18} aria-hidden="true" className="shrink-0" />
-					<span className="min-w-0 truncate">{t.exam.submitExam}</span>
-					<CommandShortcut
-						assignment={assignments["submit-session"]}
-						className="hidden min-[744px]:inline-block"
-					/>
-				</button>
-			</div>
 			<button
 				type="button"
 				ref={nextBtnRef}
@@ -932,6 +913,7 @@ function ExamPlayer({
 				navRef={navRef}
 				scrollToNav={scrollToNav}
 				exitDialogRef={exitDialogRef}
+				submitDialogRef={submitDialogRef}
 				scoreSummary={
 					hasScoreSummary ? (
 						<ExamScoreSummary

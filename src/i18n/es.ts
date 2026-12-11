@@ -135,8 +135,6 @@ export const es: Translations = {
 		general: "General",
 		generalDescription: "Idioma, sonido y tamaño de letra.",
 		textSize: "Tamaño de letra",
-		textSizeExampleLabel: "Texto de ejemplo",
-		textSizeExample: "¿Cuál de las siguientes afirmaciones es correcta?",
 		appearance: "Apariencia",
 		appearanceDescription: "Elige cómo se ve la aplicación.",
 		menuNavigation: "Secciones de ajustes",
@@ -418,6 +416,9 @@ export const es: Translations = {
 			pending: "Evalúate",
 		},
 		submitShort: "Enviar",
+		submitModalTitle: "¿Enviar la práctica?",
+		submitModalBody:
+			"Al enviar la práctica verás las soluciones y ya no podrás cambiar tus respuestas.",
 		submit: "Enviar y ver soluciones",
 		runningScore: "Puntuación parcial",
 		checked: "corregidas",

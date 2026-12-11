@@ -13,13 +13,14 @@ El buscador ayuda a encontrar material de estudio y a proponer contenido que tod
 - Las siglas se forman a partir de los títulos en los tres idiomas. La búsqueda admite mayúsculas, tildes y coincidencias parciales. Se puede combinar el nombre o las siglas de una asignatura con parte de un título, como «cálculo enero» o «LSI Trio».
 - Los nombres y traducciones de los megatemas ayudan a encontrar los temas que agrupan. «CP concurrencia» devuelve los temas del megatema Concurrencia. Se enlaza a cada tema de práctica.
 - «Daypo» combinado con una asignatura encuentra sus materiales procedentes de Daypo, aunque el título no contenga esa palabra. El buscador reconoce el origen a partir del enlace del material.
-- El [índice local de la FIC](../../src/data/fic-computer-engineering.ts) recoge la oferta del Grado en Ingeniería Informática publicada por la UDC, con el código docente y los títulos en los tres idiomas. Se cruza con el catálogo de la web por código o nombre para evitar duplicados. Las asignaturas pendientes se muestran con el título galego.
+- El nombre o las siglas de una asignatura combinados con «examen» o «recopilatorio» muestran todos sus exámenes y recopilatorios publicados, incluidos los de Daypo. Esta consulta admite los términos en los tres idiomas y muestra la lista completa.
+- El [catálogo local de la FIC](../../src/data/fic-computer-engineering.ts) recoge la oferta del Grado en Ingeniería Informática publicada por la UDC, con el código docente y los títulos en los tres idiomas. Se cruza con el catálogo de la web por código o nombre para evitar duplicados. Los trabajos de fin de grado quedan fuera del índice de búsqueda. Las asignaturas pendientes se muestran con el título galego.
 
 ## Orden y presentación
 
 1. Primero aparecen las asignaturas disponibles que coinciden con la consulta.
-2. Después aparecen las asignaturas pendientes que coinciden.
-3. Los temas, exámenes y recopilatorios aparecen agrupados por asignatura. El encabezado contextual tiene borde de guiones y permite abrir la asignatura con ratón o teclado.
+2. Después aparecen los temas, exámenes y recopilatorios publicados que coinciden, agrupados por asignatura. El encabezado contextual tiene borde de guiones y permite abrir la asignatura con ratón o teclado.
+3. Las asignaturas pendientes que coinciden aparecen después del contenido publicado.
 
 Las tarjetas de contenido reutilizan los iconos de las páginas de asignatura. Los exámenes autorizados llevan la etiqueta **Examen**, y los recopilatorios comunitarios, incluidos los de Daypo, llevan **Recopilatorio**, según el [ADR 0001](0001-examenes-y-recopilatorios.md). Daypo tiene su propio icono de lista. Los títulos se mantienen tal como figuran en el catálogo.
 
