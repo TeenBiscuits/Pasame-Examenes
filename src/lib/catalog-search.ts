@@ -105,24 +105,26 @@ export const catalogSearchIndex = availableSubjects.flatMap<SearchEntry>(
 							),
 					}) satisfies SearchEntry,
 			),
-			...exams.map((exam) => {
-				const item = entry(
-					"exam",
-					`/${id}/exam/${exam.id}`,
-					exam.title,
-					exam.translations,
-				);
-				const examType = getExamType(subject, exam);
-				if (examType === "daypo") {
-					item.aliases.push(
-						...item.aliases
-							.filter((alias) => !alias.split(" ").includes("daypo"))
-							.map((alias) => `${alias} daypo`),
+			...exams
+				.filter((exam) => !exam.deleteRights)
+				.map((exam) => {
+					const item = entry(
+						"exam",
+						`/${id}/exam/${exam.id}`,
+						exam.title,
+						exam.translations,
 					);
-				}
-				item.examType = examType;
-				return item;
-			}),
+					const examType = getExamType(subject, exam);
+					if (examType === "daypo") {
+						item.aliases.push(
+							...item.aliases
+								.filter((alias) => !alias.split(" ").includes("daypo"))
+								.map((alias) => `${alias} daypo`),
+						);
+					}
+					item.examType = examType;
+					return item;
+				}),
 		];
 	},
 );
