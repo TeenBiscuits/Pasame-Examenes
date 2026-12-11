@@ -464,6 +464,7 @@ export const en = {
 	},
 	questionCard: {
 		modelSolution: "Model Solution",
+		questionIllustration: "Question illustration",
 		solutionIllustration: "Solution illustration",
 		gradeAnswer: "Grade your answer:",
 		correct: "Correct",

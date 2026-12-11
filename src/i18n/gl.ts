@@ -468,6 +468,7 @@ export const gl: Translations = {
 	},
 	questionCard: {
 		modelSolution: "Solución modelo",
+		questionIllustration: "Ilustración da pregunta",
 		solutionIllustration: "Ilustración da solución",
 		gradeAnswer: "Avalía a túa resposta:",
 		correct: "Correcta",

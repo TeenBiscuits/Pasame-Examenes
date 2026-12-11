@@ -1203,7 +1203,7 @@ export default function QuestionCard(props: QuestionCardProps) {
 						<div className="mb-4">
 							<QuestionImage
 								image={question.image}
-								alt={`Illustration for ${question.id}`}
+								alt={t.questionCard.questionIllustration}
 								maxHeight="400px"
 							/>
 						</div>
@@ -1236,39 +1236,34 @@ export default function QuestionCard(props: QuestionCardProps) {
 						className="question-card-brand-mark bg-fg-muted size-[18px] shrink-0"
 						aria-hidden="true"
 					/>
-					<span className="hidden truncate sm:inline">Pásame Exámenes</span>
+					<span className="truncate">Pásame Exámenes</span>
 				</span>
-				<div className="flex min-w-0 items-center justify-end gap-2">
-					<span className="text-fg-muted min-w-0 break-all font-mono text-xs select-all">
-						{question.id}
-					</span>
-					<a
-						data-tour="report-issue"
-						data-cuelume-hover="whisper"
-						data-cuelume-navigate
-						href={buildReportUrl(
-							question,
-							questionProps.subjectId,
-							t.questionCard.reportIssueTitle,
-							t.questionCard.questionTypes,
-						)}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="text-fg-muted hover:text-incorrect-fg focus-visible:ring-incorrect-fg inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
-						onClick={() => {
-							track("report_issue", {
-								questionId: question.id,
-								subjectId: questionProps.subjectId,
-								topic: questionProps.topicKey,
-								examId: questionProps.examId,
-								mode: questionProps.mode,
-							});
-						}}
-					>
-						<TriangleWarning size={16} aria-hidden="true" />
-						{t.questionCard.reportIssue}
-					</a>
-				</div>
+				<a
+					data-tour="report-issue"
+					data-cuelume-hover="whisper"
+					data-cuelume-navigate
+					href={buildReportUrl(
+						question,
+						questionProps.subjectId,
+						t.questionCard.reportIssueTitle,
+						t.questionCard.questionTypes,
+					)}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="text-fg-muted hover:text-incorrect-fg focus-visible:ring-incorrect-fg inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
+					onClick={() => {
+						track("report_issue", {
+							questionId: question.id,
+							subjectId: questionProps.subjectId,
+							topic: questionProps.topicKey,
+							examId: questionProps.examId,
+							mode: questionProps.mode,
+						});
+					}}
+				>
+					<TriangleWarning size={16} aria-hidden="true" />
+					{t.questionCard.reportIssue}
+				</a>
 			</div>
 		</div>
 	);

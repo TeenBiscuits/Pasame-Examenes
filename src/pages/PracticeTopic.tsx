@@ -601,6 +601,8 @@ function PracticeActionButtons({
 	const checkLabel = questionResult
 		? t.practice.checkResult[questionResult]
 		: t.practice.check;
+	const checkIcon =
+		questionResult ?? (canCheckQuestion ? "check" : "checkDisabled");
 	const checkColors = questionResult
 		? {
 				correct: "bg-correct-bg text-correct-fg",
@@ -648,7 +650,7 @@ function PracticeActionButtons({
 				onClick={onCheck}
 			>
 				<MorphIcon
-					icon={practiceResultIcons[questionResult ?? "check"]}
+					icon={practiceResultIcons[checkIcon]}
 					size={18}
 					reducedMotion="user"
 					className="shrink-0"
@@ -678,7 +680,7 @@ function PracticeActionButtons({
 				aria-label={t.practice.submitShort}
 				disabled={submitted}
 				data-cuelume-tap
-				className="bg-accent text-on-accent enabled:hover:bg-accent-hover focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:bg-surface disabled:text-fg-muted sm:py-2"
+				className="bg-accent text-on-accent enabled:hover:bg-accent-hover focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 disabled:border disabled:border-border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:py-2"
 				onPointerEnter={(event) =>
 					dispatchPracticeHover(event, dispatchHover, {
 						type: "enter",

@@ -468,6 +468,7 @@ export const es: Translations = {
 	},
 	questionCard: {
 		modelSolution: "Solución modelo",
+		questionIllustration: "Ilustración de la pregunta",
 		solutionIllustration: "Ilustración de la solución",
 		gradeAnswer: "Evalúa tu respuesta:",
 		correct: "Correcta",

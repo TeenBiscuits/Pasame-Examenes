@@ -1,8 +1,10 @@
-import type { IconNode } from "morphicons";
+import type { IconInput } from "morphicons";
 
-// SVG data from Reicon's Eye, CheckSquare, XSquare and HelpCircle.
+// SVG data from Reicon's Eye, EyeClosed, CheckSquare, XSquare and HelpCircle.
 // Morphicons takes the rendered geometry as data.
 export const practiceResultIcons = {
+	checkDisabled:
+		"M2.4787 9.6933C4.8987 12.1613 8.2707 13.6933 12 13.6933C15.7293 13.6933 19.1013 12.1626 21.5213 9.6933M5.3613 11.9226C4.7964 12.8457 4.2316 13.7689 3.6667 14.692M9.7333 13.5013C9.5213 14.5564 9.3093 15.6115 9.0973 16.6666M18.6386 11.9226C19.2035 12.8457 19.7684 13.7689 20.3333 14.692M14.2666 13.5013C14.4786 14.5564 14.6906 15.6115 14.9026 16.6666",
 	check: [
 		[
 			"path",
@@ -56,4 +58,4 @@ export const practiceResultIcons = {
 			},
 		],
 	],
-} satisfies Record<string, IconNode>;
+} satisfies Record<string, IconInput>;
