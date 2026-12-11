@@ -73,8 +73,16 @@ export default function SearchDialog() {
 	const contributionSubject = findContributionSubject(query);
 	const groups = groupResults(results, contributionSubject?.path);
 	const hasQuery = Boolean(query.trim());
+	const parentCount = groups.filter(
+		({ matches }) =>
+			matches[0]?.kind !== "subject" &&
+			matches[0]?.kind !== "unavailableSubject",
+	).length;
 	const optionCount =
-		results.length + Number(Boolean(contributionSubject)) + Number(hasQuery);
+		results.length +
+		parentCount +
+		Number(Boolean(contributionSubject)) +
+		Number(hasQuery);
 	const activeIndex = Math.min(active, optionCount - 1);
 	const status = hasQuery && !results.length ? t.empty : "";
 
@@ -114,7 +122,13 @@ export default function SearchDialog() {
 
 		if (event.key === "Enter") {
 			event.preventDefault();
-			options?.[Math.max(0, activeIndex)]?.click();
+			const selected =
+				activeIndex >= 0
+					? options?.[activeIndex]
+					: listRef.current?.querySelector<HTMLElement>(
+							'[role="option"]:not([data-search-parent])',
+						);
+			selected?.click();
 		}
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault();

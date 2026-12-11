@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { FilePlus, HelpCircle, PlusCircle2 } from "reicon-react";
+import { FilePlus, Ghost, HelpCircle, PlusCircle2 } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import {
 	getIndexedSubject,
@@ -10,8 +10,10 @@ import { LangLink } from "../lib/lang-link";
 import type { AddSubjectModalHandle } from "./AddSubjectModal";
 import { examIcons } from "./exam-icons";
 
-const resultCardClass =
-	"border-border hover:bg-surface aria-selected:bg-accent-light aria-selected:text-accent-fg flex min-h-16 items-center gap-3 rounded-lg border px-4 py-3 text-lg leading-snug sm:text-xl";
+const resultRowClass =
+	"flex min-h-16 items-center gap-3 rounded-lg px-4 py-3 text-lg leading-snug sm:text-xl";
+
+const resultCardClass = `${resultRowClass} border-border hover:bg-surface aria-selected:bg-accent-light aria-selected:text-accent-fg border`;
 
 type SearchResult = ReturnType<typeof searchCatalog>[number];
 type RequestedSubject = NonNullable<
@@ -58,9 +60,21 @@ export default function CatalogSearchResults({
 	return (
 		<>
 			<p
-				className={status ? "text-fg-muted px-4 py-5 text-sm" : "sr-only"}
+				className={
+					status
+						? `${resultRowClass} text-fg-muted mx-2 mt-2 shrink-0 font-semibold`
+						: "sr-only"
+				}
 				role="status"
 			>
+				{status && (
+					<span
+						className="grid size-9 shrink-0 place-items-center"
+						aria-hidden="true"
+					>
+						<Ghost size={30} />
+					</span>
+				)}
 				{status}
 			</p>
 			<div
@@ -103,7 +117,9 @@ export default function CatalogSearchResults({
 							</button>
 						);
 					}
-					const groupStart = resultIndex;
+					const hasParent = first?.kind !== "subject";
+					const parentIndex = resultIndex;
+					const groupStart = parentIndex + Number(hasParent);
 					const examOptionIndex = groupStart + matches.length;
 					resultIndex = examOptionIndex + Number(canAddExam);
 					const subject = getIndexedSubject(subjectPath);
@@ -118,8 +134,17 @@ export default function CatalogSearchResults({
 							aria-label={subjectTitle}
 							className="space-y-2 not-first:mt-4"
 						>
-							{first?.kind !== "subject" && (
-								<div className="border-fg-muted/60 text-fg flex min-h-16 items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-lg leading-snug font-semibold sm:text-xl">
+							{hasParent && (
+								<LangLink
+									id={`${listId}-${parentIndex}`}
+									to={subjectPath}
+									role="option"
+									tabIndex={-1}
+									data-search-parent
+									aria-selected={activeIndex === parentIndex}
+									onClick={onSelectResult}
+									className={`${resultRowClass} border-fg-muted/60 text-fg hover:bg-surface aria-selected:bg-accent-light aria-selected:text-accent-fg border border-dashed font-semibold`}
+								>
 									<span
 										aria-hidden="true"
 										className="grid size-9 shrink-0 place-items-center text-3xl"
@@ -127,7 +152,7 @@ export default function CatalogSearchResults({
 										{subject?.icon}
 									</span>
 									{subjectTitle}
-								</div>
+								</LangLink>
 							)}
 							{matches.map((result, offset) => {
 								const isSubject = result.kind === "subject";
