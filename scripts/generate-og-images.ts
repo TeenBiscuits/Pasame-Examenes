@@ -10,6 +10,7 @@ import {
   mkdirSync,
 } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { isHomepageSubject } from "../src/subjects/visibility";
 
@@ -22,11 +23,13 @@ const faviconPath = resolve(__dirname, "assets", "og-favicon.svg");
 
 const W = 1200;
 const H = 630;
+const INSET = 72;
+const CONTENT_WIDTH = W - 2 * INSET;
 
 const BG = "#F9FAFB";
 const TEXT_PRIMARY = "#111827";
 const TEXT_SECONDARY = "#6B7280";
-const BUTTON_BG = "#16A34A";
+const BUTTON_BG = "#15803D";
 const BUTTON_TEXT = "#FFFFFF";
 const BADGE_BORDER = "#D1D5DB";
 const BADGE_BG = "#FFFFFF";
@@ -39,7 +42,11 @@ const BADGE_COMMUNITY_BORDER = "#93C5FD";
 
 type ContentPolicy = "authorized-exams" | "community-practice";
 
-GlobalFonts.registerFromPath(resolve(fontsDir, "Onest[wght].ttf"), "Onest");
+const require = createRequire(import.meta.url);
+const alloPath = require.resolve("allo-font/fonts/webfonts/AlloVariable.woff2");
+if (!GlobalFonts.registerFromPath(alloPath, "Allo")) {
+  throw new Error(`Could not register Allo: ${alloPath}`);
+}
 GlobalFonts.registerFromPath(
   resolve(fontsDir, "NotoColorEmoji-Regular.ttf"),
   "Noto Color Emoji",
@@ -116,44 +123,80 @@ async function generateOgImage(
   ctx.fillStyle = overlay;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.drawImage(favicon, 1013, 45, 115, 115);
+  const logoSize = 96;
+  const headerTop = 64;
+  ctx.drawImage(favicon, W - INSET - logoSize, headerTop, logoSize, logoSize);
 
-  ctx.textBaseline = "top";
+  const emojiCanvas = createCanvas(256, 256);
+  const emojiCtx = emojiCanvas.getContext("2d");
+  emojiCtx.textBaseline = "alphabetic";
+  emojiCtx.font = '400 128px "Noto Color Emoji", sans-serif';
+  const emoji = emojiCtx.measureText(icon);
+  emojiCtx.fillText(icon, emoji.actualBoundingBoxLeft, 160);
 
-  ctx.font = `400 180px "Noto Color Emoji", sans-serif`;
+  // The color glyph can have transparent padding inside its reported bounds.
+  const pixels = emojiCtx.getImageData(0, 0, emojiCanvas.width, emojiCanvas.height).data;
+  let firstPixel = 3;
+  while (firstPixel < pixels.length && pixels[firstPixel] === 0) firstPixel += 4;
+  const emojiTop = Math.floor(firstPixel / (emojiCanvas.width * 4));
+  const logoTopInset = 4;
+  ctx.drawImage(emojiCanvas, INSET, headerTop + logoTopInset - emojiTop);
+
   ctx.fillStyle = TEXT_PRIMARY;
-  ctx.fillText(icon, 71, 45);
-
-  let titleFontSize = 109;
-  const maxTitleWidth = 1057;
-  ctx.font = `800 ${titleFontSize}px Onest`;
-  while (ctx.measureText(title).width > maxTitleWidth && titleFontSize > 36) {
-    titleFontSize -= 4;
-    ctx.font = `800 ${titleFontSize}px Onest`;
+  // Keep the display size across subjects by balancing long titles over two lines.
+  const titleSize = 84;
+  ctx.font = `800 ${titleSize}px Allo`;
+  let titleLines = [title];
+  let titleWidth = ctx.measureText(title).width;
+  if (titleWidth > CONTENT_WIDTH) {
+    const words = title.split(" ");
+    for (let split = 1; split < words.length; split++) {
+      if (/^(de|e|y)$/i.test(words[split - 1])) continue;
+      const first = words.slice(0, split).join(" ");
+      const second = words.slice(split).join(" ");
+      const width = Math.max(ctx.measureText(first).width, ctx.measureText(second).width);
+      if (width < titleWidth) {
+        titleLines = [first, second];
+        titleWidth = width;
+      }
+    }
   }
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = TEXT_PRIMARY;
-  ctx.textAlign = "left";
-  ctx.fillText(title, 71, H / 2);
 
-  ctx.textBaseline = "top";
-  ctx.font = `400 37px Onest`;
+  // Enlarge short single-line titles while keeping generous space to their right.
+  const shortTitleWidth = CONTENT_WIDTH * 0.72;
+  const maxTitleSize = 118;
+  const fittedSize =
+    titleWidth < shortTitleWidth && titleLines.length === 1
+      ? Math.min(maxTitleSize, Math.floor(titleSize * shortTitleWidth / titleWidth))
+      : Math.min(titleSize, Math.floor(titleSize * CONTENT_WIDTH / titleWidth));
+  const lineHeight = fittedSize + 8;
+  const titleY = 308 - (titleLines.length - 1) * lineHeight / 2;
+  ctx.font = `800 ${fittedSize}px Allo`;
+  ctx.textBaseline = "middle";
+  titleLines.forEach((line, index) => {
+    ctx.fillText(line, INSET, titleY + index * lineHeight);
+  });
+
+  ctx.font = "400 34px Allo";
   ctx.fillStyle = TEXT_SECONDARY;
-  ctx.textAlign = "left";
   const hasAuthorizedExams = contentPolicy === "authorized-exams";
-  const examLabel = hasAuthorizedExams ? "exámenes" : "recopilatorios";
-  const stats = `${questionCount} preguntas · ${topicCount} temas · ${examCount} ${examLabel}`;
-  const statsY = 421;
-  ctx.fillText(stats, 71, statsY);
+  const examLabel = hasAuthorizedExams
+    ? (examCount === 1 ? "examen" : "exámenes")
+    : (examCount === 1 ? "recopilatorio" : "recopilatorios");
+  const stats = `${questionCount} ${questionCount === 1 ? "pregunta" : "preguntas"} · ${topicCount} ${topicCount === 1 ? "tema" : "temas"} · ${examCount} ${examLabel}`;
+  const statsY = 462;
+  const statsTop = statsY - ctx.measureText(stats).actualBoundingBoxAscent;
+  ctx.fillText(stats, INSET, statsY);
 
   const policyLabel = hasAuthorizedExams
     ? "Exámenes verificados"
     : "Recopilatorios comunitarios";
-  const badgeX = 71;
-  const badgeY = 476;
-  const badgeH = 45;
-  ctx.font = `600 24px Onest`;
-  const badgeW = Math.ceil(ctx.measureText(policyLabel).width) + 91;
+  const badgeX = INSET;
+  const footerY = 526;
+  const badgeH = 56;
+  const badgeY = footerY - badgeH / 2;
+  ctx.font = "600 26px Allo";
+  const badgeW = Math.ceil(ctx.measureText(policyLabel).width) + 72;
   roundedRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 12);
   ctx.fillStyle = BADGE_BG;
   ctx.fill();
@@ -161,8 +204,8 @@ async function generateOgImage(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  const iconBadgeX = badgeX + 5;
-  const iconBadgeY = badgeY + 4.5;
+  const iconBadgeX = badgeX + 10;
+  const iconBadgeY = footerY - 18;
   roundedRectPath(ctx, iconBadgeX, iconBadgeY, 36, 36, 7);
   ctx.fillStyle = hasAuthorizedExams ? BADGE_AUTHORIZED_BG : BADGE_COMMUNITY_BG;
   ctx.fill();
@@ -178,22 +221,21 @@ async function generateOgImage(
     ? BADGE_AUTHORIZED_TEXT
     : BADGE_COMMUNITY_TEXT;
   ctx.textBaseline = "middle";
-  ctx.fillText(policyLabel, badgeX + 58, badgeY + badgeH / 2);
+  ctx.fillText(policyLabel, badgeX + 56, footerY);
 
-  ctx.textAlign = "center";
-  const btnX = 827;
-  const btnW = 299;
-  const btnH = badgeY + badgeH - statsY;
-  const btnTextY = (statsY + 37 + badgeY) / 2;
-  const btnY = btnTextY - btnH / 2;
-  roundedRectPath(ctx, btnX, btnY, btnW, btnH, 12);
+  const buttonLabel = "Empezar a practicar";
+  ctx.font = "700 30px Allo";
+  const btnW = Math.ceil(ctx.measureText(buttonLabel).width) + 64;
+  const btnX = W - INSET - btnW;
+  const btnY = statsTop;
+  const btnH = badgeY + badgeH - btnY;
+  roundedRectPath(ctx, btnX, btnY, btnW, btnH, 14);
   ctx.fillStyle = BUTTON_BG;
   ctx.fill();
 
-  ctx.font = `600 27px Onest`;
   ctx.fillStyle = BUTTON_TEXT;
-  ctx.textBaseline = "middle";
-  ctx.fillText("Empezar a practicar", btnX + btnW / 2, btnTextY);
+  ctx.textAlign = "center";
+  ctx.fillText(buttonLabel, btnX + btnW / 2, btnY + btnH / 2);
 
   return canvas.encode("png");
 }
