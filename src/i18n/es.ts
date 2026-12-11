@@ -1,6 +1,16 @@
 import type { Translations } from "./en";
 
 export const es: Translations = {
+	search: {
+		open: "Buscar",
+		placeholder: "Buscar asignaturas, temas y exámenes",
+		empty: "Sin resultados",
+		subject: "Asignatura",
+		topic: "Tema",
+		exam: "Examen",
+		clear: "Borrar búsqueda",
+		close: "Cerrar búsqueda",
+	},
 	tab: {
 		awayTitle: "¿No vas a seguir estudiando?",
 	},
@@ -170,6 +180,7 @@ export const es: Translations = {
 			practiceExam: "Tema y examen",
 		},
 		shortcutCommands: {
+			"open-search": "Buscar",
 			"open-settings": "Abrir ajustes",
 			"go-home": "Ir al inicio",
 			"cycle-theme": "Cambiar la apariencia",
@@ -515,6 +526,8 @@ export const es: Translations = {
 		community: "Materiales de práctica de la comunidad",
 	},
 	addSubject: {
+		unavailableTitle: "{subject} no está disponible",
+		unavailablePrompt: "¿Quieres añadir esta asignatura?",
 		title: "Añadir asignatura",
 		close: "Cerrar",
 		openIssue: "Abrir un issue",

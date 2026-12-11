@@ -4,6 +4,11 @@ export const meta: SubjectMeta = {
 	id: "espain",
 	lastmod: "2026-07-28",
 	name: "Nacionalidad Española",
+	translations: {
+		gl: "Nacionalidade Española",
+		es: "Nacionalidad Española",
+		en: "Spanish Nationality",
+	},
 	degree: "¿Eres español/a?",
 	degreeAbbreviation: null,
 	course: 1,
@@ -14,26 +19,51 @@ export const meta: SubjectMeta = {
 		{
 			key: "tarea-1",
 			label: "Tarea 1: Gobierno e instituciones",
+			translations: {
+				gl: "Tarefa 1: Goberno e institucións",
+				es: "Tarea 1: Gobierno e instituciones",
+				en: "Task 1: Government and Institutions",
+			},
 			icon: "🏛️",
 		},
 		{
 			key: "tarea-2",
 			label: "Tarea 2: Nacionalidad y ciudadanía",
+			translations: {
+				gl: "Tarefa 2: Nacionalidade e cidadanía",
+				es: "Tarea 2: Nacionalidad y ciudadanía",
+				en: "Task 2: Nationality and Citizenship",
+			},
 			icon: "⚖️",
 		},
 		{
 			key: "tarea-3",
 			label: "Tarea 3: Territorio y geografía",
+			translations: {
+				gl: "Tarefa 3: Territorio e xeografía",
+				es: "Tarea 3: Territorio y geografía",
+				en: "Task 3: Territory and Geography",
+			},
 			icon: "🗺️",
 		},
 		{
 			key: "tarea-4",
 			label: "Tarea 4: Cultura e historia",
+			translations: {
+				gl: "Tarefa 4: Cultura e historia",
+				es: "Tarea 4: Cultura e historia",
+				en: "Task 4: Culture and History",
+			},
 			icon: "🎨",
 		},
 		{
 			key: "tarea-5",
 			label: "Tarea 5: Vida cotidiana y trámites",
+			translations: {
+				gl: "Tarefa 5: Vida cotiá e trámites",
+				es: "Tarea 5: Vida cotidiana y trámites",
+				en: "Task 5: Daily Life and Administrative Procedures",
+			},
 			icon: "🧾",
 		},
 	],
@@ -41,6 +71,11 @@ export const meta: SubjectMeta = {
 		{
 			id: "modelo-ccse",
 			title: "Modelo CCSE",
+			translations: {
+				gl: "Modelo CCSE",
+				es: "Modelo CCSE",
+				en: "CCSE Sample Exam",
+			},
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -48,6 +83,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test1",
 			title: "Test 1",
+			translations: { gl: "Test 1", es: "Test 1", en: "Test 1" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -55,6 +91,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test2",
 			title: "Test 2",
+			translations: { gl: "Test 2", es: "Test 2", en: "Test 2" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -62,6 +99,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test3",
 			title: "Test 3",
+			translations: { gl: "Test 3", es: "Test 3", en: "Test 3" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -69,6 +107,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test4",
 			title: "Test 4",
+			translations: { gl: "Test 4", es: "Test 4", en: "Test 4" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -76,6 +115,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test5",
 			title: "Test 5",
+			translations: { gl: "Test 5", es: "Test 5", en: "Test 5" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -83,6 +123,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test6",
 			title: "Test 6",
+			translations: { gl: "Test 6", es: "Test 6", en: "Test 6" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -90,6 +131,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test7",
 			title: "Test 7",
+			translations: { gl: "Test 7", es: "Test 7", en: "Test 7" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -97,6 +139,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test8",
 			title: "Test 8",
+			translations: { gl: "Test 8", es: "Test 8", en: "Test 8" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -104,6 +147,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test9",
 			title: "Test 9",
+			translations: { gl: "Test 9", es: "Test 9", en: "Test 9" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -111,6 +155,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test10",
 			title: "Test 10",
+			translations: { gl: "Test 10", es: "Test 10", en: "Test 10" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -118,6 +163,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test11",
 			title: "Test 11",
+			translations: { gl: "Test 11", es: "Test 11", en: "Test 11" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,
@@ -125,6 +171,7 @@ export const meta: SubjectMeta = {
 		{
 			id: "test12",
 			title: "Test 12",
+			translations: { gl: "Test 12", es: "Test 12", en: "Test 12" },
 			durationMinutes: 45,
 			passPercentage: 0.6,
 			hasPdf: false,

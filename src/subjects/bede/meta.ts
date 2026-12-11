@@ -4,6 +4,7 @@ export const meta: SubjectMeta = {
 	id: "bede",
 	lastmod: "2026-07-25",
 	name: "Bases de Datos",
+	translations: { gl: "Bases de Datos", es: "Bases de Datos", en: "Databases" },
 	degree: "Grao en Enxeñaría informática",
 	degreeAbbreviation: "GEI",
 	course: 2,
@@ -16,31 +17,61 @@ export const meta: SubjectMeta = {
 		{
 			key: "modelado-normalizacion",
 			label: "Modelado y Normalización",
+			translations: {
+				gl: "Modelado e normalización",
+				es: "Modelado y Normalización",
+				en: "Modeling and Normalization",
+			},
 			icon: "🧩",
 		},
 		{
 			key: "recuperacion-concurrencia",
 			label: "Recuperación y Concurrencia",
+			translations: {
+				gl: "Recuperación e concorrencia",
+				es: "Recuperación y Concurrencia",
+				en: "Recovery and Concurrency",
+			},
 			icon: "🔄",
 		},
-		{ key: "ficheros", label: "Ficheros", icon: "📁" },
+		{
+			key: "ficheros",
+			label: "Ficheros",
+			translations: { gl: "Ficheiros", es: "Ficheros", en: "Files" },
+			icon: "📁",
+		},
 	],
 	exams: [
 		{
 			id: "recopilatorio-mayo-2026",
 			title: "Recopilatorio Mayo 2026",
+			translations: {
+				gl: "Compilación de Maio 2026",
+				es: "Recopilatorio Mayo 2026",
+				en: "May 2026 Compilation",
+			},
 			durationMinutes: 120,
 			hasPdf: false,
 		},
 		{
 			id: "recopilatorio-mayo-2022",
 			title: "Recopilatorio Mayo 2022",
+			translations: {
+				gl: "Compilación de Maio 2022",
+				es: "Recopilatorio Mayo 2022",
+				en: "May 2022 Compilation",
+			},
 			durationMinutes: 120,
 			hasPdf: false,
 		},
 		{
 			id: "daypo-preguntas",
 			title: "Daypo Preguntas",
+			translations: {
+				gl: "Preguntas de Daypo",
+				es: "Daypo Preguntas",
+				en: "Daypo Questions",
+			},
 			durationMinutes: 120,
 			hasPdf: false,
 			originalUrl: "https://www.daypo.com/bd-preguntas-examen-udc.html",

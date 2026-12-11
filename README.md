@@ -76,7 +76,7 @@ La aplicación queda disponible en [http://localhost:3000](http://localhost:3000
 | `pnpm lint`       | Ejecuta el linter de Biome.                                                         |
 | `pnpm format`     | Comprueba el formato de los archivos.                                               |
 | `pnpm run doctor` | Ejecuta React Doctor sin sustituir a Biome.                                         |
-| `pnpm readme`     | Actualiza la tabla de asignaturas de este README.                                   |
+| `pnpm readme`     | Actualiza la gráfica de cobertura y la tabla de asignaturas de este README.                                   |
 
 ## Contenido
 
@@ -89,26 +89,44 @@ Para añadir una asignatura:
 3. Añade las imágenes en `src/subjects/<id>/assets` si las necesita.
 4. Ejecuta `pnpm typecheck` y `pnpm build`.
 
-La lista siguiente se genera con `pnpm readme`. No edites sus filas a mano.
+### Cobertura por curso
+
+Asignaturas disponibles en Pásame Exámenes frente al total del [plan oficial 2026/2027 de la UDC](https://estudos.udc.es/gl/study/detail/614G01V01). Los grupos siguen la clasificación oficial, que incluye «Otras materias».
+
+<!-- SUBJECT_COVERAGE:START -->
+
+| Curso | Cobertura | Disponibles / total | Porcentaje |
+| --- | --- | ---: | ---: |
+| 1.º | `██░░░░░░░░░░░░░░░░░░` | 1 / 10 | 10 % |
+| 2.º | `████████████████░░░░` | 8 / 10 | 80 % |
+| 3.º | `████████░░░░░░░░░░░░` | 4 / 10 | 40 % |
+| 4.º | `░░░░░░░░░░░░░░░░░░░░` | 0 / 35 | 0 % |
+| Otras materias | `█░░░░░░░░░░░░░░░░░░░` | 1 / 20 | 5 % |
+
+<!-- SUBJECT_COVERAGE:END -->
+
+### Asignaturas disponibles
+
+La gráfica y la lista se generan con `pnpm readme`.
 
 <!-- SUBJECTS_TABLE:START -->
 
-| Asignatura                          | Grado                         | Curso |        Exámenes |
-| ----------------------------------- | ----------------------------- | ----: | --------------: |
-| 🧮 Cálculo                          | Grao en Enxeñaría informática |    1º | 8 (2022 a 2025) |
-| 🗃️ Bases de Datos                   | Grao en Enxeñaría informática |    2º | 3 (2022 a 2026) |
-| ⚡ Concorrencia e Paralelismo       | Grao en Enxeñaría informática |    2º | 4 (2024 a 2025) |
-| 🎨 Deseño de Software               | Grao en Enxeñaría informática |    2º | 2 (2020 a 2022) |
-| 💻 Estrutura de Computadores        | Grao en Enxeñaría informática |    2º |        1 (2026) |
-| 🗓️ Proceso Software                 | Grao en Enxeñaría informática |    2º |        1 (2026) |
-| 🕸️ Redes                            | Grao en Enxeñaría informática |    2º | 4 (2008 a 2026) |
-| 🧠 Sistemas Intelixentes            | Grao en Enxeñaría informática |    2º | 5 (2023 a 2026) |
-| 💽 Sistemas Operativos              | Grao en Enxeñaría informática |    2º | 4 (2023 a 2024) |
-| 🌐 Internet y Sistemas Distribuidos | Grao en Enxeñaría informática |    3º |               1 |
-| 🔐 Lexislación e Seguridade Informática | Grao en Enxeñaría informática |    3º |        2 (2025) |
-| 🔗 Programación Integrativa         | Grao en Enxeñaría informática |    3º |               1 |
-| 🏗️ Xestión de Infraestruturas       | Grao en Enxeñaría informática |    3º |        4 (2024) |
-| 📋 Xestión de Proxectos             | Grao en Enxeñaría informática |    3º | 5 (2024 a 2026) |
+| Asignatura | Grado | Curso | Exámenes |
+| --- | --- | ---: | ---: |
+| 🧮 Cálculo | Grao en Enxeñaría informática | 1º | 8 (2022 a 2025) |
+| 🗃️ Bases de Datos | Grao en Enxeñaría informática | 2º | 3 (2022 a 2026) |
+| ⚡ Concorrencia e Paralelismo | Grao en Enxeñaría informática | 2º | 4 (2024 a 2025) |
+| 🎨 Deseño de Software | Grao en Enxeñaría informática | 2º | 2 (2020 a 2022) |
+| 💻 Estrutura de Computadores | Grao en Enxeñaría informática | 2º | 1 (2026) |
+| 🗓️ Proceso Software | Grao en Enxeñaría informática | 2º | 1 (2026) |
+| 🕸️ Redes | Grao en Enxeñaría informática | 2º | 4 (2008 a 2026) |
+| 🧠 Sistemas Intelixentes | Grao en Enxeñaría informática | 2º | 5 (2023 a 2026) |
+| 💽 Sistemas Operativos | Grao en Enxeñaría informática | 2º | 4 (2023 a 2024) |
+| 🌐 Internet y Sistemas Distribuidos | Grao en Enxeñaría informática | 3º | 2 (2026) |
+| 🔐 Lexislación e Seguridade Informática | Grao en Enxeñaría informática | 3º | 2 (2025) |
+| 🔗 Programación Integrativa | Grao en Enxeñaría informática | 3º | 1 |
+| 🏗️ Xestión de Infraestruturas | Grao en Enxeñaría informática | 3º | 4 (2024) |
+| 📋 Xestión de Proxectos | Grao en Enxeñaría informática | 3º | 5 (2024 a 2026) |
 
 <!-- SUBJECTS_TABLE:END -->
 

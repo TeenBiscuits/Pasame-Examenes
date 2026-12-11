@@ -62,15 +62,19 @@ export type QuestionSummary = Pick<
 	textPartCount?: number;
 };
 
+export type TitleTranslations = Record<"gl" | "es" | "en", string>;
+
 export interface Topic {
 	key: string;
 	label: string;
+	translations: TitleTranslations;
 	icon: string;
 }
 
 export interface MegaTopic {
 	key: string;
 	label: string;
+	translations: TitleTranslations;
 	topics: string[];
 }
 
@@ -88,6 +92,7 @@ export interface Exam {
 	/** Slug used in URLs, PDF filenames and as `Question.examId`. */
 	id: string;
 	title: string;
+	translations: TitleTranslations;
 	/**
 	 * Fraction of the total score required to pass (0-1).
 	 * Defaults to 0.5 (50%). The total is derived from the questions.
@@ -105,6 +110,7 @@ export interface SubjectMeta {
 	/** ISO date used by the sitemap for this subject and its child pages. */
 	lastmod: string;
 	name: string;
+	translations: TitleTranslations;
 	degree: string;
 	/** Null for content that does not belong to an academic degree. */
 	degreeAbbreviation: string | null;
