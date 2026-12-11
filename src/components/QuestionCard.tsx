@@ -244,6 +244,7 @@ function DevelopmentDisclosure({
 }
 
 interface QuestionSolutionDisclosureProps {
+	showResult?: boolean;
 	isOpen: boolean;
 	onToggle: () => void;
 	openLabel: string;
@@ -254,6 +255,7 @@ interface QuestionSolutionDisclosureProps {
 }
 
 function QuestionSolutionDisclosure({
+	showResult,
 	isOpen,
 	onToggle,
 	openLabel,
@@ -263,9 +265,12 @@ function QuestionSolutionDisclosure({
 	imageAlt,
 }: QuestionSolutionDisclosureProps) {
 	return (
-		<div className="mt-3 space-y-3">
+		<div
+			className={`mt-3 space-y-3 ${showResult ? "" : "invisible sm:hidden"}`}
+		>
 			<button
 				type="button"
+				disabled={!showResult}
 				data-cuelume-tap={isOpen ? "close" : "open"}
 				data-cuelume-emphasis="subtle"
 				className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
@@ -274,7 +279,7 @@ function QuestionSolutionDisclosure({
 				<BookOpen size={16} aria-hidden="true" />
 				{isOpen ? closeLabel : openLabel}
 			</button>
-			{isOpen && (
+			{showResult && isOpen && (
 				<div className={solutionPanelClass}>
 					{explanation != null && (
 						<Markdown className="text-fg-secondary italic">
@@ -442,29 +447,29 @@ function MCQuestion({
 					onAnswer={onAnswer}
 				/>
 			))}
-			{showResult &&
-				(question.explanation != null || question.explanationImage) && (
-					<QuestionSolutionDisclosure
-						isOpen={isOpen}
-						onToggle={() => {
-							const next = !isOpen;
-							track("solution_toggle", {
-								questionId: question.id,
-								action: next ? "open" : "close",
-								subjectId,
-								topic: topicKey,
-								examId,
-								mode,
-							});
-							setIsOpen(next);
-						}}
-						openLabel={t.questionCard.openSolution}
-						closeLabel={t.questionCard.closeSolution}
-						explanation={question.explanation}
-						explanationImage={question.explanationImage}
-						imageAlt={t.questionCard.solutionIllustration}
-					/>
-				)}
+			{(question.explanation != null || question.explanationImage) && (
+				<QuestionSolutionDisclosure
+					showResult={showResult}
+					isOpen={isOpen}
+					onToggle={() => {
+						const next = !isOpen;
+						track("solution_toggle", {
+							questionId: question.id,
+							action: next ? "open" : "close",
+							subjectId,
+							topic: topicKey,
+							examId,
+							mode,
+						});
+						setIsOpen(next);
+					}}
+					openLabel={t.questionCard.openSolution}
+					closeLabel={t.questionCard.closeSolution}
+					explanation={question.explanation}
+					explanationImage={question.explanationImage}
+					imageAlt={t.questionCard.solutionIllustration}
+				/>
+			)}
 		</div>
 	);
 }
@@ -519,62 +524,63 @@ function TextQuestion({
 				}}
 				disabled={!!showResult}
 			/>
-			{showResult && (
-				<div className="mt-3 space-y-3">
-					<button
-						type="button"
-						data-cuelume-tap={isOpen ? "close" : "open"}
-						data-cuelume-emphasis="subtle"
-						className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
-						onClick={() => {
-							const next = !isOpen;
-							track("solution_toggle", {
-								questionId: question.id,
-								action: next ? "open" : "close",
-							});
-							setIsOpen(next);
-						}}
-					>
-						<BookOpen size={16} aria-hidden="true" />
-						{isOpen
-							? t.questionCard.closeSolution
-							: t.questionCard.openAndSelfGrade}
-					</button>
+			<div
+				className={`mt-3 space-y-3 ${showResult ? "" : "invisible sm:hidden"}`}
+			>
+				<button
+					type="button"
+					disabled={!showResult}
+					data-cuelume-tap={isOpen ? "close" : "open"}
+					data-cuelume-emphasis="subtle"
+					className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
+					onClick={() => {
+						const next = !isOpen;
+						track("solution_toggle", {
+							questionId: question.id,
+							action: next ? "open" : "close",
+						});
+						setIsOpen(next);
+					}}
+				>
+					<BookOpen size={16} aria-hidden="true" />
+					{isOpen
+						? t.questionCard.closeSolution
+						: t.questionCard.openAndSelfGrade}
+				</button>
 
-					{isOpen && (
-						<div className={solutionPanelClass}>
-							<h4 className="text-fg-muted text-xs font-semibold tracking-wider uppercase">
-								{t.questionCard.modelSolution}
-							</h4>
-							<Markdown className="text-fg-secondary font-sans">
-								{typeof question.correctAnswer === "string"
-									? question.correctAnswer
-									: JSON.stringify(question.correctAnswer, null, 2)}
+				{showResult && isOpen && (
+					<div className={solutionPanelClass}>
+						<h4 className="text-fg-muted text-xs font-semibold tracking-wider uppercase">
+							{t.questionCard.modelSolution}
+						</h4>
+						<Markdown className="text-fg-secondary font-sans">
+							{typeof question.correctAnswer === "string"
+								? question.correctAnswer
+								: JSON.stringify(question.correctAnswer, null, 2)}
+						</Markdown>
+						{question.explanation != null && (
+							<Markdown className="text-fg-secondary italic">
+								{question.explanation}
 							</Markdown>
-							{question.explanation != null && (
-								<Markdown className="text-fg-secondary italic">
-									{question.explanation}
-								</Markdown>
-							)}
-							{question.explanationImage && (
-								<QuestionImage
-									image={question.explanationImage}
-									alt={t.questionCard.solutionIllustration}
-									maxHeight="300px"
-								/>
-							)}
+						)}
+						{question.explanationImage && (
+							<QuestionImage
+								image={question.explanationImage}
+								alt={t.questionCard.solutionIllustration}
+								maxHeight="300px"
+							/>
+						)}
 
-							{onSelfGrade && (
-								<SelfGradeControls
-									questionId={question.id}
-									grade={selfGrade}
-									onSelfGrade={onSelfGrade}
-								/>
-							)}
-						</div>
-					)}
-				</div>
-			)}
+						{onSelfGrade && (
+							<SelfGradeControls
+								questionId={question.id}
+								grade={selfGrade}
+								onSelfGrade={onSelfGrade}
+							/>
+						)}
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }
@@ -668,10 +674,13 @@ function MultipleTextQuestion({
 							}}
 							disabled={!!showResult}
 						/>
-						{showResult && typeof solutions[partIndex] === "string" && (
-							<div className="mt-3 space-y-3">
+						{typeof solutions[partIndex] === "string" && (
+							<div
+								className={`mt-3 space-y-3 ${showResult ? "" : "invisible sm:hidden"}`}
+							>
 								<button
 									type="button"
+									disabled={!showResult}
 									data-cuelume-tap={isOpen ? "close" : "open"}
 									data-cuelume-emphasis="subtle"
 									className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
@@ -691,7 +700,7 @@ function MultipleTextQuestion({
 										? t.questionCard.closeSolution
 										: t.questionCard.openSolution}
 								</button>
-								{isOpen && (
+								{showResult && isOpen && (
 									<div className={solutionPanelClass}>
 										<h4 className="text-fg-muted text-xs font-semibold tracking-wider uppercase">
 											{t.questionCard.modelSolution}
@@ -1110,29 +1119,29 @@ function MatchingQuestion({
 					</div>
 				);
 			})}
-			{showResult &&
-				(question.explanation != null || question.explanationImage) && (
-					<QuestionSolutionDisclosure
-						isOpen={isOpen}
-						onToggle={() => {
-							const next = !isOpen;
-							track("solution_toggle", {
-								questionId: question.id,
-								action: next ? "open" : "close",
-								subjectId,
-								topic: topicKey,
-								examId,
-								mode,
-							});
-							setIsOpen(next);
-						}}
-						openLabel={t.questionCard.openSolution}
-						closeLabel={t.questionCard.closeSolution}
-						explanation={question.explanation}
-						explanationImage={question.explanationImage}
-						imageAlt={t.questionCard.solutionIllustration}
-					/>
-				)}
+			{(question.explanation != null || question.explanationImage) && (
+				<QuestionSolutionDisclosure
+					showResult={showResult}
+					isOpen={isOpen}
+					onToggle={() => {
+						const next = !isOpen;
+						track("solution_toggle", {
+							questionId: question.id,
+							action: next ? "open" : "close",
+							subjectId,
+							topic: topicKey,
+							examId,
+							mode,
+						});
+						setIsOpen(next);
+					}}
+					openLabel={t.questionCard.openSolution}
+					closeLabel={t.questionCard.closeSolution}
+					explanation={question.explanation}
+					explanationImage={question.explanationImage}
+					imageAlt={t.questionCard.solutionIllustration}
+				/>
+			)}
 		</div>
 	);
 }

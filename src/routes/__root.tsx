@@ -15,6 +15,7 @@ import {
 	ERROR_TRACKING_RELEASE,
 } from "../lib/error-tracking";
 import { ssrDuringBuildPrerender } from "../lib/ssr";
+import { TEXT_SIZE_INIT_SCRIPT } from "../lib/text-size";
 import appCss from "../styles.css?url";
 
 const MANIFEST_VERSION = "20261209";
@@ -120,6 +121,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		<html lang={documentLang} suppressHydrationWarning>
 			<head>
 				<script>{THEME_INIT_SCRIPT}</script>
+				<script>{TEXT_SIZE_INIT_SCRIPT}</script>
 				<link rel="manifest" href={getManifestHref(documentLang)} />
 				<HeadContent />
 			</head>

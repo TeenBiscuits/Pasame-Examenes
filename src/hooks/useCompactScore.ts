@@ -6,43 +6,99 @@ import {
 	useState,
 } from "react";
 
+function getQuestionNavScrollTop(anchor: HTMLDivElement, stickyTop: number) {
+	return Math.max(
+		0,
+		Math.ceil(anchor.getBoundingClientRect().top + window.scrollY - stickyTop),
+	);
+}
+
 export function useCompactScore(
 	anchorRef: RefObject<HTMLDivElement | null>,
 	hasScore: boolean,
-	pinChips = false,
+	bodyRef: RefObject<HTMLDivElement | null>,
+	disclaimerRef: RefObject<HTMLDivElement | null>,
+	compactOnFirstCorrection = false,
 ) {
-	const [compact, setCompact] = useState(false);
+	const [compact, setCompact] = useState<boolean | null>(null);
 	const scrollFrame = useRef(0);
+	const hadScore = useRef(false);
 
 	useLayoutEffect(() => {
 		const anchor = anchorRef.current;
 		const header = anchor?.nextElementSibling;
 		const compactRow = header?.querySelector("[data-compact-score]");
-		const target =
-			compactRow ??
-			(pinChips ? header?.querySelector("[data-question-nav]") : null);
-		if (!anchor || !(header instanceof HTMLElement) || !target) {
-			setCompact(false);
+		const target = compactRow ?? header?.querySelector("[data-question-nav]");
+		const body = bodyRef.current;
+		const disclaimer = disclaimerRef.current;
+		const disclaimerText = disclaimer?.firstElementChild;
+		if (
+			!anchor ||
+			!(header instanceof HTMLElement) ||
+			!target ||
+			!body ||
+			!disclaimer ||
+			!disclaimerText
+		) {
+			setCompact(null);
 			return;
 		}
 
 		let stickyTop = 0;
 		const update = () =>
-			setCompact(hasScore && anchor.getBoundingClientRect().top <= stickyTop);
+			setCompact(
+				hasScore ? anchor.getBoundingClientRect().top <= stickyTop : null,
+			);
 		const measure = () => {
+			const topMargin = compactRow
+				? 0
+				: Number.parseFloat(getComputedStyle(target).marginTop) || 0;
 			const offset = Math.max(
 				0,
-				target.getBoundingClientRect().top - header.getBoundingClientRect().top,
+				target.getBoundingClientRect().top -
+					header.getBoundingClientRect().top -
+					topMargin,
 			);
 			// Let the expanded content scroll away while the compact row and navigation stick.
 			header.style.setProperty("--player-header-offset", `${offset}px`);
 			stickyTop = Number.parseFloat(getComputedStyle(header).top);
+			if (Number.isFinite(stickyTop)) {
+				const bodyOffset =
+					body.getBoundingClientRect().top - anchor.getBoundingClientRect().top;
+				const disclaimerRect = disclaimer.getBoundingClientRect();
+				const disclaimerMargin = Number.parseFloat(
+					getComputedStyle(disclaimer).marginTop,
+				);
+				const visibleDisclaimerHeight = window.matchMedia("(min-width: 640px)")
+					.matches
+					? disclaimerRect.height
+					: disclaimerText.getBoundingClientRect().top -
+						disclaimerRect.top +
+						Number.parseFloat(getComputedStyle(disclaimerText).lineHeight);
+				const reservedHeight =
+					bodyOffset + stickyTop + disclaimerMargin + visibleDisclaimerHeight;
+				body.style.setProperty(
+					"--question-body-min-height",
+					`calc(100dvh - ${reservedHeight}px)`,
+				);
+			}
 			update();
 		};
 
 		measure();
+		if (!hadScore.current && compactOnFirstCorrection && compactRow) {
+			const top = getQuestionNavScrollTop(anchor, stickyTop);
+			// Align before painting so only the compact row animates into view.
+			if (window.scrollY < top) {
+				window.scrollTo({ top, behavior: "instant" });
+			}
+			update();
+		}
+		hadScore.current = hasScore;
+
 		const observer = new ResizeObserver(measure);
 		observer.observe(header);
+		observer.observe(disclaimer);
 		window.addEventListener("resize", measure);
 		window.addEventListener("scroll", update, { passive: true });
 		return () => {
@@ -50,8 +106,9 @@ export function useCompactScore(
 			window.removeEventListener("resize", measure);
 			window.removeEventListener("scroll", update);
 			header.style.removeProperty("--player-header-offset");
+			body.style.removeProperty("--question-body-min-height");
 		};
-	}, [anchorRef, hasScore, pinChips]);
+	}, [anchorRef, bodyRef, compactOnFirstCorrection, disclaimerRef, hasScore]);
 
 	const scrollToQuestionNav = useCallback(() => {
 		cancelAnimationFrame(scrollFrame.current);
@@ -59,23 +116,12 @@ export function useCompactScore(
 		scrollFrame.current = requestAnimationFrame(() => {
 			const anchor = anchorRef.current;
 			const header = anchor?.nextElementSibling;
-			const scroller = document.scrollingElement;
-			if (!anchor || !header || !scroller) return;
+			if (!anchor || !header) return;
 
-			const style = getComputedStyle(header);
-			const stickyTop = Number.parseFloat(style.top);
+			const stickyTop = Number.parseFloat(getComputedStyle(header).top);
 			if (!Number.isFinite(stickyTop)) return;
-			const anchorTop = anchor.getBoundingClientRect().top + window.scrollY;
-			const target = Math.ceil(anchorTop - stickyTop);
-			const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-			const offset =
-				Number.parseFloat(style.getPropertyValue("--player-header-offset")) ||
-				0;
-			const needsExpandedScore =
-				header.querySelector("[data-compact-score]") && target > max;
-			const top = needsExpandedScore ? target - offset : target;
 			window.scrollTo({
-				top: Math.max(0, Math.min(top, max)),
+				top: getQuestionNavScrollTop(anchor, stickyTop),
 				behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
 					? "instant"
 					: "smooth",
@@ -85,5 +131,8 @@ export function useCompactScore(
 
 	useLayoutEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
 
-	return { compact, scrollToQuestionNav };
+	return {
+		compact: compact ?? (hasScore && compactOnFirstCorrection),
+		scrollToQuestionNav,
+	};
 }

@@ -51,11 +51,13 @@ function getOriginalMaterial(
 }
 
 export default function Disclaimer({
+	ref,
 	subjectId,
 	questionId,
 	questionType,
 	exam,
 }: {
+	ref?: React.Ref<HTMLDivElement>;
 	subjectId: string;
 	questionId: string;
 	questionType: QuestionType;
@@ -65,7 +67,7 @@ export default function Disclaimer({
 	const originalMaterial = getOriginalMaterial(exam, subjectId);
 
 	return (
-		<div className="border-border mt-8 border-t pt-6">
+		<div ref={ref} className="border-border mt-8 border-t pt-6">
 			<p className="text-fg-muted text-xs leading-relaxed">
 				{t.disclaimer.text}{" "}
 				<a

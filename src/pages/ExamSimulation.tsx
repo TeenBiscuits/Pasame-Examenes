@@ -294,7 +294,11 @@ function ExamPlayerHeader({
 					{t.exam.backToSubject}
 				</Link>
 			</div>
-			<div ref={headerAnchorRef} className="h-0" aria-hidden="true" />
+			<div
+				ref={headerAnchorRef}
+				className="h-0 scroll-mt-[env(safe-area-inset-top)] sm:scroll-mt-14"
+				aria-hidden="true"
+			/>
 			<div
 				className="sticky-player-header bg-surface border-border sticky z-40 -mx-4 mb-4 border-b px-4 pt-2 pb-3 sm:mb-6"
 				data-tour="exam-header"
@@ -543,7 +547,7 @@ interface ExamControlsProps {
 	submitted: boolean;
 	setDirection: (d: "next" | "prev" | undefined) => void;
 	scrollToNav: (index: number) => void;
-	scrollToHeader: () => void;
+	scrollToQuestionNav: () => void;
 	submitDialogRef: React.RefObject<HTMLDialogElement | null>;
 }
 
@@ -556,7 +560,7 @@ function ExamControls({
 	submitted,
 	setDirection,
 	scrollToNav,
-	scrollToHeader,
+	scrollToQuestionNav,
 	submitDialogRef,
 }: ExamControlsProps) {
 	const t = useT();
@@ -585,7 +589,7 @@ function ExamControls({
 		});
 		setCurrentIndex(nextIndex);
 		scrollToNav(nextIndex);
-		scrollToHeader();
+		scrollToQuestionNav();
 	};
 
 	const navigateToBoundary = (boundary: "first" | "last") => {
@@ -603,7 +607,7 @@ function ExamControls({
 		});
 		setCurrentIndex(nextIndex);
 		scrollToNav(nextIndex);
-		scrollToHeader();
+		scrollToQuestionNav();
 	};
 
 	useCommandHandlers("exam-controls", {
@@ -826,6 +830,8 @@ function ExamPlayer({
 	const submitDialogRef = useRef<HTMLDialogElement>(null);
 	const exitDialogRef = useRef<HTMLDialogElement>(null);
 	const headerAnchorRef = useRef<HTMLDivElement>(null);
+	const questionBodyRef = useRef<HTMLDivElement>(null);
+	const disclaimerRef = useRef<HTMLDivElement>(null);
 
 	useCommandHandlers("exam-exit", {
 		"go-home": !submitted
@@ -837,20 +843,7 @@ function ExamPlayer({
 	});
 
 	const scrollToHeader = useCallback(() => {
-		const anchor = headerAnchorRef.current;
-		if (!anchor) return;
-
-		const desktopHeaderOffset = window.matchMedia("(min-width: 640px)").matches
-			? 56
-			: 0;
-		window.scrollTo({
-			top: Math.max(
-				0,
-				anchor.getBoundingClientRect().top +
-					window.scrollY -
-					desktopHeaderOffset,
-			),
-		});
+		headerAnchorRef.current?.scrollIntoView({ block: "start" });
 	}, []);
 
 	const submitAndScroll = useCallback(() => {
@@ -909,6 +902,8 @@ function ExamPlayer({
 	const { compact: scoreCompact, scrollToQuestionNav } = useCompactScore(
 		headerAnchorRef,
 		hasScoreSummary,
+		questionBodyRef,
+		disclaimerRef,
 	);
 
 	return (
@@ -949,43 +944,49 @@ function ExamPlayer({
 				}
 			/>
 
-			<div data-tour="exam-card">
-				<QuestionCard
-					key={currentQuestion.id}
-					question={currentQuestion}
-					index={currentIndex}
-					total={questions.length}
-					topicLabel={currentTopic?.label || currentQuestion.topic}
-					megatopicLabel={megatopicLabels[currentQuestion.topic]}
-					examTitle={examInfo?.title}
-					subjectId={subject.id}
-					topicKey={currentQuestion.topic}
-					examId={examInfo.id}
-					mode="exam"
-					onAnswer={onAnswer}
-					savedAnswer={answers[currentQuestion.id]}
-					showResult={submitted}
-					selfGrade={selfGrades[currentQuestion.id]}
-					selfGrades={selfGrades}
-					onSelfGrade={onSelfGrade}
-					direction={direction}
+			<div
+				ref={questionBodyRef}
+				className="flex min-h-(--question-body-min-height) flex-col justify-between sm:justify-start"
+			>
+				<div data-tour="exam-card">
+					<QuestionCard
+						key={currentQuestion.id}
+						question={currentQuestion}
+						index={currentIndex}
+						total={questions.length}
+						topicLabel={currentTopic?.label || currentQuestion.topic}
+						megatopicLabel={megatopicLabels[currentQuestion.topic]}
+						examTitle={examInfo?.title}
+						subjectId={subject.id}
+						topicKey={currentQuestion.topic}
+						examId={examInfo.id}
+						mode="exam"
+						onAnswer={onAnswer}
+						savedAnswer={answers[currentQuestion.id]}
+						showResult={submitted}
+						selfGrade={selfGrades[currentQuestion.id]}
+						selfGrades={selfGrades}
+						onSelfGrade={onSelfGrade}
+						direction={direction}
+					/>
+				</div>
+
+				<ExamControls
+					subject={subject}
+					examInfo={examInfo}
+					questions={questions}
+					currentIndex={currentIndex}
+					setCurrentIndex={setCurrentIndex}
+					submitted={submitted}
+					setDirection={setDirection}
+					scrollToNav={scrollToNav}
+					scrollToQuestionNav={scrollToQuestionNav}
+					submitDialogRef={submitDialogRef}
 				/>
 			</div>
 
-			<ExamControls
-				subject={subject}
-				examInfo={examInfo}
-				questions={questions}
-				currentIndex={currentIndex}
-				setCurrentIndex={setCurrentIndex}
-				submitted={submitted}
-				setDirection={setDirection}
-				scrollToNav={scrollToNav}
-				scrollToHeader={scrollToHeader}
-				submitDialogRef={submitDialogRef}
-			/>
-
 			<Disclaimer
+				ref={disclaimerRef}
 				subjectId={subject.id}
 				questionId={currentQuestion.id}
 				questionType={currentQuestion.type}

@@ -57,7 +57,7 @@ export default function ScoreProgress({
 			</div>
 			<div
 				data-compact-score
-				className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-center gap-2 px-3 transition-opacity duration-200 motion-reduce:transition-none ${compact ? "opacity-100" : "opacity-0"}`}
+				className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-center gap-2 px-3 transition-opacity duration-200 motion-reduce:transition-none ${compact ? "opacity-100 starting:opacity-0" : "opacity-0"}`}
 				aria-hidden="true"
 			>
 				<Trophy
