@@ -122,6 +122,16 @@ _Evitar_: Asignatura pública
 **Easter egg**: Funcionalidad o contenido oculto que forma parte intencionadamente de la experiencia de la web, aunque no aparezca en el catálogo público.
 _Evitar_: Asignatura de prueba, contenido retirado
 
+### Búsqueda del catálogo
+
+**Búsqueda del catálogo**: Consulta de asignaturas, temas, exámenes y recopilatorios por sus títulos, siglas o contexto académico. El resultado conserva el título que se muestra en la web.
+
+**Asignatura pendiente**: Asignatura incluida en la oferta oficial de la FIC para la que Pásame Exámenes todavía no publica contenido. Se puede encontrar en el buscador y solicitar su incorporación.
+
+**Encabezado contextual**: Asignatura que identifica el grupo al que pertenecen los temas, exámenes o recopilatorios encontrados.
+
+Las reglas de orden, coincidencia y presentación están en el [ADR 0007](docs/adr/0007-busqueda-local-del-catalogo.md).
+
 ### Idioma
 
 **Idioma de la interfaz**: Preferencia que cambia los textos y la navegación de la plataforma. Pásame Exámenes ofrece español, galego e inglés.
