@@ -6,13 +6,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	Book,
-	BranchUp,
-	Envelope,
-	HelpCircle,
-	PlusCircle2,
-} from "reicon-react";
+import { Book, BranchUp, Envelope, PlusCircle2, SadSquare } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import {
 	closeDialog,
@@ -81,7 +75,7 @@ function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 				degree: "Grao en Enxeñaría Informática",
 			})}`
 		: t.addSubject.openIssueUrl;
-	const Icon = subject ? HelpCircle : Book;
+	const Icon = subject ? SadSquare : Book;
 
 	return (
 		<dialog

@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useId, useRef, useState } from "react";
-import { Backspace, Search, XSquare } from "reicon-react";
+import { Backspace, Search4, XSquare } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import { findContributionSubject, searchCatalog } from "../lib/catalog-search";
 import {
@@ -153,7 +153,7 @@ export default function SearchDialog() {
 				aria-haspopup="dialog"
 				aria-expanded={open}
 			>
-				<Search size={24} aria-hidden="true" />
+				<Search4 size={24} aria-hidden="true" />
 				<span className="hidden sm:inline">{t.open}</span>
 				<CommandShortcut
 					assignment={assignments["open-search"]}
@@ -170,7 +170,7 @@ export default function SearchDialog() {
 				<div
 					className={`border-border flex shrink-0 items-center gap-3 px-4 py-2 ${optionCount ? "border-b" : ""}`}
 				>
-					<Search
+					<Search4
 						size={24}
 						className="text-fg-muted shrink-0"
 						aria-hidden="true"

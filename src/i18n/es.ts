@@ -3,7 +3,7 @@ import type { Translations } from "./en";
 export const es: Translations = {
 	search: {
 		open: "Buscar",
-		placeholder: "Buscar asignaturas, temas y exámenes",
+		placeholder: "Buscar asignaturas, temas, recopilatorios y exámenes",
 		empty: "Sin resultados",
 		subject: "Asignatura",
 		topic: "Tema",

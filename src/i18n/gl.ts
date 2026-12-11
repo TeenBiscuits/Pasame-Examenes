@@ -3,7 +3,7 @@ import type { Translations } from "./en";
 export const gl: Translations = {
 	search: {
 		open: "Buscar",
-		placeholder: "Buscar materias, temas e exames",
+		placeholder: "Buscar materias, temas, recompilacións e exames",
 		empty: "Sen resultados",
 		subject: "Materia",
 		topic: "Tema",

@@ -1,7 +1,7 @@
 export const en = {
 	search: {
 		open: "Search",
-		placeholder: "Search subjects, topics, and exams",
+		placeholder: "Search subjects, topics, compilations, and exams",
 		empty: "No results",
 		subject: "Subject",
 		topic: "Topic",

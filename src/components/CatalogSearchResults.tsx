@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { FilePlus, Ghost, HelpCircle, PlusCircle2 } from "reicon-react";
+import { FilePlus, Ghost, PlusCircle2, SadSquare } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import {
 	getIndexedSubject,
@@ -108,7 +108,7 @@ export default function CatalogSearchResults({
 								}
 								className={`${resultCardClass} not-first:mt-4 w-full cursor-pointer text-start font-semibold`}
 							>
-								<HelpCircle
+								<SadSquare
 									size={30}
 									className="text-fg-muted mx-0.75 shrink-0"
 									aria-hidden="true"
