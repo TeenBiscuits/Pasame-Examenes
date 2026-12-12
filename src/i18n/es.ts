@@ -11,6 +11,12 @@ export const es: Translations = {
 		compilation: "Recopilatorio",
 		clear: "Borrar búsqueda",
 		close: "Cerrar búsqueda",
+		introductionTitle: "¡Presentamos Búsqueda Inteligente!",
+		introductionPill: "Presentamos Búsqueda Inteligente",
+		introductionStart: "Empieza a buscar",
+		introductionStar: "¿Nos darías una estrella en GitHub?",
+		introductionDescription:
+			"Combina una asignatura o sus siglas con un tema, un mes o un título para encontrar el material que quieres practicar.",
 	},
 	tab: {
 		awayTitle: "¿No vas a seguir estudiando?",

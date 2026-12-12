@@ -11,6 +11,12 @@ export const gl: Translations = {
 		compilation: "Recompilación",
 		clear: "Limpar busca",
 		close: "Pechar busca",
+		introductionTitle: "Presentamos a Busca Intelixente!",
+		introductionPill: "Presentamos a Busca Intelixente",
+		introductionStart: "Comeza a buscar",
+		introductionStar: "Daríasnos unha estrela en GitHub?",
+		introductionDescription:
+			"Combina unha materia ou as súas siglas cun tema, un mes ou un título para atopar o material que queres practicar.",
 	},
 	tab: {
 		awayTitle: "Non vas seguir estudando?",
