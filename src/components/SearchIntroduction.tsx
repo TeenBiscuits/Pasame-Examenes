@@ -16,7 +16,7 @@ import desktopPoster from "../assets/search-introduction/search-introduction.web
 import mobileVideo from "../assets/search-introduction/search-introduction-mobile.mp4?url";
 import mobilePoster from "../assets/search-introduction/search-introduction-mobile.webp?url";
 import { useLang, useT } from "../i18n/hooks";
-import { closeDialog, showDialog } from "../lib/dialog";
+import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import { useKeyboardCommands } from "../lib/keyboard-commands";
 import GitHubStarButton from "./GitHubStarButton";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
@@ -66,6 +66,8 @@ export default function SearchIntroduction({
 	const [isPortraitVideo, setIsPortraitVideo] = useState<boolean | null>(null);
 	const [isOpen, setIsOpen] = useState(false);
 
+	useDialogDismiss(dialogRef, markIntroductionSeen);
+
 	const openIntroduction = useCallback(() => {
 		setIsPortraitVideo(window.matchMedia("(width < 40rem)").matches);
 		setIsOpen(true);
@@ -99,30 +101,12 @@ export default function SearchIntroduction({
 	return (
 		<SearchIntroductionContext.Provider value={openIntroduction}>
 			{children}
-			{/* biome-ignore lint/a11y/useKeyWithClickEvents: The close button provides the keyboard equivalent. */}
 			<dialog
 				ref={dialogRef}
-				closedby="closerequest"
+				closedby="any"
 				className={`${wideModalDialogClass} max-sm:max-h-[calc(100svh-max(0.5rem,env(safe-area-inset-top))-max(0.5rem,env(safe-area-inset-bottom)))]! max-sm:p-4`}
 				aria-labelledby="search-introduction-title"
 				aria-describedby="search-introduction-description"
-				onCancel={(event) => {
-					event.preventDefault();
-					dismissIntroduction();
-				}}
-				onClick={(event) => {
-					if (event.target !== event.currentTarget) return;
-					const { left, right, top, bottom } =
-						event.currentTarget.getBoundingClientRect();
-					if (
-						event.clientX < left ||
-						event.clientX > right ||
-						event.clientY < top ||
-						event.clientY > bottom
-					) {
-						dismissIntroduction();
-					}
-				}}
 				onClose={() => {
 					videoRef.current?.pause();
 					setIsOpen(false);
