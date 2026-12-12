@@ -9,6 +9,12 @@ export const en = {
 		compilation: "Compilation",
 		clear: "Clear search",
 		close: "Close search",
+		introductionTitle: "Introducing Smart Search!",
+		introductionPill: "Introducing Smart Search",
+		introductionStart: "Start searching",
+		introductionStar: "Would you give us a star on GitHub?",
+		introductionDescription:
+			"Pair a subject name or abbreviation with a topic, month, or title to find the material you want to practice.",
 	},
 	tab: {
 		awayTitle: "Aren’t you going to keep studying?",

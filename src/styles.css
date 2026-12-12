@@ -206,6 +206,15 @@ body {
    Values are authored in OKLCH. `light-dark()` keeps the contract in one
    place while the `data-theme` attribute controls the browser appearance. */
 @theme {
+    --animate-ping-subtle: ping-subtle 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    @keyframes ping-subtle {
+        75%,
+        100% {
+            inset: -5px;
+            opacity: 0;
+        }
+    }
+
     --font-sans: "Allo", system-ui, sans-serif;
     /* Allo is proportional, including in the former monospace roles. */
     --font-mono: "Allo", ui-monospace, monospace;

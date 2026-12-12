@@ -21,13 +21,11 @@ function AnimatedStarCount({ count }: { count: number }) {
 	}, []);
 
 	return (
-		<span className="hidden sm:inline">
-			<AnimatedNumber
-				value={formatCount(started ? count : 0)}
-				reserve={formatCount(count)}
-				animation="stars"
-			/>
-		</span>
+		<AnimatedNumber
+			value={formatCount(started ? count : 0)}
+			reserve={formatCount(count)}
+			animation="stars"
+		/>
 	);
 }
 
@@ -43,8 +41,13 @@ function StarIcon({ className }: { className?: string }) {
 	);
 }
 
-export default function GitHubStarButton() {
+export default function GitHubStarButton({
+	location = "header",
+}: {
+	location?: "header" | "search-introduction";
+}) {
 	const t = useT();
+	const inIntroduction = location === "search-introduction";
 
 	const href = `https://github.com/${REPO}`;
 
@@ -55,13 +58,20 @@ export default function GitHubStarButton() {
 			rel="noopener noreferrer"
 			data-cuelume-hover="sparkle"
 			data-cuelume-navigate
-			className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium no-underline transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96] sm:px-3"
-			onClick={() => track("github_star_click", { location: "header" })}
-			aria-label={t.header.starOnGithub}
+			className={`border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent inline-flex min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium no-underline transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96] sm:px-3 ${inIntroduction ? "h-11" : "h-10"}`}
+			onClick={() => track("github_star_click", { location })}
+			aria-label={inIntroduction ? undefined : t.header.starOnGithub}
 		>
+			{inIntroduction && <span>{t.search.introductionStar}</span>}
 			<StarIcon className="text-github-star" />
-			<span className="hidden sm:inline">{t.header.star}</span>
-			{count !== null && <AnimatedStarCount count={count} />}
+			{!inIntroduction && (
+				<span className="hidden sm:inline">{t.header.star}</span>
+			)}
+			{count !== null && (
+				<span className={inIntroduction ? undefined : "hidden sm:inline"}>
+					<AnimatedStarCount count={count} />
+				</span>
+			)}
 		</a>
 	);
 }

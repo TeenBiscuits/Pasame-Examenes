@@ -5,6 +5,7 @@ import AddSubjectModal, {
 } from "../components/AddSubjectModal";
 import FaqSection from "../components/FaqSection";
 import Hero from "../components/Hero";
+import { SearchIntroductionPill } from "../components/SearchIntroduction";
 import StudyQuote from "../components/StudyQuote";
 import SubjectCard from "../components/SubjectCard";
 import { useT } from "../i18n/hooks";
@@ -83,12 +84,15 @@ export default function Home({
 				emojis={subjects.map((s) => s.icon)}
 				className="animate-fade-in animate-duration-fast"
 			>
-				<h1 className="type-display text-fg mx-auto mb-4 max-w-[22ch] lg:text-[5rem]">
-					{t.home.title}
-				</h1>
-				<p className="type-intro text-fg-secondary mx-auto">
-					{t.home.subtitle}
-				</p>
+				<div className="relative">
+					<SearchIntroductionPill />
+					<h1 className="type-display text-fg mx-auto mb-4 max-w-[22ch] lg:text-[5rem]">
+						{t.home.title}
+					</h1>
+					<p className="type-intro text-fg-secondary mx-auto">
+						{t.home.subtitle}
+					</p>
+				</div>
 			</Hero>
 			<div className="animate-fade-in animate-duration-fast mx-auto max-w-6xl px-4 text-center">
 				{recentSubjects.length > 0 && (
