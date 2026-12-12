@@ -3,6 +3,8 @@ import type { Lang } from "../i18n/context";
 import { hasAuthorizedExamContent } from "../lib/content-policy";
 import { loadSeoTranslations } from "./translations";
 
+const DEFAULT_OG_IMAGE = "/og.jpg?v=3";
+
 export const BASE_URL = "https://pe.pablopl.dev";
 export const LANGS = ["en", "es", "gl"] as const;
 export const DEFAULT_LANG: Lang = "es";
@@ -94,7 +96,7 @@ function interpolate(
 }
 
 function ogImageForSubject(subject?: SubjectMeta): string {
-	return subject ? `/og/${subject.id}.png?v=4` : "/og.jpg";
+	return subject ? `/og/${subject.id}.png?v=4` : DEFAULT_OG_IMAGE;
 }
 
 function imageType(imageUrl: string): string {
@@ -183,7 +185,7 @@ export async function buildHomeMeta(lang: Lang): Promise<PageMetaData> {
 		"/",
 		title,
 		description,
-		"/og.jpg",
+		DEFAULT_OG_IMAGE,
 		[
 			{
 				"@type": "WebSite",
@@ -225,15 +227,22 @@ export async function buildPrivacyMeta(lang: Lang): Promise<PageMetaData> {
 	const pathWithoutLang = "/privacy";
 	const canonicalUrl = fullUrl(buildCanonicalPath(lang, pathWithoutLang));
 
-	return makePageMeta(lang, pathWithoutLang, title, description, "/og.jpg", [
-		{
-			"@type": "WebPage",
-			name: title,
-			url: canonicalUrl,
-			inLanguage: langMeta[lang].hreflang,
-			description,
-		},
-	]);
+	return makePageMeta(
+		lang,
+		pathWithoutLang,
+		title,
+		description,
+		DEFAULT_OG_IMAGE,
+		[
+			{
+				"@type": "WebPage",
+				name: title,
+				url: canonicalUrl,
+				inLanguage: langMeta[lang].hreflang,
+				description,
+			},
+		],
+	);
 }
 
 export async function buildNotFoundMeta(lang: Lang) {
