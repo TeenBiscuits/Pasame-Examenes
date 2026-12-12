@@ -8,6 +8,13 @@ import {
 	useState,
 } from "react";
 import { ArrowRight, Search4 } from "reicon-react";
+import englishCaptions from "../assets/search-introduction/search-introduction.en.vtt?url&no-inline";
+import spanishCaptions from "../assets/search-introduction/search-introduction.es.vtt?url&no-inline";
+import galicianCaptions from "../assets/search-introduction/search-introduction.gl.vtt?url&no-inline";
+import desktopVideo from "../assets/search-introduction/search-introduction.mp4?url";
+import desktopPoster from "../assets/search-introduction/search-introduction.webp?url";
+import mobileVideo from "../assets/search-introduction/search-introduction-mobile.mp4?url";
+import mobilePoster from "../assets/search-introduction/search-introduction-mobile.webp?url";
 import { useLang, useT } from "../i18n/hooks";
 import { closeDialog, showDialog } from "../lib/dialog";
 import { useKeyboardCommands } from "../lib/keyboard-commands";
@@ -56,7 +63,7 @@ export default function SearchIntroduction({
 	const { invokeCommand } = useKeyboardCommands();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
-	const [isPortraitVideo, setIsPortraitVideo] = useState(false);
+	const [isPortraitVideo, setIsPortraitVideo] = useState<boolean | null>(null);
 	const [isOpen, setIsOpen] = useState(false);
 
 	const openIntroduction = useCallback(() => {
@@ -128,48 +135,42 @@ export default function SearchIntroduction({
 				>
 					{t.search.introductionTitle}
 				</ModalHeader>
-				<video
-					key={lang}
-					ref={videoRef}
-					controls
-					onPlay={markIntroductionSeen}
-					playsInline
-					preload="none"
-					poster={
-						isPortraitVideo
-							? "/search-introduction-mobile.webp"
-							: "/search-introduction.webp"
-					}
-					src={
-						isPortraitVideo
-							? "/search-introduction-mobile.mp4"
-							: "/search-introduction.mp4"
-					}
-					className={`bg-surface mx-auto block rounded-lg ${isPortraitVideo ? "aspect-[9/16] w-[min(100%,33svh)]" : "aspect-video w-full"}`}
-					aria-labelledby="search-introduction-title"
-					aria-describedby="search-introduction-description"
-				>
-					<track
-						kind="captions"
-						src="/search-introduction.es.vtt"
-						srcLang="es"
-						label="Español"
-					/>
-					<track
-						kind="captions"
-						src="/search-introduction.gl.vtt"
-						srcLang="gl"
-						label="Galego"
-						default={lang === "gl"}
-					/>
-					<track
-						kind="captions"
-						src="/search-introduction.en.vtt"
-						srcLang="en"
-						label="English"
-						default={lang === "en"}
-					/>
-				</video>
+				{isPortraitVideo !== null && (
+					<video
+						key={lang}
+						ref={videoRef}
+						controls
+						onPlay={markIntroductionSeen}
+						playsInline
+						preload="none"
+						poster={isPortraitVideo ? mobilePoster : desktopPoster}
+						src={isPortraitVideo ? mobileVideo : desktopVideo}
+						className={`bg-surface mx-auto block rounded-lg ${isPortraitVideo ? "aspect-[9/16] w-[min(100%,33svh)]" : "aspect-video w-full"}`}
+						aria-labelledby="search-introduction-title"
+						aria-describedby="search-introduction-description"
+					>
+						<track
+							kind="captions"
+							src={spanishCaptions}
+							srcLang="es"
+							label="Español"
+						/>
+						<track
+							kind="captions"
+							src={galicianCaptions}
+							srcLang="gl"
+							label="Galego"
+							default={lang === "gl"}
+						/>
+						<track
+							kind="captions"
+							src={englishCaptions}
+							srcLang="en"
+							label="English"
+							default={lang === "en"}
+						/>
+					</video>
+				)}
 				<p
 					id="search-introduction-description"
 					className="text-fg-muted mt-4 text-sm"

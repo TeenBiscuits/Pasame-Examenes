@@ -210,6 +210,7 @@ const config = defineConfig({
 		}),
 		tailwindcss(),
 		imagetools({
+			exclude: ["public/**/*", /\/src\/assets\/search-introduction\//],
 			defaultDirectives: () =>
 				new URLSearchParams("w=400;800;1200&format=avif;webp;png&effort=2"),
 		}),
