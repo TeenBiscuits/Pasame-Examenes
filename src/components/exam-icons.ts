@@ -1,8 +1,8 @@
-import { ClipboardList, DocText, FileCheck } from "reicon-react";
+import { ClipboardList, DocText, MemoCheck } from "reicon-react";
 import type { getExamType } from "../lib/content-policy";
 
 export const examIcons = {
 	daypo: ClipboardList,
-	official: FileCheck,
+	official: MemoCheck,
 	compilation: DocText,
 } satisfies Record<ReturnType<typeof getExamType>, typeof DocText>;
