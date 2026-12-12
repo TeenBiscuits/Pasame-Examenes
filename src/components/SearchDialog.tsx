@@ -21,7 +21,7 @@ import CatalogSearchResults, {
 import CommandShortcut from "./CommandShortcut";
 
 const fieldActionClass =
-	"text-fg-muted hover:text-fg hover:bg-surface focus-visible:ring-accent grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg p-0 hover:shadow-sm focus-visible:ring-2 focus-visible:outline-none";
+	"text-fg-muted hover:bg-surface hover:text-fg focus-visible:ring-accent inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]";
 
 type SearchResult = ReturnType<typeof searchCatalog>[number];
 
@@ -155,7 +155,7 @@ export default function SearchDialog() {
 		<>
 			<button
 				type="button"
-				className="border-border hover:bg-surface focus-visible:ring-accent inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border focus-visible:ring-2 focus-visible:outline-none sm:w-auto sm:px-3"
+				className="border-border hover:bg-surface focus-visible:ring-accent inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none sm:w-auto sm:px-3 lg:min-w-64 lg:justify-start lg:font-medium"
 				onClick={openSearch}
 				aria-label={t.open}
 				aria-haspopup="dialog"
@@ -165,7 +165,7 @@ export default function SearchDialog() {
 				<span className="hidden sm:inline">{t.open}</span>
 				<CommandShortcut
 					assignment={assignments["open-search"]}
-					className="hidden sm:inline-block"
+					className="hidden sm:inline-block lg:ms-auto"
 				/>
 			</button>
 			<dialog
@@ -176,7 +176,7 @@ export default function SearchDialog() {
 				onKeyDown={(event) => event.stopPropagation()}
 			>
 				<div
-					className={`border-border flex shrink-0 items-center gap-3 px-4 py-2 ${optionCount ? "border-b" : ""}`}
+					className={`border-border flex shrink-0 items-center gap-3 px-4 py-2 sm:px-4.5 ${optionCount ? "border-b" : ""}`}
 				>
 					<Search4
 						size={24}
@@ -203,7 +203,7 @@ export default function SearchDialog() {
 						onKeyDown={handleInputKey}
 						className="placeholder:text-fg-muted min-w-0 flex-1 bg-transparent py-2 text-base outline-none"
 					/>
-					<div className="-me-2.5 flex shrink-0 items-center gap-1">
+					<div className="-me-2.5 flex shrink-0 items-center">
 						{query && (
 							<button
 								type="button"
