@@ -84,18 +84,22 @@ function entry(
 	};
 }
 
-const finalDegreeProjectCourseCodes = new Set([
+const excludedSearchCourseCodes = new Set([
+	// Trabajos de fin de grado.
 	"200217",
 	"200218",
 	"200220",
 	"200222",
 	"201781",
+	// Prácticas en Empresa.
+	"200224",
+	"200227",
 ]);
 
 const availableSubjects = subjects.filter(
 	({ id, courseCode }) =>
 		isIndexableSubject(id) &&
-		!(courseCode && finalDegreeProjectCourseCodes.has(courseCode)),
+		!(courseCode && excludedSearchCourseCodes.has(courseCode)),
 );
 
 export const catalogSearchIndex = availableSubjects.flatMap<SearchEntry>(
@@ -168,7 +172,7 @@ const availableTitles = new Set(
 const unavailableSubjects = ficComputerEngineeringSubjects
 	.filter(
 		({ courseCode, titles }) =>
-			!finalDegreeProjectCourseCodes.has(courseCode) &&
+			!excludedSearchCourseCodes.has(courseCode) &&
 			!availableCourseCodes.has(courseCode) &&
 			!Object.values(titles).some((title) =>
 				availableTitles.has(normalizeSearchText(title)),
