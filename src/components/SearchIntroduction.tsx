@@ -108,7 +108,7 @@ export default function SearchIntroduction({
 				aria-describedby="search-introduction-description"
 				onCancel={(event) => {
 					event.preventDefault();
-					closeDialog(event.currentTarget);
+					dismissIntroduction();
 				}}
 				onClick={(event) => {
 					if (event.target !== event.currentTarget) return;
