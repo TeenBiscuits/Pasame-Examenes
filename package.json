@@ -70,7 +70,7 @@
     "@tanstack/intent": "^0.5.7",
     "@tanstack/react-hotkeys-devtools": "^0.14.36",
     "@tanstack/router-cli": "^1.168.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/react-syntax-highlighter": "^15.5.13",
