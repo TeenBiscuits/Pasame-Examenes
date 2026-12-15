@@ -36,6 +36,16 @@ html {
     font-variant-ligatures: no-contextual;
 }
 
+/* Keep typed operators visible as separate characters in code. */
+:where(code, pre) {
+    font-feature-settings: "ss02" 1, "clig" 0;
+}
+
+/* Keyboard shortcuts share the technical settings with softer glyphs. */
+:where(kbd) {
+    font-variation-settings: "ROND" 30;
+}
+
 html[data-theme="light"] {
     color-scheme: light;
 }
