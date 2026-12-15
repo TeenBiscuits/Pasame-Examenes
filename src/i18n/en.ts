@@ -89,6 +89,8 @@ export const en = {
 		communityDescription:
 			"Practice {count} questions{repeated} from {exams} compilations with model answers to review your responses.",
 		questionSources: "Question sources",
+		filterByExam: "Filter by Exam",
+		filterByCompilation: "Filter by Compilation",
 		questionSourcesDescription:
 			"Choose which exams or compilations provide questions for your topics. You can change this at any time.",
 		selectedSources: "{selected} of {total} sources selected",

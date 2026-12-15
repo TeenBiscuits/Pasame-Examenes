@@ -117,7 +117,7 @@ La gráfica y la lista se generan con `pnpm readme`.
 | 🗃️ Bases de Datos | Grao en Enxeñaría informática | 2º | 3 (2022 a 2026) |
 | ⚡ Concorrencia e Paralelismo | Grao en Enxeñaría informática | 2º | 4 (2024 a 2025) |
 | 🎨 Deseño de Software | Grao en Enxeñaría informática | 2º | 2 (2020 a 2022) |
-| 💻 Estrutura de Computadores | Grao en Enxeñaría informática | 2º | 1 (2026) |
+| 💻 Estrutura de Computadores | Grao en Enxeñaría informática | 2º | 4 (2023 a 2026) |
 | 🗓️ Proceso Software | Grao en Enxeñaría informática | 2º | 1 (2026) |
 | 🕸️ Redes | Grao en Enxeñaría informática | 2º | 4 (2008 a 2026) |
 | 🧠 Sistemas Intelixentes | Grao en Enxeñaría informática | 2º | 5 (2023 a 2026) |

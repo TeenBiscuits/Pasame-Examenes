@@ -2,7 +2,7 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "ece",
-	lastmod: "2026-08-08",
+	lastmod: "2026-12-15",
 	name: "Estrutura de Computadores",
 	translations: {
 		gl: "Estrutura de Computadores",
@@ -16,7 +16,7 @@ export const meta: SubjectMeta = {
 	icon: "💻",
 	contentPolicy: "authorized-exams",
 	acknowledgments:
-		"Exámenes y soluciones originales proporcionadas por el profesorado de la asignatura.",
+		"Los PDF de los exámenes originales son obra del Grupo de Arquitectura de Computadores (GAC) de la Facultade de Informática da Coruña (FIC).",
 	topics: [
 		{
 			key: "rendimiento",
@@ -85,7 +85,40 @@ export const meta: SubjectMeta = {
 				en: "January 2026",
 			},
 			durationMinutes: 90,
-			hasPdf: false,
+			hasPdf: true,
+		},
+		{
+			id: "2025-01",
+			title: "Enero 2025",
+			translations: {
+				gl: "Xaneiro 2025",
+				es: "Enero 2025",
+				en: "January 2025",
+			},
+			durationMinutes: 90,
+			hasPdf: true,
+		},
+		{
+			id: "2024-01",
+			title: "Enero 2024",
+			translations: {
+				gl: "Xaneiro 2024",
+				es: "Enero 2024",
+				en: "January 2024",
+			},
+			durationMinutes: 90,
+			hasPdf: true,
+		},
+		{
+			id: "2023-01",
+			title: "Enero 2023",
+			translations: {
+				gl: "Xaneiro 2023",
+				es: "Enero 2023",
+				en: "January 2023",
+			},
+			durationMinutes: 90,
+			hasPdf: true,
 		},
 	],
 };

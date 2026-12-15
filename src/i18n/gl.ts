@@ -92,6 +92,8 @@ export const gl: Translations = {
 		communityDescription:
 			"Practica {count} preguntas{repeated} de {exams} recompilacións con solucións modelo para revisar as túas respostas.",
 		questionSources: "Fontes das preguntas",
+		filterByExam: "Filtrar por Exame",
+		filterByCompilation: "Filtrar por Recompilación",
 		questionSourcesDescription:
 			"Elixe de que exames ou recompilacións saen as preguntas dos teus temas. Podes cambialo cando queiras.",
 		selectedSources: "{selected} de {total} fontes seleccionadas",

@@ -91,6 +91,8 @@ export const es: Translations = {
 		communityDescription:
 			"Practica {count} preguntas{repeated} de {exams} recopilatorios con soluciones modelo para revisar tus respuestas.",
 		questionSources: "Fuentes de las preguntas",
+		filterByExam: "Filtrar por Examen",
+		filterByCompilation: "Filtrar por Recopilatorio",
 		questionSourcesDescription:
 			"Selecciona las fuentes para practicar por tema y consultar tu progreso. Puedes cambiar la selección cuando quieras.",
 		selectedSources: "{selected} de {total} fuentes seleccionadas",

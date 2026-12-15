@@ -337,6 +337,9 @@ function TopicsSection({
 	onResetProgress: () => void;
 }) {
 	const t = useT();
+	const filterLabel = hasAuthorizedExamContent(subject)
+		? t.subjectHome.filterByExam
+		: t.subjectHome.filterByCompilation;
 	const topicKeysWithQuestions = new Set<string>();
 	for (const [topicKey, stats] of Object.entries(topicStats)) {
 		if (stats.questionCount > 0) {
@@ -368,7 +371,7 @@ function TopicsSection({
 
 	return (
 		<>
-			<div className="mb-4 flex items-center justify-between">
+			<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
 				<h2 className="type-section text-fg">
 					{t.subjectHome.practiceByTopic}
 				</h2>
@@ -378,15 +381,14 @@ function TopicsSection({
 						data-cuelume-hover="whisper"
 						data-cuelume-open
 						onClick={onOpenExamSources}
-						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-						aria-label={t.subjectHome.questionSources}
-						title={t.subjectHome.questionSources}
+						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent inline-flex items-center gap-1.5 rounded p-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
 					>
 						<Filter
 							className="size-4"
 							weight={allExamSourcesSelected ? "Outline" : "Filled"}
 							aria-hidden="true"
 						/>
+						{filterLabel}
 					</button>
 					<button
 						type="button"
@@ -655,7 +657,7 @@ function PdfLinksSection({
 					key={exam.id}
 					data-cuelume-hover="whisper"
 					data-cuelume-navigate
-					href={`https://github.com/TeenBiscuits/Pasame-Examenes/raw/refs/heads/main/public/exams/${subject.id}/Exam-${exam.id}.pdf`}
+					href={`/exams/${subject.id}/Exam-${exam.id}.pdf`}
 					target="_blank"
 					rel="noopener noreferrer"
 					className="text-accent-fg bg-accent-light border-accent-border hover:bg-accent-light focus-visible:ring-accent inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-95"
