@@ -1,0 +1,30 @@
+name: Update dependencies
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+      timezone: Europe/Madrid
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: false
+
+jobs:
+  update-dependencies:
+    if: github.repository == 'TeenBiscuits/Pasame-Examenes'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: pnpm/setup@5d160c5bc68a09337ad0d5654e237e03253b5879 # v1
+        with:
+          runtime: node@26
+          install: 'false'
+      - uses: pnpm/update@5bd0720faaf9d3a74c4f8363b069a602a532ac4b # v0.1.1
+        with:
+          update-pnpm: 'false'
+          verify: pnpm typecheck
