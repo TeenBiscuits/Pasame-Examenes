@@ -188,6 +188,9 @@ importers:
       '@blobatar/react':
         specifier: ^2.7.0
         version: 2.7.0(blobatar@2.7.0(react@19.3.1))(react@19.3.1)
+      '@fontsource/monaspace-neon':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
@@ -632,6 +635,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/monaspace-neon@5.3.1':
+    resolution: {integrity: sha512-hAXa4sNc/E7x211xPB1TaOGUn15CTzGH4aLa2Q0KpnjLRHqxZEZHXaXoRthcLAlVCb/gdQcKbcvRdTWhSz2fmw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2998,6 +3004,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/monaspace-neon@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

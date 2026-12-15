@@ -45,7 +45,7 @@ function useMathPlugins(children: string): MathPlugins | null {
 	return needsMath ? mathPlugins : null;
 }
 
-const codeFont = "var(--font-mono)";
+const codeFont = "var(--code-block-font)";
 
 const languageAliases = {
 	html: "markup",
@@ -178,7 +178,7 @@ function ScrollableTable({ children }: { children: ReactNode }) {
 
 function PlainCodeContent({ code }: { code: string }) {
 	return (
-		<pre className="text-code-block-fg m-0 max-w-full overflow-x-auto p-4 font-mono text-sm leading-relaxed whitespace-pre">
+		<pre className="text-code-block-fg m-0 max-w-full overflow-x-auto p-4 text-sm leading-relaxed whitespace-pre">
 			<code>{code}</code>
 		</pre>
 	);

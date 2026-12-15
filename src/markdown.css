@@ -1,4 +1,7 @@
 @import "./typeset.css";
+@import "@fontsource/monaspace-neon/400.css";
+@import "@fontsource/monaspace-neon/400-italic.css";
+@import "@fontsource/monaspace-neon/700.css";
 @reference "./styles.css";
 
 /* Study content: a stable reading size on phones and desktop. Typeset's
@@ -66,6 +69,22 @@
 .markdown-body :where(.markdown-code-block, .markdown-table) {
 	max-inline-size: 100%;
 	margin-block-start: var(--typeset-flow);
+}
+
+.markdown-code-block {
+	--code-block-font: "Monaspace Neon", ui-monospace, monospace;
+}
+
+.markdown-code-block pre,
+.markdown-code-block pre code {
+	font-family: var(--code-block-font);
+	font-variation-settings: normal;
+	font-variant-numeric: normal;
+	font-variant-ligatures: common-ligatures contextual;
+	/* calt enables texture healing; the stylistic sets enable coding ligatures. */
+	font-feature-settings:
+		"calt", "liga", "ss01", "ss02", "ss03", "ss04", "ss05", "ss06", "ss07",
+		"ss08", "ss09";
 }
 
 /* Custom wrappers opt out of Typeset, including its first-child reset. */
