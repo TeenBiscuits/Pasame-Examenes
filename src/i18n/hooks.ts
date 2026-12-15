@@ -1,4 +1,5 @@
 import { use } from "react";
+import { getPointFormatter } from "../lib/points";
 import { I18nContext } from "./context-value";
 
 function useI18nContext() {
@@ -16,4 +17,8 @@ export function useT() {
 export function useLang() {
 	const ctx = useI18nContext();
 	return { lang: ctx.lang, setLang: ctx.setLang };
+}
+
+export function useFormatPoints() {
+	return getPointFormatter(useI18nContext().lang);
 }

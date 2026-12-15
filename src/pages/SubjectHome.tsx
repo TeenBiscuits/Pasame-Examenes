@@ -10,6 +10,7 @@ import {
 import {
 	ArrowRightUp,
 	Copyright,
+	EyeSlash,
 	FilePdf,
 	FilePlus,
 	Filter,
@@ -20,6 +21,7 @@ import AddExamModal, {
 	type AddExamModalHandle,
 } from "../components/AddExamModal";
 import AnimatedNumber from "../components/AnimatedNumber";
+import BadgeTooltip, { BadgeTooltipBubble } from "../components/BadgeTooltip";
 import ContentPolicyIcon from "../components/ContentPolicyIcon";
 import CopyrightReportModal, {
 	type CopyrightReportModalHandle,
@@ -32,7 +34,7 @@ import TopicCard from "../components/TopicCard";
 import { clearTopicProgress, getTopicProgress } from "../data/store";
 import type { SubjectMeta, Topic } from "../data/types";
 import { useExamSelection } from "../hooks/useExamSelection";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import { getExamType, hasAuthorizedExamContent } from "../lib/content-policy";
 import {
 	getSelectedSubjectBuildStats,
@@ -42,7 +44,6 @@ import {
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
 import { LangLink as Link } from "../lib/lang-link";
-import { formatPoints } from "../lib/points";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
@@ -180,6 +181,7 @@ export default function SubjectHome({
 				<ExamSimulationsSection
 					subject={subject}
 					hasAuthorizedExams={hasAuthorizedExams}
+					selectedExamIds={selectedExamIds}
 					examStats={examStats}
 					onAddExam={() => examModalRef.current?.open()}
 					onReportCopyright={() => copyrightModalRef.current?.open()}
@@ -337,6 +339,9 @@ function TopicsSection({
 	onResetProgress: () => void;
 }) {
 	const t = useT();
+	const filterLabel = hasAuthorizedExamContent(subject)
+		? t.subjectHome.filterByExam
+		: t.subjectHome.filterByCompilation;
 	const topicKeysWithQuestions = new Set<string>();
 	for (const [topicKey, stats] of Object.entries(topicStats)) {
 		if (stats.questionCount > 0) {
@@ -368,7 +373,7 @@ function TopicsSection({
 
 	return (
 		<>
-			<div className="mb-4 flex items-center justify-between">
+			<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
 				<h2 className="type-section text-fg">
 					{t.subjectHome.practiceByTopic}
 				</h2>
@@ -378,15 +383,14 @@ function TopicsSection({
 						data-cuelume-hover="whisper"
 						data-cuelume-open
 						onClick={onOpenExamSources}
-						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-						aria-label={t.subjectHome.questionSources}
-						title={t.subjectHome.questionSources}
+						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent inline-flex items-center gap-1.5 rounded p-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
 					>
 						<Filter
 							className="size-4"
 							weight={allExamSourcesSelected ? "Outline" : "Filled"}
 							aria-hidden="true"
 						/>
+						{filterLabel}
 					</button>
 					<button
 						type="button"
@@ -463,17 +467,20 @@ function UngroupedTopics({
 function ExamSimulationsSection({
 	subject,
 	hasAuthorizedExams,
+	selectedExamIds,
 	examStats,
 	onAddExam,
 	onReportCopyright,
 }: {
 	subject: SubjectMeta;
 	hasAuthorizedExams: boolean;
+	selectedExamIds: readonly string[];
 	examStats: ReadonlyMap<string, ExamQuestionStats>;
 	onAddExam: () => void;
 	onReportCopyright: () => void;
 }) {
 	const t = useT();
+	const selectedExamIdSet = new Set(selectedExamIds);
 
 	return (
 		<>
@@ -492,6 +499,7 @@ function ExamSimulationsSection({
 							subject={subject}
 							exam={exam}
 							stats={examStats.get(exam.id)}
+							isFilteredOut={!selectedExamIdSet.has(exam.id)}
 						/>
 					),
 				)}
@@ -527,13 +535,22 @@ function ExamCard({
 	subject,
 	exam,
 	stats,
+	isFilteredOut,
 }: {
 	subject: SubjectMeta;
 	exam: SubjectMeta["exams"][number];
 	stats: ExamQuestionStats | undefined;
+	isFilteredOut: boolean;
 }) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const ExamIcon = examIcons[getExamType(subject, exam)];
+	const badgeLabels = [
+		isFilteredOut ? t.subjectHome.excludedFromPractice : "",
+		hasAuthorizedExamContent(subject) ? t.contentPolicy.officialExam : "",
+	]
+		.filter(Boolean)
+		.join(" · ");
 
 	return (
 		<Link
@@ -541,7 +558,7 @@ function ExamCard({
 			rel="nofollow"
 			data-cuelume-hover="tick"
 			data-cuelume-navigate
-			className="interactive-card focus-visible:ring-accent flex min-h-[122px] flex-col rounded-xl hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
+			className="interactive-card group/exam focus-visible:ring-accent flex min-h-[122px] flex-col rounded-xl hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 			onClick={() => {
 				track("exam_card_click", {
 					subjectId: subject.id,
@@ -554,7 +571,26 @@ function ExamCard({
 					<div className="text-3xl leading-none" aria-hidden="true">
 						<ExamIcon className="size-7" aria-hidden="true" />
 					</div>
-					<ContentPolicyIcon subject={subject} variant="verified" />
+					<div className="group/badges relative flex items-center gap-1">
+						{isFilteredOut && (
+							<BadgeTooltip label={t.subjectHome.excludedFromPractice}>
+								<span
+									className="border-border bg-surface text-fg-muted inline-flex size-6 shrink-0 items-center justify-center rounded border"
+									role="img"
+									aria-label={t.subjectHome.excludedFromPractice}
+								>
+									<EyeSlash className="size-4" aria-hidden="true" />
+								</span>
+							</BadgeTooltip>
+						)}
+						<ContentPolicyIcon subject={subject} variant="verified" />
+						{badgeLabels && (
+							<BadgeTooltipBubble
+								label={badgeLabels}
+								className="pointer-events-none group-focus-visible/exam:visible group-hover/badges:hidden"
+							/>
+						)}
+					</div>
 				</div>
 				<h3 className="type-card-title text-fg mt-3">{exam.title}</h3>
 			</div>
@@ -655,7 +691,7 @@ function PdfLinksSection({
 					key={exam.id}
 					data-cuelume-hover="whisper"
 					data-cuelume-navigate
-					href={`https://github.com/TeenBiscuits/Pasame-Examenes/raw/refs/heads/main/public/exams/${subject.id}/Exam-${exam.id}.pdf`}
+					href={`/exams/${subject.id}/Exam-${exam.id}.pdf`}
 					target="_blank"
 					rel="noopener noreferrer"
 					className="text-accent-fg bg-accent-light border-accent-border hover:bg-accent-light focus-visible:ring-accent inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-95"

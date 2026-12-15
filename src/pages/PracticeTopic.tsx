@@ -34,7 +34,7 @@ import {
 import { usePracticeSession } from "../hooks/usePracticeSession";
 import { usePracticeTopicNavigation } from "../hooks/usePracticeTopicNavigation";
 import { useTopicQuestions } from "../hooks/useTopicQuestions";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import {
 	computeQuestionResults,
@@ -50,7 +50,7 @@ import {
 	useKeyboardCommands,
 } from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
-import { formatPoints, roundPoints } from "../lib/points";
+import { roundPoints } from "../lib/points";
 import { practiceResultIcons } from "../lib/practice-result-icons";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
@@ -146,6 +146,7 @@ function PracticePlayerHeader({
 	submitted,
 	requestSubmit,
 }: PracticePlayerHeaderProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 
 	return (
@@ -249,6 +250,7 @@ function PracticeScoreSummaryPanel({
 	scoreLabel,
 	runningScoreLabel,
 }: PracticeScoreSummaryPanelProps) {
+	const formatPoints = useFormatPoints();
 	return (
 		<div
 			className={`relative rounded-lg border-2 transition-colors duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none min-h-24 p-3 pb-7 sm:p-4 sm:pb-8 ${completed ? "border-correct-border bg-correct-bg" : "border-pending-border bg-pending-bg"}`}
@@ -268,7 +270,7 @@ function PracticeScoreSummaryPanel({
 				<p className="ml-auto text-lg font-bold whitespace-nowrap tabular-nums">
 					<AnimatedNumber
 						value={formatPoints(gradedScore)}
-						reserve={`-${Math.ceil(totalPoints)}.000`}
+						reserve={formatPoints(Math.ceil(totalPoints) + 0.88)}
 					/>
 					<span className="text-fg-muted mx-1 text-sm font-medium">/</span>
 					{formatPoints(totalPoints)}

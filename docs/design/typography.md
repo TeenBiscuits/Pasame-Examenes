@@ -54,7 +54,7 @@ El proyecto usa `allo-font` **1.0.3**. El CSS del paquete registra la variable n
 | --- | --- |
 | Peso variable `wght`, 100–900 | Usar `font-weight`, incluidos 650 para display/secciones y 600 para tarjetas. Nunca controlar el peso mediante tags crudos. |
 | Tamaño óptico `opsz`, 9–32 | Mantener `font-optical-sizing: auto`, sin fijar el eje. |
-| Redondez `ROND`, 0–100 | Conservar 50 en cuerpo, 75 en encabezados y 0 en texto técnico. Requiere `font-variation-settings`. |
+| Redondez `ROND`, 0–100 | Usar 50 en cuerpo, 75 en encabezados, 0 en texto técnico y 30 en las teclas de atajo (`kbd`). Requiere `font-variation-settings`. |
 | Oblicuas reales | Conservar el import completo y la cursiva editorial donde ya se empleaba. No sintetizar otra familia. |
 | `ss01`, a de un piso | Disponible, sin activación global: preserva el dibujo habitual en lectura. |
 | `ss02`, desambiguación I/l/1/0 | Ya activo en código, teclas y `.font-mono`; se conserva. |
@@ -66,6 +66,7 @@ El proyecto usa `allo-font` **1.0.3**. El CSS del paquete registra la variable n
 | `sups`, `subs`, `numr`, `dnom` | Disponibles para superíndices, subíndices y numeradores/denominadores. Conservar semántica HTML/KaTeX según el contenido. |
 | `case` | Puntuación adaptada a mayúsculas disponible para rótulos específicos. |
 | `liga`, `calt`, `kern` | Conservar valores normales del navegador en prosa. Desactivar solo alternancias contextuales en código (`no-contextual`) para mantener su lectura literal. El tracking puede desactivar ligaduras. |
+| `clig` | Desactivar las ligaduras de flechas en `code` y `pre` para mostrar operadores como `->` y `=>` tal como se escriben. Las teclas de atajo conservan el valor predeterminado. |
 | Flechas y símbolos | Hay flechas, operadores matemáticos, monedas, teclas y formas; no sustituyen las fórmulas completas ni los iconos accesibles de la aplicación. |
 | Lenguas latinas | Cobertura documentada para español, galego e inglés, entre otras lenguas. |
 

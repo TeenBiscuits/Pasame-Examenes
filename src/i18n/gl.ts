@@ -92,6 +92,9 @@ export const gl: Translations = {
 		communityDescription:
 			"Practica {count} preguntas{repeated} de {exams} recompilacións con solucións modelo para revisar as túas respostas.",
 		questionSources: "Fontes das preguntas",
+		filterByExam: "Filtrar por Exame",
+		excludedFromPractice: "Preguntas ocultas nos temas",
+		filterByCompilation: "Filtrar por Recompilación",
 		questionSourcesDescription:
 			"Elixe de que exames ou recompilacións saen as preguntas dos teus temas. Podes cambialo cando queiras.",
 		selectedSources: "{selected} de {total} fontes seleccionadas",
@@ -126,7 +129,7 @@ export const gl: Translations = {
 	practiceHome: {
 		title: "Practicar por tema",
 		subtitle:
-			"Elixe un tema para practicar. As preguntas de test e de emparellar autocorríxense; as de texto e encher ocos autoavalíanse.",
+			"Elixe un tema para practicar. As preguntas de test, emparellar e traza autocorríxense; as de texto e encher ocos autoavalíanse.",
 	},
 	header: {
 		home: "Inicio",
@@ -412,7 +415,7 @@ export const gl: Translations = {
 		points: "puntos",
 		pointsTotal: "puntos en total",
 		allCorrect:
-			"Revisa as túas respostas. Verde = correctas. Só as preguntas de test e de emparellar se autocorrigen; as de texto e encher ocos autoavalíanse.",
+			"Revisa as túas respostas. Verde = correctas. As preguntas de test, emparellar e traza autocorríxense; as de texto e encher ocos autoavalíanse.",
 		previous: "Anterior",
 		next: "Seguinte",
 		clear: "Limpar",
@@ -452,11 +455,11 @@ export const gl: Translations = {
 		minutes: "minutos",
 		startExam: "Comezar exame",
 		simulationNote:
-			"Esta simulación reflicte o formato real do exame. Para as preguntas abertas e de encher ocos, autoavalia as túas respostas coas solucións modelo que se mostran tras enviar. As preguntas de test e emparellar autocorríxense.",
+			"Esta simulación reflicte o formato real do exame. Para as preguntas abertas e de encher ocos, autoavalia as túas respostas coas solucións modelo que se mostran tras enviar. As preguntas de test, emparellar e traza autocorríxense.",
 		simulationScoringNote:
 			"Nalgúns exames reais fallar unha pregunta resta puntos; nesta simulación non se ten en conta isto.",
 		practiceNote:
-			"Esta práctica cronometrada usa unha estrutura orientativa para estudar. Para as preguntas abertas e de encher ocos, autoavalia as túas respostas coas solucións modelo que se mostran tras enviar. As preguntas de test e emparellar autocorríxense.",
+			"Esta práctica cronometrada usa unha estrutura orientativa para estudar. Para as preguntas abertas e de encher ocos, autoavalia as túas respostas coas solucións modelo que se mostran tras enviar. As preguntas de test, emparellar e traza autocorríxense.",
 		practiceScoringNote:
 			"Nalgúns exames reais fallar unha pregunta resta puntos; nesta práctica non se ten en conta isto.",
 		submitted: "Exame enviado.",
@@ -513,6 +516,7 @@ export const gl: Translations = {
 			matching: "Emparellar (matching)",
 			fill: "Encher ocos (fill)",
 			"table-fill": "Encher táboa (table-fill)",
+			trace: "Traza (trace)",
 		},
 		repeated: "Repetida",
 	},
@@ -531,6 +535,7 @@ export const gl: Translations = {
 	},
 	contentPolicy: {
 		authorized: "Materiais de exame verificados",
+		officialExam: "Exame Oficial",
 		community: "Materiais de práctica da comunidade",
 	},
 	addSubject: {

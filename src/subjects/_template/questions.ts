@@ -1173,6 +1173,30 @@ $$`,
 			"The explicit `points` win; the parts without explicit points share the remaining question points equally.",
 		],
 	},
+	{
+		id: "question-types_q7",
+		examId: "question-types",
+		topic: "question-types",
+		type: "trace",
+		points: 2,
+		question:
+			"A direct-mapped cache starts empty. It has four lines of four bytes. Record the index and result of each access in order.",
+		traceTables: [
+			{
+				rowHeader: "Address",
+				columns: [
+					{ label: "Index (hex)", format: "hex" },
+					{ label: "Result", options: ["Hit", "Miss"] },
+				],
+				rows: [
+					{ label: "0x04", answers: ["1", "Miss"] },
+					{ label: "0x06", answers: ["1", "Hit"] },
+				],
+			},
+		],
+		correctAnswer:
+			"Both addresses are in the same four-byte block. The first access brings it into line 1, so the second access hits.",
+	},
 ];
 
 void questions;

@@ -1,5 +1,6 @@
 import type { Question } from "../data/types";
 import { roundPoints } from "./points";
+import { getTraceFraction, readTraceAnswer } from "./trace";
 
 export type QuestionResult = "correct" | "incorrect" | "pending" | undefined;
 
@@ -60,7 +61,7 @@ export function getPendingSelfGradePoints(
 				pending += getTextPartPoints(q, i);
 			}
 		}
-		return roundPoints(pending);
+		return pending;
 	}
 	return selfGrades[q.id] == null ? q.points : 0;
 }
@@ -131,12 +132,14 @@ export function getQuestionScore(
 	if (q.type === "multiple-text") {
 		const parts = q.textParts || [];
 		let score = 0;
+		let correctParts = 0;
 		for (let i = 0; i < parts.length; i++) {
 			if (selfGrades[getPartSelfGradeKey(q.id, i)] === "correct") {
 				score += getTextPartPoints(q, i);
+				correctParts++;
 			}
 		}
-		return roundPoints(score);
+		return correctParts > 0 && correctParts === parts.length ? q.points : score;
 	}
 	if (isSelfGradedQuestion(q)) {
 		if (isAutomaticallyCorrect(q, answer)) return q.points;
@@ -147,6 +150,11 @@ export function getQuestionScore(
 
 	if (q.type === "mc") {
 		return trimmed === q.correctAnswer ? q.points : 0;
+	}
+	if (q.type === "trace") {
+		return (
+			getTraceFraction(q.traceTables ?? [], readTraceAnswer(answer)) * q.points
+		);
 	}
 	if (q.type === "matching") {
 		try {
@@ -211,8 +219,12 @@ export function computeQuestionResults(
 			if (!answer || answer.trim() === "") {
 				results[q.id] = "incorrect";
 			} else {
-				results[q.id] =
-					getQuestionScore(q, answer) === q.points ? "correct" : "incorrect";
+				const correct =
+					q.type === "trace"
+						? getTraceFraction(q.traceTables ?? [], readTraceAnswer(answer)) ===
+							1
+						: getQuestionScore(q, answer) === q.points;
+				results[q.id] = correct ? "correct" : "incorrect";
 			}
 		}
 	}

@@ -1,10 +1,9 @@
 import type { RefObject } from "react";
 import { ChecklistAlt, Filter } from "reicon-react";
 import type { Exam, SubjectMeta } from "../data/types";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import { closeDialog, useDialogDismiss } from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
-import { formatPoints } from "../lib/points";
 import { playSound } from "../lib/sound";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
 
@@ -23,6 +22,7 @@ export default function ExamSourceSelector({
 	dialogRef,
 	examStats,
 }: ExamSourceSelectorProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const exams = subject.exams.filter((exam) => !exam.deleteRights);
 	const selected = new Set(selectedExamIds);

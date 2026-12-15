@@ -1,7 +1,28 @@
 import type { Picture } from "vite-imagetools";
 
 export type QuestionType =
-	"mc" | "text" | "multiple-text" | "matching" | "fill" | "table-fill";
+	| "mc"
+	| "text"
+	| "multiple-text"
+	| "matching"
+	| "fill"
+	| "table-fill"
+	| "trace";
+
+export interface TraceColumn {
+	label: string;
+	format?: "hex";
+	options?: string[];
+}
+
+export interface TraceTable {
+	rowHeader: string;
+	columns: TraceColumn[];
+	/** Rows without answers are visual separators. */
+	rows: { label: string; answers?: string[] }[];
+	/** Relative contribution to the question's score. Defaults to 1. */
+	weight?: number;
+}
 
 export interface FillStatement {
 	label?: string;
@@ -40,6 +61,8 @@ export interface Question {
 	textParts?: TextPart[];
 	/** Table cells for `table-fill` questions. Use `{{blank}}` for each input. */
 	tableFill?: QuestionTable;
+	/** Grids with typed cells. An empty model value means the cell stays blank. */
+	traceTables?: TraceTable[];
 	/** Optional worked solution shown in a collapsible panel for fill questions. */
 	development?: string;
 	/** Extra note shown in the solution panel for mc/matching questions. */

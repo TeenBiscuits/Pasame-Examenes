@@ -47,6 +47,7 @@ body:
         - Emparejamiento (matching)
         - Rellenar huecos (fill)
         - Rellenar tablas (table-fill)
+        - Traza (trace)
     validations:
       required: false
 

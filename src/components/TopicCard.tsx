@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { markTopicProgressSeen } from "../data/store";
 import type { Topic } from "../data/types";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import { LangLink as Link } from "../lib/lang-link";
-import { formatPoints } from "../lib/points";
 import { track } from "../lib/umami";
 import AnimatedNumber from "./AnimatedNumber";
 
@@ -82,6 +81,7 @@ export default function TopicCard({
 	pointsCount,
 	progress,
 }: TopicCardProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const variantIndex =
 		((topicIndex % topicCardVariants.length) + topicCardVariants.length) %
