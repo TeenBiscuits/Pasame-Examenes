@@ -1,12 +1,7 @@
 import type { Picture } from "vite-imagetools";
 
 export type QuestionType =
-	| "mc"
-	| "text"
-	| "multiple-text"
-	| "matching"
-	| "fill"
-	| "table-fill";
+	"mc" | "text" | "multiple-text" | "matching" | "fill" | "table-fill";
 
 export interface FillStatement {
 	label?: string;
