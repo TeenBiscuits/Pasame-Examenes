@@ -77,6 +77,17 @@ export const meta: SubjectMeta = {
 	],
 	exams: [
 		{
+			id: "2026-07",
+			title: "Julio 2026",
+			translations: {
+				gl: "Xullo 2026",
+				es: "Julio 2026",
+				en: "July 2026",
+			},
+			durationMinutes: 180,
+			hasPdf: true,
+		},
+		{
 			id: "2026-01",
 			title: "Enero 2026",
 			translations: {

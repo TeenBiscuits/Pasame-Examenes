@@ -81,6 +81,149 @@ El vector A se almacena desde 0x0A000 y B se almacena inmediatamente después de
 
 export const questions: Question[] = [
 	// ================================================================
+	// Examen Julio 2026 (2026-07)
+	// ================================================================
+
+	{
+		id: "2026-07_q1",
+		examId: "2026-07",
+		topic: "rendimiento",
+		type: "multiple-text",
+		points: 0.75,
+		question:
+			"En una computadora, un programa tarda 100 segundos en ejecutarse. Las operaciones de punto flotante ocupan el 80 % de ese tiempo.",
+		textParts: [
+			{
+				text: "¿Cuánto debemos acelerar las operaciones de punto flotante para reducir el tiempo de ejecución del programa a 70 segundos?",
+			},
+			{
+				text: "El programa forma parte del benchmark SPECfp2000 y su ratio SPEC en nuestra máquina era de 16,12 antes de la mejora. ¿Cuál será el nuevo ratio?",
+			},
+			{
+				text: "Con la nueva unidad de punto flotante, ¿podría otro programa conseguir una aceleración de 2,0 respecto a la máquina original? Justifica la respuesta. Si es posible, indica qué fracción de su tiempo debe pasar en la unidad de punto flotante.",
+			},
+		],
+		correctAnswer: [
+			"Los 20 s del resto del programa permanecen iguales. La unidad de punto flotante debe pasar de 80 s a 50 s. Su factor de aceleración debe ser **$80/50 = 1.6$**, es decir, debe ejecutar esas operaciones un 60 % más rápido.",
+			"El tiempo de referencia de SPEC permanece fijo. Al reducir el tiempo de 100 s a 70 s, el nuevo ratio es $16.12 × 100/70 = 806/35$, aproximadamente **23,03**.",
+			"No. Si el programa empleara todo su tiempo en punto flotante, obtendría como máximo **1,6**. Para duplicar el rendimiento se necesitaría una fracción original $f$ que cumpliese $1/2 = 1-f+f/1.6$, lo que da $f=4/3$, superior al 100 %.",
+		],
+	},
+	{
+		id: "2026-07_q2",
+		examId: "2026-07",
+		topic: "memoria-virtual",
+		type: "multiple-text",
+		points: 2,
+		question:
+			"Un computador usa memoria virtual paginada en dos niveles con direcciones virtuales de 44 bits, páginas de 64 KiB y 1 GiB de memoria principal. Cada tabla ocupa exactamente una página física. Cada entrada comienza con un bit de residencia y termina con el número de página física. El sistema utiliza una TLB de cuatro entradas y una caché VIPT, con índices virtuales y etiquetas físicas. La dirección virtual `0x14A023120AC` se traduce en la dirección física `0x3A3120AC`. Justifica las respuestas.",
+		textParts: [
+			{
+				points: 0.3,
+				text: "Determina cómo se dividen las direcciones virtual y física del enunciado y qué valor tiene cada campo.",
+			},
+			{
+				points: 0.3,
+				text: "La entrada de la tabla de primer nivel contiene `0x92A010A3`. Calcula la dirección de memoria de la entrada de la tabla de segundo nivel que se consulta.",
+			},
+			{
+				points: 0.3,
+				text: "Indica el contenido en hexadecimal de la entrada de segundo nivel si todos los bits que no se mencionan en el enunciado valen cero.",
+			},
+			{
+				points: 0.3,
+				text: "La TLB estaba vacía. ¿Qué información se guardará en ella y cuál es su utilidad en función de la localidad?",
+			},
+			{
+				points: 0.4,
+				text: "Si se utilizase traducción directa en un nivel, ¿cuánto ocuparía la tabla de páginas? Razona cómo se compara con el esquema jerárquico.",
+			},
+			{
+				points: 0.4,
+				text: "La caché VIPT es de correspondencia directa con líneas de 64 B. Calcula qué tamaño debe tener.",
+			},
+		],
+		correctAnswer: [
+			`El desplazamiento tiene 16 bits. Quedan 28 bits de página virtual, repartidos en **14 bits por nivel** porque ambas tablas tienen el mismo tamaño y formato de entrada. Cada tabla tiene $2^{14}$ entradas y ocupa $2^{16}$ B, así que cada entrada ocupa 4 B. La dirección física tiene 30 bits: **14 bits de página física y 16 de desplazamiento**.
+
+| Dirección | Página de primer nivel | Página de segundo nivel | Página física | Desplazamiento |
+| --- | --- | --- | --- | --- |
+| Virtual | 0x0528 | 0x0231 | — | 0x20AC |
+| Física | — | — | 0x3A31 | 0x20AC |`,
+			"El bit de residencia de `0x92A010A3` está a 1. Sus 14 bits inferiores dan la página física `0x10A3`, de modo que la tabla de segundo nivel empieza en `0x10A30000`. El índice `0x0231` se multiplica por 4 B por entrada, lo que da `0x08C4`. La dirección es **`0x10A308C4`**.",
+			"El bit de residencia es el bit 31 y se activa. El número de página física ocupa los 14 bits inferiores y vale `0x3A31`. Con los demás bits a cero, la entrada vale **`0x80003A31`**.",
+			"La TLB guarda la traducción de la página virtual **`0x14A0231`** a la página física **`0x3A31`**, junto a los metadatos de validez y control que correspondan. No guarda el desplazamiento. La localidad temporal y los accesos cercanos dentro de la misma página hacen probable reutilizar la traducción y evitar consultar las dos tablas.",
+			"Una tabla directa con entradas de 4 B ocupa $2^{28} × 4$ B = **1 GiB**, toda la memoria principal. Aunque reduce a una la cantidad de tablas consultadas en un fallo de TLB, resulta inviable aquí porque no deja espacio para datos. La jerarquía permite crear tablas de segundo nivel solo para las regiones usadas.",
+			"Una línea de 64 B usa 6 bits de desplazamiento. El índice debe quedar dentro de los 16 bits del desplazamiento de página, así que admite como máximo 10 bits. El límite es $2^{10} × 64$ B = **64 KiB**. Una caché directa más pequeña también cumple la condición VIPT.",
+		],
+	},
+	{
+		id: "2026-07_q3",
+		examId: "2026-07",
+		topic: "buses",
+		type: "multiple-text",
+		points: 0.75,
+		question:
+			"Una DMA lee una página de 2 KiB del disco en una única transferencia. El bus síncrono es de 128 bits a 100 MHz. Enviar una dirección o un bloque de 128 bits ocupa un ciclo. El sistema admite transacciones de bloques del ancho del bus. Leer el primer bloque tarda 280 ns y cada uno de los demás tarda 100 ns. Las transferencias por el bus y los accesos a disco se pueden solapar.",
+		textParts: [
+			{
+				points: 0.1,
+				text: "¿Cuántas transacciones son necesarias para transferir una página?",
+			},
+			{
+				points: 0.35,
+				text: "¿Cuántos ciclos requiere la transferencia de una página?",
+			},
+			{ points: 0.15, text: "¿Cuál es la latencia exacta en µs?" },
+			{ points: 0.15, text: "¿Cuál es el ancho de banda en GB/s?" },
+		],
+		correctAnswer: [
+			"Cada bloque transfiere $128/8=16$ B. Una página contiene $2048/16 =$ **128 bloques**, es decir, 128 transacciones de datos del ancho del bus dentro de una operación DMA.",
+			"Cada ciclo dura 10 ns. Si la única operación DMA envía una dirección inicial y el disco suministra después los bloques en orden, se necesita 1 ciclo de dirección, 28 de primera lectura, $127 × 10$ para las lecturas restantes y 1 para enviar el último bloque. El envío de los otros bloques se solapa con las lecturas. El total es **1300 ciclos**. Si se exige una dirección nueva antes de cada lectura y esos 127 ciclos adicionales quedan en el camino crítico, el total sería **1427 ciclos**. El enunciado no especifica ese detalle del protocolo.",
+			"Con una dirección por petición DMA, $1300 × 10$ ns = **13 µs** exactos. Con las 127 fases adicionales de dirección del modelo alternativo, **14,27 µs**.",
+			"Con una dirección inicial, $2048/(13 × 1000)$ = **$256/1625$ GB/s**, aproximadamente **0,15754 GB/s**. Con 14,27 µs, $2048/14270$ ≈ **0,14352 GB/s**.",
+		],
+	},
+	{
+		id: "2026-07_q4",
+		examId: "2026-07",
+		topic: "raid",
+		type: "multiple-text",
+		points: 0.5,
+		question: `Una empresa quiere un RAID redundante con 10 TiB netos, equivalentes a cinco discos de 2 TiB para datos, que admita accesos concurrentes y cueste como máximo 1400 €. Las características técnicas de los discos son similares. Las ofertas indican las siguientes capacidades y precios:
+
+| Proveedor | Serie | Capacidad | Precio |
+| --- | --- | ---: | ---: |
+| MoonDisk | 3NV-0001 | 2 TB | 210 € |
+| MoonDisk | 4NW-0001 | 2 TB | 220 € |
+| MoonDisk | 5NHS-0001 | 2 TB | 260 € |
+| QueenSpec | WW-0001-YN1 | 2 TB | 210 € |
+| QueenSpec | ZZ-0001-HSP1 | 2 TB | 280 € |
+| Social | ED-A-0001-W | 2 TB | 220 € |
+| Maxiva | HDTB510-3AB | 2 TiB | 260 € |
+| Maxiva | HDTB610-1MB | 2 TiB | 280 € |`,
+		textParts: [
+			{
+				points: 0.1,
+				text: "¿Qué tipos de RAID permiten acceso concurrente con información redundante?",
+			},
+			{
+				points: 0.2,
+				text: "Considerando el presupuesto y buscando el mejor rendimiento posible, ¿qué tipo de RAID implementarías? ¿Por qué?",
+			},
+			{
+				points: 0.2,
+				text: "¿Qué combinación de discos utilizarías y cuánto costaría? Razona la elección.",
+			},
+		],
+		correctAnswer: [
+			"Entre los niveles con paridad, **RAID 4, 5 y 6** permiten servir peticiones independientes a bloques en discos distintos. RAID 4 tiene un disco de paridad dedicado que puede limitar las escrituras. Un **RAID 10** también admite accesos concurrentes a sus pares de discos. RAID 1 puede servir lecturas independientes desde distintas réplicas.",
+			"Con las unidades literales, **ningún RAID cumple el presupuesto y los 10 TiB netos**. RAID 5 es el candidato si se aumenta el presupuesto: emplea un disco equivalente de paridad y evita el disco de paridad dedicado de RAID 4. RAID 6 necesita siete discos y RAID 10 necesita diez para esa capacidad con discos de 2 TiB. La ventaja de rendimiento de RAID 5 frente a RAID 4 es especialmente relevante para escrituras concurrentes.",
+			"Con 10 TiB estrictos, hacen falta seis discos de 2 TiB para RAID 5. Los más baratos que cumplen esa capacidad son los Maxiva HDTB510-3AB. Incluso si se admiten seis unidades de la misma serie, cuestan **1560 €**. Si el requisito se interpreta como **10 TB**, una combinación RAID 5 que diversifica series y proveedores usa MoonDisk 3NV-0001, 4NW-0001 y 5NHS-0001, QueenSpec WW-0001-YN1, Social ED-A-0001-W y Maxiva HDTB510-3AB. Cuesta **1380 €** y la capacidad neta queda limitada por los discos de 2 TB: **10 TB ≈ 9,095 TiB**.",
+		],
+	},
+
+	// ================================================================
 	// Examen Enero 2026 (2026-01)
 	// ================================================================
 
