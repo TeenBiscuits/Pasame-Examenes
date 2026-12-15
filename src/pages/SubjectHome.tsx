@@ -10,6 +10,7 @@ import {
 import {
 	ArrowRightUp,
 	Copyright,
+	EyeSlash,
 	FilePdf,
 	FilePlus,
 	Filter,
@@ -20,6 +21,7 @@ import AddExamModal, {
 	type AddExamModalHandle,
 } from "../components/AddExamModal";
 import AnimatedNumber from "../components/AnimatedNumber";
+import BadgeTooltip from "../components/BadgeTooltip";
 import ContentPolicyIcon from "../components/ContentPolicyIcon";
 import CopyrightReportModal, {
 	type CopyrightReportModalHandle,
@@ -179,6 +181,7 @@ export default function SubjectHome({
 				<ExamSimulationsSection
 					subject={subject}
 					hasAuthorizedExams={hasAuthorizedExams}
+					selectedExamIds={selectedExamIds}
 					examStats={examStats}
 					onAddExam={() => examModalRef.current?.open()}
 					onReportCopyright={() => copyrightModalRef.current?.open()}
@@ -464,12 +467,14 @@ function UngroupedTopics({
 function ExamSimulationsSection({
 	subject,
 	hasAuthorizedExams,
+	selectedExamIds,
 	examStats,
 	onAddExam,
 	onReportCopyright,
 }: {
 	subject: SubjectMeta;
 	hasAuthorizedExams: boolean;
+	selectedExamIds: readonly string[];
 	examStats: ReadonlyMap<string, ExamQuestionStats>;
 	onAddExam: () => void;
 	onReportCopyright: () => void;
@@ -493,6 +498,7 @@ function ExamSimulationsSection({
 							subject={subject}
 							exam={exam}
 							stats={examStats.get(exam.id)}
+							isFilteredOut={!selectedExamIds.includes(exam.id)}
 						/>
 					),
 				)}
@@ -528,10 +534,12 @@ function ExamCard({
 	subject,
 	exam,
 	stats,
+	isFilteredOut,
 }: {
 	subject: SubjectMeta;
 	exam: SubjectMeta["exams"][number];
 	stats: ExamQuestionStats | undefined;
+	isFilteredOut: boolean;
 }) {
 	const formatPoints = useFormatPoints();
 	const t = useT();
@@ -556,7 +564,20 @@ function ExamCard({
 					<div className="text-3xl leading-none" aria-hidden="true">
 						<ExamIcon className="size-7" aria-hidden="true" />
 					</div>
-					<ContentPolicyIcon subject={subject} variant="verified" />
+					<div className="flex items-center gap-1">
+						{isFilteredOut && (
+							<BadgeTooltip label={t.subjectHome.excludedFromPractice}>
+								<span
+									className="border-border bg-surface text-fg-muted inline-flex size-6 shrink-0 items-center justify-center rounded border"
+									role="img"
+									aria-label={t.subjectHome.excludedFromPractice}
+								>
+									<EyeSlash className="size-4" aria-hidden="true" />
+								</span>
+							</BadgeTooltip>
+						)}
+						<ContentPolicyIcon subject={subject} variant="verified" />
+					</div>
 				</div>
 				<h3 className="type-card-title text-fg mt-3">{exam.title}</h3>
 			</div>

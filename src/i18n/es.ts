@@ -92,6 +92,7 @@ export const es: Translations = {
 			"Practica {count} preguntas{repeated} de {exams} recopilatorios con soluciones modelo para revisar tus respuestas.",
 		questionSources: "Fuentes de las preguntas",
 		filterByExam: "Filtrar por Examen",
+		excludedFromPractice: "Preguntas ocultadas en temas",
 		filterByCompilation: "Filtrar por Recopilatorio",
 		questionSourcesDescription:
 			"Selecciona las fuentes para practicar por tema y consultar tu progreso. Puedes cambiar la selección cuando quieras.",
@@ -534,6 +535,7 @@ export const es: Translations = {
 	},
 	contentPolicy: {
 		authorized: "Materiales de examen verificados",
+		officialExam: "Examen Oficial",
 		community: "Materiales de práctica de la comunidad",
 	},
 	addSubject: {

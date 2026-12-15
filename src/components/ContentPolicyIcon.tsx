@@ -2,6 +2,7 @@ import { GraduationCap, Users3, Verified } from "reicon-react";
 import type { SubjectMeta } from "../data/types";
 import { useT } from "../i18n/hooks";
 import { hasAuthorizedExamContent } from "../lib/content-policy";
+import BadgeTooltip from "./BadgeTooltip";
 
 interface ContentPolicyIconProps {
 	subject: SubjectMeta;
@@ -57,10 +58,12 @@ export default function ContentPolicyIcon({
 	const isAuthorized = hasAuthorizedExamContent(subject);
 	if (variant === "verified" && !isAuthorized) return null;
 
-	const label = isAuthorized
-		? t.contentPolicy.authorized
-		: t.contentPolicy.community;
 	const useVerifiedIcon = variant === "verified";
+	const label = useVerifiedIcon
+		? t.contentPolicy.officialExam
+		: isAuthorized
+			? t.contentPolicy.authorized
+			: t.contentPolicy.community;
 	const icon = (
 		<ContentPolicyGlyph
 			isAuthorized={isAuthorized}
@@ -74,7 +77,7 @@ export default function ContentPolicyIcon({
 		return icon;
 	}
 
-	return (
+	const badge = (
 		<span
 			className={`inline-flex size-6 shrink-0 items-center justify-center rounded border ${
 				useVerifiedIcon
@@ -83,9 +86,14 @@ export default function ContentPolicyIcon({
 						? "border-accent-border bg-accent-light text-accent-fg"
 						: "border-contribute-border bg-contribute-bg text-contribute-fg"
 			} ${className}`}
-			title={label}
+			title={useVerifiedIcon ? undefined : label}
 		>
 			{icon}
 		</span>
+	);
+	return useVerifiedIcon ? (
+		<BadgeTooltip label={label}>{badge}</BadgeTooltip>
+	) : (
+		badge
 	);
 }

@@ -93,6 +93,7 @@ export const gl: Translations = {
 			"Practica {count} preguntas{repeated} de {exams} recompilacións con solucións modelo para revisar as túas respostas.",
 		questionSources: "Fontes das preguntas",
 		filterByExam: "Filtrar por Exame",
+		excludedFromPractice: "Preguntas ocultas nos temas",
 		filterByCompilation: "Filtrar por Recompilación",
 		questionSourcesDescription:
 			"Elixe de que exames ou recompilacións saen as preguntas dos teus temas. Podes cambialo cando queiras.",
@@ -534,6 +535,7 @@ export const gl: Translations = {
 	},
 	contentPolicy: {
 		authorized: "Materiais de exame verificados",
+		officialExam: "Exame Oficial",
 		community: "Materiais de práctica da comunidade",
 	},
 	addSubject: {
