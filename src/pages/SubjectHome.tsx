@@ -480,6 +480,7 @@ function ExamSimulationsSection({
 	onReportCopyright: () => void;
 }) {
 	const t = useT();
+	const selectedExamIdSet = new Set(selectedExamIds);
 
 	return (
 		<>
@@ -498,7 +499,7 @@ function ExamSimulationsSection({
 							subject={subject}
 							exam={exam}
 							stats={examStats.get(exam.id)}
-							isFilteredOut={!selectedExamIds.includes(exam.id)}
+							isFilteredOut={!selectedExamIdSet.has(exam.id)}
 						/>
 					),
 				)}

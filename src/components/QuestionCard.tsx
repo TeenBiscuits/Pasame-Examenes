@@ -1303,8 +1303,27 @@ function MatchingQuestion({
 	);
 }
 
-export default function QuestionCard(props: QuestionCardProps) {
-	const questionProps = props;
+const answerComponents = {
+	mc: MCQuestion,
+	text: TextQuestion,
+	"multiple-text": MultipleTextQuestion,
+	fill: FillQuestion,
+	"table-fill": TableFillQuestion,
+	trace: TraceQuestion,
+	matching: MatchingQuestion,
+} satisfies Record<QuestionType, (props: QuestionCardProps) => React.ReactNode>;
+
+function QuestionAnswer(props: QuestionCardProps) {
+	const { id, type } = props.question;
+	const Answer = answerComponents[type];
+	const key =
+		type === "mc" || type === "matching"
+			? `${type}-${id}-${props.savedAnswer || ""}`
+			: undefined;
+	return <Answer key={key} {...props} />;
+}
+
+export default function QuestionCard(questionProps: QuestionCardProps) {
 	const { question } = questionProps;
 	const formatPoints = useFormatPoints();
 	const t = useT();
@@ -1367,27 +1386,7 @@ export default function QuestionCard(props: QuestionCardProps) {
 						</div>
 					)}
 				</div>
-				{question.type === "mc" && (
-					<MCQuestion
-						key={`mc-${question.id}-${questionProps.savedAnswer || ""}`}
-						{...questionProps}
-					/>
-				)}
-				{question.type === "text" && <TextQuestion {...questionProps} />}
-				{question.type === "multiple-text" && (
-					<MultipleTextQuestion {...questionProps} />
-				)}
-				{question.type === "fill" && <FillQuestion {...questionProps} />}
-				{question.type === "table-fill" && (
-					<TableFillQuestion {...questionProps} />
-				)}
-				{question.type === "trace" && <TraceQuestion {...questionProps} />}
-				{question.type === "matching" && (
-					<MatchingQuestion
-						key={`match-${question.id}-${questionProps.savedAnswer || ""}`}
-						{...questionProps}
-					/>
-				)}
+				<QuestionAnswer {...questionProps} />
 			</div>
 			<div className="bg-card-footer border-card-footer-border text-fg-muted flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-b-xl border-x-2 border-b-2 px-4 py-1 text-xs sm:px-6">
 				<span className="text-fg-muted inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold">
