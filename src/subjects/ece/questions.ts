@@ -607,7 +607,7 @@ Completa el diagrama multiciclo de la primera iteración. Deja vacías las celda
 					},
 					{
 						label: recoveryPipeline[3],
-						answers: ["", "", "", "IF", "ID", "ID*", "EX", "MEM", "WB"],
+						answers: ["", "", "", "IF", "IF*", "ID", "EX", "MEM", "WB"],
 					},
 					{
 						label: recoveryPipeline[4],
@@ -657,7 +657,7 @@ Completa el diagrama multiciclo de la primera iteración. Deja vacías las celda
 			},
 		],
 		correctAnswer:
-			"El resultado de la carga (2) llega al final de MEM en el ciclo 5 y se anticipa a EX de la suma (3) en el ciclo 6. La suma anticipa `$t0` al almacenamiento (4). El salto (7) necesita el nuevo `$t4` de la instrucción 5 y se resuelve en ID en el ciclo 10. Como el salto se toma, se anula la instrucción 8 que se había buscado por predicción.",
+			"El resultado de la carga (2) llega al final de MEM en el ciclo 5 y se anticipa a EX de la suma (3) en el ciclo 6. Durante el ciclo 5, la suma está bloqueada en ID y el almacenamiento (4) espera en IF. El almacenamiento pasa a ID en el ciclo 6 y recibe `$t0` por anticipación. El salto (7) necesita el nuevo `$t4` de la instrucción 5 y se resuelve en ID en el ciclo 10. Como el salto se toma, se anula la instrucción 8 que se había buscado por predicción.",
 	},
 	{
 		id: "2025-07_q5bf",

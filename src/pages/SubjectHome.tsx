@@ -21,7 +21,7 @@ import AddExamModal, {
 	type AddExamModalHandle,
 } from "../components/AddExamModal";
 import AnimatedNumber from "../components/AnimatedNumber";
-import BadgeTooltip from "../components/BadgeTooltip";
+import BadgeTooltip, { BadgeTooltipBubble } from "../components/BadgeTooltip";
 import ContentPolicyIcon from "../components/ContentPolicyIcon";
 import CopyrightReportModal, {
 	type CopyrightReportModalHandle,
@@ -545,6 +545,12 @@ function ExamCard({
 	const formatPoints = useFormatPoints();
 	const t = useT();
 	const ExamIcon = examIcons[getExamType(subject, exam)];
+	const badgeLabels = [
+		isFilteredOut ? t.subjectHome.excludedFromPractice : "",
+		hasAuthorizedExamContent(subject) ? t.contentPolicy.officialExam : "",
+	]
+		.filter(Boolean)
+		.join(" · ");
 
 	return (
 		<Link
@@ -552,7 +558,7 @@ function ExamCard({
 			rel="nofollow"
 			data-cuelume-hover="tick"
 			data-cuelume-navigate
-			className="interactive-card focus-visible:ring-accent flex min-h-[122px] flex-col rounded-xl hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
+			className="interactive-card group/exam focus-visible:ring-accent flex min-h-[122px] flex-col rounded-xl hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 			onClick={() => {
 				track("exam_card_click", {
 					subjectId: subject.id,
@@ -565,7 +571,7 @@ function ExamCard({
 					<div className="text-3xl leading-none" aria-hidden="true">
 						<ExamIcon className="size-7" aria-hidden="true" />
 					</div>
-					<div className="flex items-center gap-1">
+					<div className="group/badges relative flex items-center gap-1">
 						{isFilteredOut && (
 							<BadgeTooltip label={t.subjectHome.excludedFromPractice}>
 								<span
@@ -578,6 +584,12 @@ function ExamCard({
 							</BadgeTooltip>
 						)}
 						<ContentPolicyIcon subject={subject} variant="verified" />
+						{badgeLabels && (
+							<BadgeTooltipBubble
+								label={badgeLabels}
+								className="pointer-events-none group-focus-visible/exam:visible group-hover/badges:hidden"
+							/>
+						)}
 					</div>
 				</div>
 				<h3 className="type-card-title text-fg mt-3">{exam.title}</h3>
