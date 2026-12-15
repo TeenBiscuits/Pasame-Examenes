@@ -127,7 +127,7 @@ export const es: Translations = {
 	practiceHome: {
 		title: "Practicar por tema",
 		subtitle:
-			"Elige un tema para practicar. Las preguntas de test y de emparejar se autocorrigen; las de texto y rellenar huecos se autoevalúan.",
+			"Elige un tema para practicar. Las preguntas de test, emparejar y traza se autocorrigen; las de texto y rellenar huecos se autoevalúan.",
 	},
 	header: {
 		home: "Inicio",
@@ -413,7 +413,7 @@ export const es: Translations = {
 		points: "puntos",
 		pointsTotal: "puntos en total",
 		allCorrect:
-			"Revisa tus respuestas. Verde = correctas. Solo las preguntas de test y de emparejar se autocorrigen; las de texto y rellenar huecos se autoevalúan.",
+			"Revisa tus respuestas. Verde = correctas. Las preguntas de test, emparejar y traza se autocorrigen; las de texto y rellenar huecos se autoevalúan.",
 		previous: "Anterior",
 		next: "Siguiente",
 		clear: "Limpiar",
@@ -453,11 +453,11 @@ export const es: Translations = {
 		minutes: "minutos",
 		startExam: "Comenzar examen",
 		simulationNote:
-			"Esta simulación refleja el formato real del examen. Para las preguntas abiertas y de rellenar huecos, autoevalúa tus respuestas con las soluciones modelo que se muestran tras enviar. Las preguntas de test y emparejar se autocorrigen.",
+			"Esta simulación refleja el formato real del examen. Para las preguntas abiertas y de rellenar huecos, autoevalúa tus respuestas con las soluciones modelo que se muestran tras enviar. Las preguntas de test, emparejar y traza se autocorrigen.",
 		simulationScoringNote:
 			"En algunos exámenes reales fallar una pregunta resta puntos; en esta simulación no se tiene en cuenta esto.",
 		practiceNote:
-			"Esta práctica cronometrada usa una estructura orientativa para estudiar. Para las preguntas abiertas y de rellenar huecos, autoevalúa tus respuestas con las soluciones modelo que se muestran tras enviar. Las preguntas de test y emparejar se autocorrigen.",
+			"Esta práctica cronometrada usa una estructura orientativa para estudiar. Para las preguntas abiertas y de rellenar huecos, autoevalúa tus respuestas con las soluciones modelo que se muestran tras enviar. Las preguntas de test, emparejar y traza se autocorrigen.",
 		practiceScoringNote:
 			"En algunos exámenes reales fallar una pregunta resta puntos; en esta práctica no se tiene en cuenta esto.",
 		submitted: "Examen enviado.",
@@ -515,6 +515,7 @@ export const es: Translations = {
 			matching: "Emparejar (matching)",
 			fill: "Rellenar huecos (fill)",
 			"table-fill": "Rellenar tabla (table-fill)",
+			trace: "Traza (trace)",
 		},
 		repeated: "Repetida",
 	},

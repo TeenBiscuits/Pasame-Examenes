@@ -53,7 +53,7 @@ function numberValue(node: Expression): number | undefined {
 
 function isQuestionType(value: string | undefined): value is QuestionSummary["type"] {
   return value !== undefined && [
-    "mc", "text", "multiple-text", "matching", "fill", "table-fill",
+    "mc", "text", "multiple-text", "matching", "fill", "table-fill", "trace",
   ].includes(value);
 }
 

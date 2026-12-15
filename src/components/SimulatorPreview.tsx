@@ -7,8 +7,7 @@ import {
 } from "reicon-react";
 import { SkeletonBox } from "skullet/react";
 import type { QuestionType } from "../data/types";
-import { useT } from "../i18n/hooks";
-import { formatPoints } from "../lib/points";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import SimulatorLayout from "./SimulatorLayout";
 
 export interface SimulatorPreviewProps {
@@ -77,6 +76,7 @@ function AnswerPreview({
 				</div>
 			);
 		case "table-fill":
+		case "trace":
 			return (
 				<div className="border-border overflow-hidden rounded-lg border">
 					<table className="w-full text-sm">
@@ -144,6 +144,7 @@ export default function SimulatorPreview({
 	questionCount = 12,
 	totalPoints = questionCount,
 }: SimulatorPreviewProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const labels = kind === "exam" ? t.exam : t.practice;
 

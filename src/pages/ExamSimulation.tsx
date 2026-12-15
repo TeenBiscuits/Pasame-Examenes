@@ -20,7 +20,7 @@ import SimulatorLoading from "../components/SimulatorLoading";
 import type { Exam, Question } from "../data/types";
 import { useCompactScore } from "../hooks/useCompactScore";
 import { useExamSession } from "../hooks/useExamSession";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import { hasAuthorizedExamContent } from "../lib/content-policy";
 import { getSubjectBuildStats } from "../lib/content-stats";
 import {
@@ -40,7 +40,7 @@ import {
 } from "../lib/grading";
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
-import { formatPoints, roundPoints } from "../lib/points";
+import { roundPoints } from "../lib/points";
 import { playError, playSound } from "../lib/sound";
 import { startExamTour } from "../lib/tour";
 import { track } from "../lib/umami";
@@ -83,6 +83,7 @@ function ExamStartScreen({
 	onStart,
 	onRetry,
 }: ExamStartScreenProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const isAuthorized = hasAuthorizedExamContent(subject);
 	const simulationNote = isAuthorized
@@ -272,6 +273,7 @@ function ExamPlayerHeader({
 	scoreSummary,
 	submitDialogRef,
 }: ExamPlayerHeaderProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const isAuthorized = hasAuthorizedExamContent(subject);
 
@@ -477,6 +479,7 @@ function ExamScoreSummary({
 	passPoints,
 	compact,
 }: ExamScoreSummaryProps) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const statusClass =
 		pendingTextCount > 0
@@ -518,7 +521,7 @@ function ExamScoreSummary({
 					<p className="ml-auto text-lg font-bold whitespace-nowrap tabular-nums">
 						<AnimatedNumber
 							value={formatPoints(score)}
-							reserve={`-${Math.ceil(totalPoints)}.000`}
+							reserve={formatPoints(Math.ceil(totalPoints) + 0.88)}
 						/>
 						<span className="text-fg-muted mx-1 text-sm font-medium">/</span>
 						{formatPoints(totalPoints)}

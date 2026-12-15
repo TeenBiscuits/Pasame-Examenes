@@ -25,26 +25,6 @@ export const meta: SubjectMeta = {
 			icon: "⚡",
 		},
 		{
-			key: "segmentacion",
-			label: "Segmentación",
-			translations: {
-				gl: "Segmentación",
-				es: "Segmentación",
-				en: "Pipelining",
-			},
-			icon: "🔄",
-		},
-		{
-			key: "cache",
-			label: "Memoria caché",
-			translations: {
-				gl: "Memoria caché",
-				es: "Memoria caché",
-				en: "Cache Memory",
-			},
-			icon: "💾",
-		},
-		{
 			key: "memoria-virtual",
 			label: "Memoria virtual",
 			translations: {
@@ -74,6 +54,26 @@ export const meta: SubjectMeta = {
 			},
 			icon: "🗄️",
 		},
+		{
+			key: "segmentacion",
+			label: "Segmentación",
+			translations: {
+				gl: "Segmentación",
+				es: "Segmentación",
+				en: "Pipelining",
+			},
+			icon: "🔄",
+		},
+		{
+			key: "cache",
+			label: "Memoria caché",
+			translations: {
+				gl: "Memoria caché",
+				es: "Memoria caché",
+				en: "Cache Memory",
+			},
+			icon: "💾",
+		},
 	],
 	exams: [
 		{
@@ -88,6 +88,17 @@ export const meta: SubjectMeta = {
 			hasPdf: true,
 		},
 		{
+			id: "2025-07",
+			title: "Junio 2025",
+			translations: {
+				gl: "Xuño 2025",
+				es: "Junio 2025",
+				en: "June 2025",
+			},
+			durationMinutes: 180,
+			hasPdf: true,
+		},
+		{
 			id: "2025-01",
 			title: "Enero 2025",
 			translations: {
@@ -99,6 +110,17 @@ export const meta: SubjectMeta = {
 			hasPdf: true,
 		},
 		{
+			id: "2024-07",
+			title: "Junio 2024",
+			translations: {
+				gl: "Xuño 2024",
+				es: "Junio 2024",
+				en: "June 2024",
+			},
+			durationMinutes: 180,
+			hasPdf: true,
+		},
+		{
 			id: "2024-01",
 			title: "Enero 2024",
 			translations: {
@@ -107,6 +129,17 @@ export const meta: SubjectMeta = {
 				en: "January 2024",
 			},
 			durationMinutes: 90,
+			hasPdf: true,
+		},
+		{
+			id: "2023-07",
+			title: "Junio 2023",
+			translations: {
+				gl: "Xuño 2023",
+				es: "Junio 2023",
+				en: "June 2023",
+			},
+			durationMinutes: 180,
 			hasPdf: true,
 		},
 		{

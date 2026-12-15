@@ -32,7 +32,7 @@ import TopicCard from "../components/TopicCard";
 import { clearTopicProgress, getTopicProgress } from "../data/store";
 import type { SubjectMeta, Topic } from "../data/types";
 import { useExamSelection } from "../hooks/useExamSelection";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import { getExamType, hasAuthorizedExamContent } from "../lib/content-policy";
 import {
 	getSelectedSubjectBuildStats,
@@ -42,7 +42,6 @@ import {
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
 import { LangLink as Link } from "../lib/lang-link";
-import { formatPoints } from "../lib/points";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
@@ -534,6 +533,7 @@ function ExamCard({
 	exam: SubjectMeta["exams"][number];
 	stats: ExamQuestionStats | undefined;
 }) {
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const ExamIcon = examIcons[getExamType(subject, exam)];
 

@@ -125,7 +125,7 @@ export const en = {
 	practiceHome: {
 		title: "Practice by Topic",
 		subtitle:
-			"Choose a topic to practice. MC and matching questions are auto-graded; text and fill-in-the-blank questions are self-graded.",
+			"Choose a topic to practice. Multiple-choice, matching, and trace questions are auto-graded; text and fill-in-the-blank questions are self-graded.",
 	},
 	header: {
 		home: "Home",
@@ -411,7 +411,7 @@ export const en = {
 		points: "points",
 		pointsTotal: "points total",
 		allCorrect:
-			"Review your answers below. Green = correct answers. Only multiple-choice and matching questions are auto-graded; text and fill-in-the-blank questions are self-graded.",
+			"Review your answers below. Green = correct answers. Multiple-choice, matching, and trace questions are auto-graded; text and fill-in-the-blank questions are self-graded.",
 		previous: "Previous",
 		next: "Next",
 		clear: "Clear",
@@ -450,11 +450,11 @@ export const en = {
 		minutes: "minutes",
 		startExam: "Start Exam",
 		simulationNote:
-			"This simulation mirrors the real exam format. For open-ended and fill-in-the-blank questions, self-grade your answers against the model solutions shown after submission. MC and matching questions are auto-graded.",
+			"This simulation mirrors the real exam format. For open-ended and fill-in-the-blank questions, self-grade your answers against the model solutions shown after submission. Multiple-choice, matching, and trace questions are auto-graded.",
 		simulationScoringNote:
 			"Some real exams subtract points for an incorrect answer; this simulation does not take that into account.",
 		practiceNote:
-			"This timed practice uses an indicative structure for studying. For open-ended and fill-in-the-blank questions, self-grade your answers against the model solutions shown after submission. MC and matching questions are auto-graded.",
+			"This timed practice uses an indicative structure for studying. For open-ended and fill-in-the-blank questions, self-grade your answers against the model solutions shown after submission. Multiple-choice, matching, and trace questions are auto-graded.",
 		practiceScoringNote:
 			"Some real exams subtract points for an incorrect answer; this practice does not take that into account.",
 		submitted: "Exam Submitted.",
@@ -511,6 +511,7 @@ export const en = {
 			matching: "Matching (matching)",
 			fill: "Fill in the blanks (fill)",
 			"table-fill": "Fill in a table (table-fill)",
+			trace: "Trace",
 		},
 		repeated: "Repeated",
 	},

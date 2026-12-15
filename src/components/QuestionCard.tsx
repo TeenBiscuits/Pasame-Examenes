@@ -10,7 +10,7 @@ import {
 } from "reicon-react";
 import type { Picture } from "vite-imagetools";
 import type { Question, QuestionType } from "../data/types";
-import { useT } from "../i18n/hooks";
+import { useFormatPoints, useT } from "../i18n/hooks";
 import {
 	getPartSelfGradeKey,
 	getTextPartPoints,
@@ -19,8 +19,8 @@ import {
 } from "../lib/grading";
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { InlineMarkdown, Markdown } from "../lib/markdown";
-import { formatPoints } from "../lib/points";
 import { playError, playSuccess } from "../lib/sound";
+import { readTraceAnswer, traceCellMatches } from "../lib/trace";
 import { track } from "../lib/umami";
 
 function defaultLabel(index: number) {
@@ -598,6 +598,7 @@ function MultipleTextQuestion({
 	mode,
 }: QuestionCardProps) {
 	const [openParts, setOpenParts] = useState<Record<number, boolean>>({});
+	const formatPoints = useFormatPoints();
 	const t = useT();
 	const textStartedRef = useRef(false);
 	const parts = question.textParts || [];
@@ -1020,6 +1021,162 @@ function TableFillQuestion({
 	);
 }
 
+function TraceQuestion({
+	question,
+	onAnswer,
+	savedAnswer,
+	showResult,
+	subjectId,
+	topicKey,
+	examId,
+	mode,
+}: QuestionCardProps) {
+	const t = useT();
+	const answers = readTraceAnswer(savedAnswer);
+	let cellIndex = 0;
+
+	return (
+		<div className="space-y-4">
+			{question.traceTables?.map((table) => (
+				<section
+					key={table.rowHeader}
+					className="border-border focus-visible:ring-accent overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:outline-none"
+					aria-label={table.rowHeader}
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to scroll these wide tables, including after correction.
+					tabIndex={0}
+				>
+					<table className="divide-border min-w-full divide-y text-sm">
+						<thead className="bg-surface">
+							<tr>
+								<th
+									scope="col"
+									className="bg-surface sticky left-0 px-3 py-2 text-left"
+								>
+									{table.rowHeader}
+								</th>
+								{table.columns.map((column) => (
+									<th
+										key={column.label}
+										scope="col"
+										className="px-2 py-2 text-center whitespace-nowrap"
+									>
+										{column.label}
+									</th>
+								))}
+							</tr>
+						</thead>
+						<tbody className="divide-border bg-surface-alt divide-y">
+							{table.rows.map((row) =>
+								row.answers === undefined ? (
+									<tr key={row.label} className="bg-code">
+										<th
+											colSpan={table.columns.length + 1}
+											className="px-3 py-1 text-left font-mono text-sm"
+										>
+											{row.label}
+										</th>
+									</tr>
+								) : (
+									<tr key={row.label}>
+										<th
+											scope="row"
+											className="bg-surface-alt sticky left-0 z-10 max-w-24 px-3 py-2 text-left font-mono font-medium wrap-break-word sm:max-w-none sm:whitespace-nowrap"
+										>
+											{row.label}
+										</th>
+										{table.columns.map((column, columnIndex) => {
+											const index = cellIndex++;
+											const value = answers[index] ?? "";
+											const expected = row.answers?.[columnIndex] ?? "";
+											const incorrect =
+												!!showResult &&
+												!traceCellMatches(value, expected, column);
+											const change = (nextValue: string) => {
+												const next = [...answers];
+												next[index] = nextValue;
+												onAnswer(
+													question.id,
+													next.some((cell) => cell?.trim())
+														? JSON.stringify(next)
+														: "",
+												);
+												track("question_answer", {
+													questionId: question.id,
+													type: question.type,
+													subjectId,
+													topic: topicKey,
+													examId,
+													mode,
+												});
+											};
+											const inputProps = {
+												"aria-label": `${row.label}, ${column.label}`,
+												"aria-invalid": incorrect || undefined,
+												disabled: !!showResult,
+												value,
+												className: `focus-visible:ring-accent min-h-9 w-full rounded-md border px-1.5 font-mono text-base focus-visible:ring-2 focus-visible:outline-none sm:text-sm ${
+													incorrect
+														? "border-incorrect-border bg-incorrect-bg text-incorrect-fg"
+														: showResult && expected
+															? "border-correct-border bg-correct-bg text-correct-fg"
+															: "border-border bg-surface"
+												}`,
+											};
+											return (
+												<td
+													key={column.label}
+													className="px-1.5 py-1 text-center align-top"
+												>
+													{column.options ? (
+														<select
+															{...inputProps}
+															onChange={(event) => change(event.target.value)}
+														>
+															<option value="">—</option>
+															{column.options.map((option) => (
+																<option key={option} value={option}>
+																	{option}
+																</option>
+															))}
+														</select>
+													) : (
+														<input
+															{...inputProps}
+															autoComplete="off"
+															spellCheck={false}
+															size={7}
+															onChange={(event) => change(event.target.value)}
+														/>
+													)}
+													{incorrect && (
+														<span className="text-fg-muted block pt-1 text-xs">
+															{t.questionCard.modelSolution} {expected || "—"}
+														</span>
+													)}
+												</td>
+											);
+										})}
+									</tr>
+								),
+							)}
+						</tbody>
+					</table>
+				</section>
+			))}
+			{showResult && typeof question.correctAnswer === "string" && (
+				<DevelopmentDisclosure
+					development={question.correctAnswer}
+					questionId={question.id}
+					subjectId={subjectId}
+					topicKey={topicKey}
+					examId={examId}
+					mode={mode}
+				/>
+			)}
+		</div>
+	);
+}
+
 function MatchingQuestion({
 	question,
 	onAnswer,
@@ -1149,6 +1306,7 @@ function MatchingQuestion({
 export default function QuestionCard(props: QuestionCardProps) {
 	const questionProps = props;
 	const { question } = questionProps;
+	const formatPoints = useFormatPoints();
 	const t = useT();
 
 	return (
@@ -1223,6 +1381,7 @@ export default function QuestionCard(props: QuestionCardProps) {
 				{question.type === "table-fill" && (
 					<TableFillQuestion {...questionProps} />
 				)}
+				{question.type === "trace" && <TraceQuestion {...questionProps} />}
 				{question.type === "matching" && (
 					<MatchingQuestion
 						key={`match-${question.id}-${questionProps.savedAnswer || ""}`}

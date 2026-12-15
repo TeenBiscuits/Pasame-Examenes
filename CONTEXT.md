@@ -31,7 +31,7 @@ _Evitar_: Examen oficial, prueba oficial
 **Pregunta**: Unidad evaluable que pertenece a una asignatura, a un único examen o recopilatorio de origen y a un único tema, y que puede practicarse dentro de ese tema. Tiene una puntuación y puede tener una penalización propias. Dos preguntas parecidas de fuentes distintas siguen siendo preguntas diferentes.
 _Evitar_: Ítem, ejercicio, cuestión
 
-**Tipo de pregunta**: Forma en que una pregunta presenta la respuesta y determina cómo se corrige. Los tipos actuales son test, texto, texto con varias partes, emparejamiento, rellenar huecos y rellenar tablas.
+**Tipo de pregunta**: Forma en que una pregunta presenta la respuesta y determina cómo se corrige. Los tipos actuales son test, texto, texto con varias partes, emparejamiento, rellenar huecos, rellenar tablas y traza.
 _Evitar_: Formato de pregunta
 
 **Solución modelo**: Respuesta de referencia que explica o resuelve una pregunta y permite autoevaluar las respuestas abiertas.

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Trophy } from "reicon-react";
-import { formatPoints } from "../lib/points";
+import { useFormatPoints } from "../i18n/hooks";
 import AnimatedNumber from "./AnimatedNumber";
 
 interface ScoreProgressProps {
@@ -22,6 +22,7 @@ export default function ScoreProgress({
 	submitted,
 	children,
 }: ScoreProgressProps) {
+	const formatPoints = useFormatPoints();
 	const progress =
 		totalPoints > 0 ? Math.min(1, Math.max(0, score / totalPoints)) : 0;
 	const potentialProgress =

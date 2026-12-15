@@ -23,6 +23,62 @@ Como almacenamiento secundario tiene un conjunto de discos SSD de 2 TiB cada uno
 
 El procesador, la memoria principal y el almacenamiento secundario están conectados a través de un bus multiplexado síncrono de 64 bits a 1 GHz.`;
 
+const recoveryPipeline = [
+	"1  addi $t4, $0, 10",
+	"2  lw $a1, 0($a0)",
+	"3  add $t0, $a1, $t4",
+	"4  sw $t0, 0($a0)",
+	"5  addi $t4, $t4, -1",
+	"6  addi $a0, $a0, 4",
+	"7  bne $t4, $0, Loop",
+	"8  sw $t0, 0($a0)",
+];
+
+const recoveryPipelineContext = `El código se ejecuta en el procesador segmentado de cinco etapas: IF, ID, EX, MEM y WB. Los saltos se deciden en ID con predicción fija de salto no efectivo. La unidad de detección de riesgos está en ID y la de anticipación en EX. La unidad segmentada de suma en punto flotante necesita tres ciclos por operación. MEM y WB solo gestionan una instrucción por ciclo.`;
+
+const recoveryCacheContext = `Un computador tiene 256 KiB de memoria principal y una caché de correspondencia directa de 1024 B con líneas de 4 B. Usa post-escritura (*write-back*) y ubicar en escritura (*write-allocate*). La caché empieza vacía. La matriz A se almacena por filas desde 0x06000 y cada entero ocupa 4 B. Las variables escalares se guardan en registros.
+
+\`\`\`c
+int i, j, A[7][1024];
+for (i = 1; i <= 2; i++)
+    for (j = 1; j <= 2; j++)
+        A[j][i] = A[0][1024 - j];
+\`\`\``;
+
+const june2024Instructions = [
+	"1  addi $s0, $0, 4",
+	"2  lwc1 $f1, 0($a1)",
+	"3  add.s $f2, $f1, $f2",
+	"4  addi $a1, $a1, 4",
+	"5  addi $s0, $s0, -1",
+	"6  bne $s0, $0, Loop",
+	"7  swc1 $f2, 0($a2)",
+];
+
+const june2024PipelineContext =
+	"El código se ejecuta en un procesador segmentado de cinco etapas: IF, ID, EX, MEM y WB. Los saltos se deciden en ID con predicción fija de salto no efectivo. La detección de riesgos está en ID y la anticipación en EX. La unidad de suma en punto flotante está segmentada en tres ciclos. MEM y WB solo gestionan una instrucción por ciclo.";
+
+const june2024CacheContext = [
+	"Un computador tiene 1 MiB de memoria principal y una caché de 512 B asociativa por conjuntos de dos vías, con líneas de 16 bytes y reemplazo LRU. Usa post-escritura (*write-back*) y ubicar en escritura (*write-allocate*). La caché empieza vacía. La matriz A se almacena por filas a partir de 0x0A000. Cada entero ocupa 4 bytes. Las variables escalares se guardan en registros de la CPU.",
+	"",
+	"```c",
+	"int i, j, A[32][64];",
+	"for (i = 0; i < 2; i++)",
+	"    for (j = 0; j < 2; j++)",
+	"        A[j + 1][i * 2] = A[j][0];",
+	"```",
+].join("\n");
+
+const june2023CacheContext = `Un sistema con 1 MiB de memoria principal incluye una caché L1 de 32 KiB, asociativa por conjuntos de 2 vías, con líneas de 16 B. El sistema de memoria sigue una política de postescritura. Con la caché inicialmente vacía, se ejecuta el siguiente código:
+
+\`\`\`c
+int i, A[256], B[128];
+for (i = 0; i < 4; i++)
+    B[i] = A[i+1] + A[i+128];
+\`\`\`
+
+El vector A se almacena desde 0x0A000 y B se almacena inmediatamente después de A. El resto de variables no provoca accesos a la caché. Cada elemento de tipo int ocupa exactamente 4 B.`;
+
 export const questions: Question[] = [
 	// ================================================================
 	// Examen Enero 2026 (2026-01)
@@ -288,6 +344,336 @@ $$(16 \\text{ transacciones} \\times 100 \\text{ ciclos/tr} + 15 \\times 40) \\t
 	},
 
 	// ================================================================
+	// Examen Junio 2025 (2025-07)
+	// ================================================================
+
+	{
+		id: "2025-07_q1",
+		examId: "2025-07",
+		topic: "rendimiento",
+		type: "multiple-text",
+		points: 0.75,
+		question:
+			"Un programa ejecuta $10^9$ instrucciones. El 60 % son operaciones en punto flotante que tardan 10 ciclos cada una. Las restantes tardan 5 ciclos. S1 y S2 implementan el mismo repertorio. S1 es multiciclo y funciona a 2 GHz. S2 es segmentado, funciona a 500 MHz y tarda 3 s en ejecutar el programa.",
+		textParts: [
+			{ text: "Calcula el CPI de S1 y S2 para este programa." },
+			{ text: "Calcula el rendimiento de S1 según la métrica FLOPS." },
+			{
+				text: "Usa la ley de Amdahl para determinar en qué proporción habría que mejorar la unidad de punto flotante de S1 para igualar el tiempo de S2.",
+			},
+		],
+		correctAnswer: [
+			"S1 tiene un CPI medio de $0.6 × 10 + 0.4 × 5 = 8$. S2 ejecuta $3 × 500 × 10^6$ ciclos para $10^9$ instrucciones, por lo que su CPI es **1,5**.",
+			"S1 tarda $8 × 10^9 / (2 × 10^9) = 4$ s. Contando un FLOP por instrucción de punto flotante, su rendimiento es $0.6 × 10^9 / 4 = 150$ MFLOPS.",
+			"S1 dedica 6 de cada 8 ciclos a punto flotante. Hay que pasar de 4 s a 3 s. De $3/4 = 1/4 + (3/4)/x$ se obtiene **$x = 1.5$**, una mejora del 50 % en la unidad.",
+		],
+	},
+	{
+		id: "2025-07_q2",
+		examId: "2025-07",
+		topic: "memoria-virtual",
+		type: "multiple-text",
+		points: 2,
+		question:
+			"Un computador utiliza memoria virtual paginada en dos niveles. Tiene 32 KiB de memoria principal, 1 MiB de memoria virtual y 128 páginas físicas. Cada tabla ocupa exactamente una página física. Cada entrada comienza con un bit de residencia, seguido de un bit de modificación, 23 bits de protección y control y el número de página física.",
+		textParts: [
+			{
+				text: "Indica los campos y sus valores en hexadecimal para la dirección virtual `0x5D392` y la dirección física `0x72B4`.",
+			},
+			{
+				text: "Calcula cuánto ocuparían todas las tablas de nivel 2 de un proceso.",
+			},
+			{
+				text: `Traduce las direcciones virtuales de la tabla. Si alguna no se puede traducir, justifica el motivo. Los valores están en hexadecimal.
+
+| DV | Entrada TP1 | Entrada TP2 |
+| --- | --- | --- |
+| 905D7 | 8341 1C00 | 6529 AC32 |
+| 72A42 | 9B21 6B30 | C2A8 04A5 |
+| C3B12 | D281 6A03 | 8A21 BC52 |`,
+			},
+			{
+				text: "Determina la dirección de la entrada de TP2 para la primera dirección del apartado anterior, `0x905D7`.",
+			},
+			{
+				text: "Con 256 KiB de memoria virtual y un proceso que utiliza todo el espacio virtual, la dirección se divide en 10 bits de página virtual y 8 de desplazamiento. Determina la partición más eficiente de los 10 bits de página virtual entre ambos niveles.",
+			},
+		],
+		correctAnswer: [
+			"Las páginas tienen 256 B. Cada entrada ocupa 32 bits ($1+1+23+7$), así que cada tabla tiene 64 entradas. La dirección virtual se divide en **6/6/8 bits** (PV1/PV2/desplazamiento): `0x17 / 0x13 / 0x92`. La física se divide en **7/8 bits** (PF/desplazamiento): `0x72 / 0xB4`.",
+			"Hay hasta 64 tablas de nivel 2, una por cada entrada de TP1. Ocupan $64 × 256$ B, es decir, **16 KiB**.",
+			"La primera dirección no se puede traducir porque la entrada de TP2 tiene el bit de residencia a 0. En las otras dos se toman los 7 bits bajos de TP2 y se añade el desplazamiento de la dirección virtual. Los resultados son **`0x2542`** y **`0x5212`**, respectivamente.",
+			"TP1 sitúa TP2 en la página física 0. El índice de TP2 es 5 y cada entrada ocupa 4 B: $0 + 5 × 4$ = **`0x0014`**.",
+			"La partición es **4 bits para PV1 y 6 para PV2**. Así se llenan las 64 entradas de cada TP2 y se requieren solo 16 tablas de segundo nivel.",
+		],
+	},
+	{
+		id: "2025-07_q3",
+		examId: "2025-07",
+		topic: "raid",
+		type: "text",
+		points: 0.5,
+		question:
+			"Queremos montar un RAID con capacidad neta de 10 TiB usando discos de 2 TiB. Razona qué capacidad total tendría con RAID 5 y con RAID 6. Indica dos características comunes y una diferencia entre ambas configuraciones.",
+		correctAnswer:
+			"Se necesitan cinco discos equivalentes para datos. RAID 5 añade un disco equivalente de redundancia y suma **12 TiB**. RAID 6 añade dos y suma **14 TiB**. Ambos dividen los datos en tiras y distribuyen la redundancia entre los discos. RAID 5 tolera la pérdida de un disco y RAID 6 la pérdida simultánea de dos.",
+	},
+	{
+		id: "2025-07_q4",
+		examId: "2025-07",
+		topic: "buses",
+		type: "text",
+		points: 0.75,
+		question: `Un bus síncrono de 128 bits a 1 GHz conecta la memoria principal con el almacenamiento secundario. Las páginas son de 1 KiB. La DMA lee una página en una sola transacción, en bloques del ancho del bus. Lee el primer bloque en 300 ns y cada uno de los demás en 10 ns.
+
+Enviar la dirección al controlador y transferir un bloque requieren un ciclo cada uno. La transferencia de un bloque puede solaparse con la lectura del siguiente. Al terminar, la CPU atiende la interrupción de la DMA con una rutina de 17 instrucciones de 4 ciclos cada una. La CPU funciona a 1 GHz.
+
+Calcula la latencia y el ancho de banda de la lectura de una página.`,
+		correctAnswer:
+			"Cada ciclo dura 1 ns y cada bloque ocupa 16 B. Se leen 64 bloques. El coste es $1+300+63 × 10+1+17 × 4 = 1000$ ns, incluyendo la dirección, la última transferencia y la rutina. El ancho de banda es $1024$ B por microsegundo, **1,024 GB/s** (aproximadamente 1 GB/s).",
+	},
+	{
+		id: "2025-07_q5a",
+		examId: "2025-07",
+		topic: "segmentacion",
+		type: "trace",
+		points: 0.5,
+		question: `${recoveryPipelineContext}
+
+Completa el diagrama multiciclo de la primera iteración. Deja vacías las celdas que no se usan, marca con \`IF*\` o \`ID*\` las etapas repetidas por un bloqueo y con \`nop\` la instrucción anulada. En la segunda tabla, indica los números de instrucción de cada anticipación por orden de consumo de los datos.`,
+		traceTables: [
+			{
+				rowHeader: "Instrucción / ciclo",
+				columns: Array.from({ length: 15 }, (_, index) => ({
+					label: String(index + 1),
+					options: ["IF", "ID", "EX", "MEM", "WB", "IF*", "ID*", "nop"],
+				})),
+				rows: [
+					{
+						label: recoveryPipeline[0],
+						answers: ["IF", "ID", "EX", "MEM", "WB"],
+					},
+					{ label: "Loop:" },
+					{
+						label: recoveryPipeline[1],
+						answers: ["", "IF", "ID", "EX", "MEM", "WB"],
+					},
+					{
+						label: recoveryPipeline[2],
+						answers: ["", "", "IF", "ID", "ID*", "EX", "MEM", "WB"],
+					},
+					{
+						label: recoveryPipeline[3],
+						answers: ["", "", "", "IF", "ID", "ID*", "EX", "MEM", "WB"],
+					},
+					{
+						label: recoveryPipeline[4],
+						answers: ["", "", "", "", "", "IF", "ID", "EX", "MEM", "WB"],
+					},
+					{
+						label: recoveryPipeline[5],
+						answers: ["", "", "", "", "", "", "IF", "ID", "EX", "MEM", "WB"],
+					},
+					{
+						label: recoveryPipeline[6],
+						answers: [
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"IF",
+							"ID",
+							"ID*",
+							"EX",
+							"MEM",
+							"WB",
+						],
+					},
+					{
+						label: recoveryPipeline[7],
+						answers: ["", "", "", "", "", "", "", "", "IF", "IF*", "nop"],
+					},
+				],
+				weight: 4,
+			},
+			{
+				rowHeader: "Anticipación",
+				columns: [
+					{ label: "Instrucción origen" },
+					{ label: "Instrucción destino" },
+					{ label: "Registro (con $)" },
+				],
+				rows: [
+					{ label: "1", answers: ["2", "3", "$a1"] },
+					{ label: "2", answers: ["3", "4", "$t0"] },
+					{ label: "3", answers: ["5", "7", "$t4"] },
+				],
+			},
+		],
+		correctAnswer:
+			"El resultado de la carga (2) llega al final de MEM en el ciclo 5 y se anticipa a EX de la suma (3) en el ciclo 6. La suma anticipa `$t0` al almacenamiento (4). El salto (7) necesita el nuevo `$t4` de la instrucción 5 y se resuelve en ID en el ciclo 10. Como el salto se toma, se anula la instrucción 8 que se había buscado por predicción.",
+	},
+	{
+		id: "2025-07_q5bf",
+		examId: "2025-07",
+		topic: "segmentacion",
+		type: "multiple-text",
+		points: 1.5,
+		question:
+			recoveryPipelineContext +
+			"\n\n```asm\n" +
+			recoveryPipeline[0] +
+			"\nLoop:\n" +
+			recoveryPipeline.slice(1).join("\n") +
+			"\n```",
+		textParts: [
+			{
+				label: "b)",
+				points: 0.25,
+				text: "Indica dos dependencias verdaderas y una antidependencia en el cuerpo del bucle.",
+			},
+			{
+				label: "c)",
+				points: 0.25,
+				text: "¿Cuáles de esas dependencias generan un riesgo? ¿De qué tipo?",
+			},
+			{
+				label: "d)",
+				points: 0.25,
+				text: "Discute si, con salto retardado, se puede eliminar la instrucción 4 y obtener los mismos valores del array recorrido por `$a0`, desplazados una posición.",
+			},
+			{
+				label: "e)",
+				points: 0.25,
+				text: "Calcula la tasa de aciertos con predicción fija de salto no efectivo, con predictor de un bit y con predictor de dos bits. En los predictores dinámicos se parte del estado no efectivo (fuertemente no efectivo en el de dos bits).",
+			},
+			{
+				label: "f)",
+				points: 0.5,
+				text: "Razona cuáles de estas señales están activas en alguna etapa durante el ciclo 8: MemRead, MemWrite, RegWrite, Mem2Reg, Branch, IF flush.",
+			},
+		],
+		correctAnswer: [
+			"Dependencias verdaderas: **2 → 3** por `$a1` y **3 → 4** por `$t0`. Antidependencia: **3 → 5** por `$t4`.",
+			"La dependencia 2 → 3 causa un riesgo RAW de carga y uso que exige un bloqueo antes de anticipar el dato a EX. La dependencia 3 → 4 se resuelve por anticipación. La antidependencia 3 → 5 no causa un riesgo WAR en este procesador en orden.",
+			"Es falso. La instrucción 8 en la ranura de retardo sobrescribiría en cada iteración la posición que leerá la instrucción 2 en la siguiente. Esto cambia los operandos del cálculo y, por tanto, los resultados.",
+			"El salto se toma nueve veces y no se toma la décima. La predicción fija acierta **1/10**. El predictor de un bit falla la primera y la última vez, así que acierta **8/10**. El de dos bits, desde el estado fuertemente no efectivo, falla las dos primeras y la última, con **7/10**.",
+			"En el ciclo 8, `add` está en WB y activa **RegWrite**, y `sw` está en MEM y activa **MemWrite**. Las demás señales de la lista están inactivas.",
+		],
+	},
+	{
+		id: "2025-07_q6ab",
+		examId: "2025-07",
+		topic: "cache",
+		type: "multiple-text",
+		points: 4 / 7,
+		question: recoveryCacheContext,
+		textParts: [
+			{
+				points: 2 / 7,
+				text: "Calcula la dirección de A[j][i] en función de j e i. Expresa los coeficientes en hexadecimal.",
+			},
+			{
+				points: 2 / 7,
+				text: "Indica la partición en campos de una dirección física desde el punto de vista de la caché.",
+			},
+		],
+		correctAnswer: [
+			"Cada fila ocupa $1024 × 4 = 4096$ B. La dirección es **`0x06000 + 0x1000 × j + 0x4 × i`**.",
+			"Hay 18 bits de dirección física. Una línea de 4 B usa 2 bits de desplazamiento. Las 256 líneas de la caché directa usan 8 bits de índice. Quedan **8 bits de etiqueta, 8 de índice y 2 de desplazamiento**.",
+		],
+	},
+	{
+		id: "2025-07_q6c",
+		examId: "2025-07",
+		topic: "cache",
+		type: "trace",
+		points: 4 / 7,
+		question:
+			recoveryCacheContext +
+			"\n\n**c)** Registra cada acceso en orden. Escribe la dirección, la etiqueta y el índice en hexadecimal. Indica el resultado, el tipo de fallo cuando corresponda y si se escribe en memoria principal.",
+		traceTables: [
+			{
+				rowHeader: "Acceso",
+				columns: [
+					{ label: "Dirección", format: "hex" },
+					{ label: "Etiqueta", format: "hex" },
+					{ label: "Índice", format: "hex" },
+					{ label: "Resultado", options: ["Acierto", "Fallo"] },
+					{
+						label: "Tipo de fallo",
+						options: ["Forzoso", "Conflicto", "Capacidad"],
+					},
+					{ label: "Escritura en MP", options: ["Sí", "No"] },
+				],
+				rows: [
+					{
+						label: "1",
+						answers: ["06FFC", "1B", "FF", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "2",
+						answers: ["07004", "1C", "01", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "3",
+						answers: ["06FF8", "1B", "FE", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "4",
+						answers: ["08004", "20", "01", "Fallo", "Forzoso", "Sí"],
+					},
+					{ label: "5", answers: ["06FFC", "1B", "FF", "Acierto", "", "No"] },
+					{
+						label: "6",
+						answers: ["07008", "1C", "02", "Fallo", "Forzoso", "No"],
+					},
+					{ label: "7", answers: ["06FF8", "1B", "FE", "Acierto", "", "No"] },
+					{
+						label: "8",
+						answers: ["08008", "20", "02", "Fallo", "Forzoso", "Sí"],
+					},
+				],
+			},
+		],
+		correctAnswer:
+			"Cada vuelta del bucle interior lee primero A[0][1024 − j] y escribe después A[j][i]. Las dos lecturas de la segunda vuelta exterior aciertan porque sus bloques siguen en FF y FE. Los seis fallos ocurren en el primer acceso al bloque. Los accesos 4 y 8 reemplazan líneas modificadas y provocan una escritura a memoria principal.",
+	},
+	{
+		id: "2025-07_q6de",
+		examId: "2025-07",
+		topic: "cache",
+		type: "multiple-text",
+		points: 6 / 7,
+		question: recoveryCacheContext,
+		textParts: [
+			{
+				label: "d)",
+				points: 2 / 7,
+				text: "Si el tiempo medio de acceso a memoria fue de 43 ciclos y el tiempo de acierto es de 1 ciclo, calcula el tiempo de acceso a memoria principal.",
+			},
+			{
+				label: "e.i)",
+				points: 2 / 7,
+				text: "Discute si se podría solapar la comprobación de la etiqueta con la transmisión de los datos en esta caché.",
+			},
+			{
+				label: "e.ii)",
+				points: 2 / 7,
+				text: "Discute si solo los fallos de conflicto pueden provocar escrituras en memoria principal.",
+			},
+		],
+		correctAnswer: [
+			"La tasa de fallos es $6/8$. Con el modelo de la solución, $43 = 1 + (6/8) × T_{MP}$. El tiempo resulta **56 ciclos**.",
+			"Sí. En correspondencia directa, el índice selecciona una sola línea. Se pueden leer los datos y comprobar la etiqueta a la vez, y usar los datos si hay acierto.",
+			"No. Cualquier fallo que reemplace una línea modificada provoca una escritura. En este ejercicio ocurre incluso en dos fallos forzosos.",
+		],
+	},
+
+	// ================================================================
 	// Examen Enero 2025 (2025-01)
 	// ================================================================
 
@@ -469,6 +855,418 @@ $$1+8+3\times3+2=20\ \mathrm{ciclos/transacción}$$
 			"RAID 1+0 almacena los datos por duplicado, así que para obtener 5 TiB netos hacen falta 10 discos de 1 TiB. En RAID 6 la doble paridad ocupa el equivalente a dos discos. La capacidad neta es **(10 − 2) × 1 TiB = 8 TiB**.",
 			"Por ejemplo, los SSD ofrecen **mayor velocidad de transferencia** y **menor latencia de acceso**. También se aceptan otras ventajas como el menor consumo energético, el funcionamiento silencioso o el menor peso.",
 		],
+	},
+
+	// ================================================================
+	// Examen Junio 2024 (2024-07)
+	// ================================================================
+
+	{
+		id: "2024-07_q1a",
+		examId: "2024-07",
+		topic: "segmentacion",
+		type: "trace",
+		points: 0.4,
+		question:
+			june2024PipelineContext +
+			"\n\n**a)** Completa el diagrama multiciclo para la primera iteración. A1, A2 y A3 son las etapas de la suma segmentada. Usa «Bloqueo» cuando la instrucción se detenga y «nop» si se anula. Deja vacías las demás celdas que no se usan. Indica también la anticipación que permite ejecutar la suma.",
+		traceTables: [
+			{
+				rowHeader: "Instrucción / ciclo",
+				columns: Array.from({ length: 16 }, (_, index) => ({
+					label: String(index + 1),
+					options: [
+						"IF",
+						"ID",
+						"EX",
+						"MEM",
+						"WB",
+						"A1",
+						"A2",
+						"A3",
+						"Bloqueo",
+						"nop",
+					],
+				})),
+				rows: [
+					{
+						label: june2024Instructions[0],
+						answers: ["IF", "ID", "EX", "MEM", "WB"],
+					},
+					{ label: "Loop:" },
+					{
+						label: june2024Instructions[1],
+						answers: ["", "IF", "ID", "EX", "MEM", "WB"],
+					},
+					{
+						label: june2024Instructions[2],
+						answers: [
+							"",
+							"",
+							"IF",
+							"ID",
+							"Bloqueo",
+							"A1",
+							"A2",
+							"A3",
+							"MEM",
+							"WB",
+						],
+					},
+					{
+						label: june2024Instructions[3],
+						answers: ["", "", "", "IF", "Bloqueo", "ID", "EX", "MEM", "WB"],
+					},
+					{
+						label: june2024Instructions[4],
+						answers: [
+							"",
+							"",
+							"",
+							"",
+							"",
+							"IF",
+							"ID",
+							"Bloqueo",
+							"EX",
+							"MEM",
+							"WB",
+						],
+					},
+					{
+						label: june2024Instructions[5],
+						answers: [
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"IF",
+							"Bloqueo",
+							"ID",
+							"Bloqueo",
+							"Bloqueo",
+							"EX",
+							"MEM",
+							"WB",
+						],
+					},
+					{
+						label: june2024Instructions[6],
+						answers: [
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"IF",
+							"Bloqueo",
+							"Bloqueo",
+							"ID",
+							"nop",
+						],
+					},
+				],
+				weight: 4,
+			},
+			{
+				rowHeader: "Anticipación",
+				columns: [
+					{ label: "Instrucción origen" },
+					{ label: "Instrucción destino" },
+					{ label: "Registro (con $)" },
+				],
+				rows: [{ label: "Carga → suma", answers: ["2", "3", "$f1"] }],
+			},
+		],
+		correctAnswer:
+			"El dato de la carga 2 llega al final de MEM en el ciclo 5. La suma 3 se bloquea ese ciclo y recibe el dato al comenzar A1 en el ciclo 6. La suma reserva MEM y WB para los ciclos 9 y 10, por lo que la instrucción 5 se retrasa un ciclo. El salto espera el nuevo valor de `$s0`. La instrucción 7, buscada como si el salto no se tomara, se anula en el ciclo 13, cuando se busca la primera instrucción del bucle de la siguiente iteración.",
+	},
+	{
+		id: "2024-07_q1bf",
+		examId: "2024-07",
+		topic: "segmentacion",
+		type: "multiple-text",
+		points: 1.6,
+		question: [
+			june2024PipelineContext,
+			"",
+			"```asm",
+			june2024Instructions[0],
+			"Loop:",
+			...june2024Instructions.slice(1),
+			"```",
+		].join("\n"),
+		textParts: [
+			{
+				label: "b)",
+				points: 0.3,
+				text: "Indica dos dependencias verdaderas y una antidependencia dentro del bucle.",
+			},
+			{
+				label: "c)",
+				points: 0.2,
+				text: "Identifica un riesgo estructural y un riesgo de control en el diagrama multiciclo.",
+			},
+			{
+				label: "d)",
+				points: 0.3,
+				text: "Si el procesador emplease un predictor dinámico de saltos de un bit, razona cuántas veces se predeciría correctamente el salto.",
+			},
+			{
+				label: "e)",
+				points: 0.3,
+				text: "Si el procesador emplease salto retardado, razona si podría usarse la instrucción 5 (addi $s0, $s0, -1) para rellenar el hueco de retardo.",
+			},
+			{
+				label: "f)",
+				points: 0.5,
+				text: "Razona cuáles de estas señales están activas en alguna etapa durante el quinto ciclo: MemRead, MemWrite, RegWrite, Mem2Reg, Branch, IF flush.",
+			},
+		],
+		correctAnswer: [
+			"Dependencias verdaderas: 2 → 3 por `$f1` y 5 → 6 por `$s0`. La instrucción 2 lee `$a1` antes de que la 4 lo sobrescriba, lo que constituye una antidependencia 2 → 4.",
+			"La instrucción 5 se bloquea en el ciclo 8 para evitar coincidir con la suma 3 en MEM (ciclo 9) y WB (ciclo 10). Ese es un riesgo estructural. La instrucción 7 se anula en el ciclo 13 porque la predicción de salto no tomado fue incorrecta. Ese es un riesgo de control.",
+			"Los resultados reales son tomado, tomado, tomado y no tomado. Si el predictor empieza en no tomado, la secuencia es fallo, acierto, acierto y fallo (**2 aciertos**). Si empieza en tomado, acierta las tres primeras veces (**3 aciertos**).",
+			"Puede colocarse el decremento en el hueco de retardo si se compensa que el salto compruebe el contador antes de decrementar. Por ejemplo, inicializar `$s0` a 3, quitar el decremento del cuerpo y colocarlo inmediatamente después del salto conserva las cuatro iteraciones. El hueco se ejecuta incluso cuando el salto no se toma, así que el contador termina en −1. Si hace falta conservar su valor final original, se debe restablecer a 0 tras el bucle.",
+			"En el ciclo 5, la primera `addi` está en WB y activa **RegWrite**. La carga `lwc1` está en MEM y activa **MemRead**. Las demás señales de la lista están inactivas en las etapas que las usan.",
+		],
+	},
+	{
+		id: "2024-07_q2ab",
+		examId: "2024-07",
+		topic: "cache",
+		type: "multiple-text",
+		points: 4 / 7,
+		question: june2024CacheContext,
+		textParts: [
+			{
+				label: "a)",
+				points: 2 / 7,
+				text: "Calcula la dirección de memoria de A[i][j] en función de i y j.",
+			},
+			{
+				label: "b)",
+				points: 2 / 7,
+				text: "Indica los campos en los que se divide una dirección física desde el punto de vista de la caché.",
+			},
+		],
+		correctAnswer: [
+			"Cada fila ocupa $64 × 4 = 256$ bytes. La dirección es **`0x0A000 + 0x100 × i + 0x4 × j`**.",
+			"Una dirección física tiene 20 bits. Cada línea mide 16 bytes, así que necesita 4 bits de desplazamiento. Hay $512/(16 × 2)=16$ conjuntos, que necesitan 4 bits de índice. Los **12 bits restantes** forman la etiqueta.",
+		],
+	},
+	{
+		id: "2024-07_q2c",
+		examId: "2024-07",
+		topic: "cache",
+		type: "trace",
+		points: 4 / 7,
+		question:
+			june2024CacheContext +
+			"\n\n**c)** Registra cada acceso en orden. Escribe la dirección, la etiqueta y el índice en hexadecimal. Indica si es un acierto o un fallo, el tipo de fallo cuando corresponda y si se escribe en memoria principal (MP).",
+		traceTables: [
+			{
+				rowHeader: "Acceso",
+				columns: [
+					{ label: "Dirección", format: "hex" },
+					{ label: "Etiqueta", format: "hex" },
+					{ label: "Índice", format: "hex" },
+					{ label: "Resultado", options: ["Acierto", "Fallo"] },
+					{
+						label: "Tipo de fallo",
+						options: ["Forzoso", "Conflicto", "Capacidad"],
+					},
+					{ label: "Escritura en MP", options: ["Sí", "No"] },
+				],
+				rows: [
+					{
+						label: "1",
+						answers: ["0A000", "0A0", "0", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "2",
+						answers: ["0A100", "0A1", "0", "Fallo", "Forzoso", "No"],
+					},
+					{ label: "3", answers: ["0A100", "0A1", "0", "Acierto", "", "No"] },
+					{
+						label: "4",
+						answers: ["0A200", "0A2", "0", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "5",
+						answers: ["0A000", "0A0", "0", "Fallo", "Conflicto", "Sí"],
+					},
+					{
+						label: "6",
+						answers: ["0A108", "0A1", "0", "Fallo", "Conflicto", "Sí"],
+					},
+					{ label: "7", answers: ["0A100", "0A1", "0", "Acierto", "", "No"] },
+					{
+						label: "8",
+						answers: ["0A208", "0A2", "0", "Fallo", "Conflicto", "No"],
+					},
+				],
+			},
+		],
+		correctAnswer:
+			"Los tres bloques compiten por las dos vías del conjunto 0. Los fallos iniciales cargan bloques nuevos. El cuarto acceso expulsa la línea limpia 0A0. Los accesos 5 y 6 expulsan, respectivamente, 0A1 y 0A2, que se habían modificado y deben escribirse en memoria principal. El último acceso expulsa 0A0, que sigue limpia.",
+	},
+	{
+		id: "2024-07_q2de",
+		examId: "2024-07",
+		topic: "cache",
+		type: "multiple-text",
+		points: 6 / 7,
+		question: june2024CacheContext,
+		textParts: [
+			{
+				label: "d)",
+				points: 2 / 7,
+				text: "Si el tiempo medio de acceso a memoria fue de 43 ciclos y un acierto dura un ciclo, calcula el tiempo de acceso a memoria principal.",
+			},
+			{
+				label: "e.i)",
+				points: 4 / 21,
+				text: "Discute si una caché víctima reduce la tasa de fallos y, por tanto, el tiempo medio de acceso a memoria.",
+			},
+			{
+				label: "e.ii)",
+				points: 4 / 21,
+				text: "Discute si, al añadir una caché L2 de doble capacidad que la L1 y con sus demás parámetros idénticos, ningún fallo de esta traza provocaría una escritura a memoria principal.",
+			},
+			{
+				label: "e.iii)",
+				points: 4 / 21,
+				text: "Discute si desaparecerían los fallos de conflicto al aplicar una política de escritura directa (write-through).",
+			},
+		],
+		correctAnswer: [
+			"Hay seis fallos y dos aciertos. Con el modelo de la solución, $43 = 1 + (6/8) × T_{MP}$. El tiempo de acceso a memoria principal es **56 ciclos**.",
+			"La tasa de fallos de L1 se mantiene. Si la caché víctima conserva la línea expulsada, un fallo en L1 puede resolverse sin consultar memoria principal. Esto reduce la tasa de fallos del conjunto L1 más caché víctima y puede reducir el tiempo medio de acceso.",
+			"Es cierto para esta traza. L2 tiene 32 conjuntos y un bit adicional de índice. El bloque de 0x0A100 cae en el conjunto 0x10, mientras que los de 0x0A000 y 0x0A200 caen en el conjunto 0. Ese reparto permite mantener los tres bloques en L2. Las escrituras debidas a reemplazos en L1 se atienden en L2.",
+			"Es falso. La escritura directa decide dónde se propaga una escritura, mientras que ubicar en escritura decide si un fallo de escritura trae el bloque a caché. Si se mantiene la ubicación en escritura, las tres líneas siguen compitiendo por dos vías.",
+		],
+	},
+	{
+		id: "2024-07_q3",
+		examId: "2024-07",
+		topic: "rendimiento",
+		type: "multiple-text",
+		points: 0.75,
+		question:
+			"Un programa ejecuta $10^9$ instrucciones en 1,4 segundos y solo involucra los subsistemas de CPU y E/S. El 30 % de las instrucciones son sumas en doble precisión de cuatro ciclos cada una. El 10 % corresponde a E/S y tarda diez ciclos por instrucción de media. Las operaciones enteras restantes tardan un ciclo cada una.",
+		textParts: [
+			{ text: "Calcula el CPI." },
+			{ text: "Calcula el rendimiento en FLOPS." },
+			{ text: "Calcula la frecuencia de reloj." },
+			{
+				text: "La segunda versión de la máquina acelera 2,5 veces las operaciones de E/S y mantiene igual el resto. ¿Cuánto más rápido se ejecuta el programa?",
+			},
+			{
+				text: "Como parte de un benchmark SPEC, se han medido tres tiempos: 1,3, 1,1 y 1,6 segundos. La máquina de referencia tardó 24 segundos. Calcula el ratio SPEC individual.",
+			},
+		],
+		correctAnswer: [
+			"El CPI ponderado es $0.30 × 4 + 0.10 × 10 + 0.60 × 1 = 2.8$ ciclos por instrucción.",
+			"El programa realiza $0.30 × 10^9$ sumas en 1,4 segundos. Su rendimiento es **214 MFLOPS** aproximadamente.",
+			"Se ejecutan $2.8 × 10^9$ ciclos en 1,4 s, así que la frecuencia es **2 GHz**.",
+			"El tiempo de E/S baja de diez a cuatro ciclos efectivos por instrucción de E/S. Con la misma frecuencia, el CPI pasa de 2,8 a 2,2. El programa se ejecuta **1,27 veces más rápido**.",
+			"Se usa la mediana de las tres mediciones, 1,3 s. El ratio individual es $24 / 1.3 ≈ 18.46$.",
+		],
+	},
+	{
+		id: "2024-07_q4",
+		examId: "2024-07",
+		topic: "memoria-virtual",
+		type: "multiple-text",
+		points: 2,
+		question:
+			"Un computador con 1 GiB de memoria principal utiliza memoria virtual paginada con traducción en dos niveles. Las páginas miden 4 KiB y cada tabla de páginas ocupa una página física. Cada entrada comienza con un bit de residencia, seguido de un bit de modificación, doce bits de protección y control y el número de página física.",
+		textParts: [
+			{ text: "Determina el tamaño del espacio virtual." },
+			{
+				text: "Al traducir la dirección virtual 0x0116453C se consulta la entrada 0x90431F45 en la tabla de último nivel. Razona si la traducción es válida y calcula la dirección física resultante.",
+			},
+			{
+				text: [
+					"La tabla muestra el contenido de la TLB de un proceso. Indica una dirección virtual que pueda traducirse a través de ella y la dirección física correspondiente.",
+					"",
+					"| PV | PF |",
+					"| --- | --- |",
+					"| 0x44510 | 0x1F34C |",
+					"| 0xD178C | 0x2ABD0 |",
+					"| 0x44511 | 0x0A1B3 |",
+					"| 0x3A022 | 0x1BD42 |",
+				].join("\n"),
+			},
+			{ text: "Describe brevemente una utilidad de la memoria virtual." },
+			{
+				text: "Indica una ventaja y un inconveniente de una caché virtual frente a una caché física en la gestión de la memoria virtual.",
+			},
+		],
+		correctAnswer: [
+			"Los 30 bits físicos se dividen en 18 bits de página y 12 de desplazamiento. Una entrada ocupa $1 + 1 + 12 + 18 = 32$ bits, es decir, 4 bytes. Una tabla de 4 KiB contiene $2^{10}$ entradas. La dirección virtual tiene 10 bits por nivel más 12 de desplazamiento. El espacio virtual tiene **4 GiB**.",
+			"El bit más significativo de la entrada, el de residencia, vale 1. Los 18 bits inferiores dan la página física 0x31F45. Se conserva el desplazamiento 0x53C, por lo que la dirección física es **0x31F4553C**.",
+			"Por ejemplo, la entrada 0x44510 → 0x1F34C permite traducir **0x44510000 → 0x1F34C000**, usando desplazamiento 0. También es válido usar otra entrada o un desplazamiento distinto, siempre que se conserve en las dos direcciones.",
+			"La memoria virtual permite aislar los espacios de direcciones de procesos distintos. También permite ejecutar programas cuyo espacio virtual supera la memoria física, dejando páginas sin uso inmediato en almacenamiento secundario.",
+			"La caché virtual puede consultarse sin traducir primero la dirección. Una misma dirección virtual puede pertenecer a procesos diferentes. Para distinguirla, se puede identificar el espacio de direcciones en la etiqueta o invalidar la caché al cambiar de contexto.",
+		],
+	},
+	{
+		id: "2024-07_q5",
+		examId: "2024-07",
+		topic: "raid",
+		type: "fill",
+		points: 0.5,
+		question:
+			"Completa las afirmaciones sobre RAID y almacenamiento secundario.",
+		fillStatements: [
+			{
+				label: "a)",
+				text: "Con discos de 1 TiB y una capacidad neta de almacenamiento de 8 TiB, un RAID 6 tendrá una capacidad total de {{blank}}.",
+			},
+			{
+				label: "b)",
+				text: "Dos ventajas de los SSD frente a los HDD son que pueden ser {{blank}} y más silenciosos.",
+			},
+			{
+				label: "c)",
+				text: "Los HDD y los SSD forman parte del nivel de memoria {{blank}}.",
+			},
+			{
+				label: "d)",
+				text: "Los RAID 4 y 5 son similares, pero el {{blank}} evita el cuello de botella en el acceso a la paridad.",
+			},
+			{
+				label: "e)",
+				text: "Si todos los discos de un RAID son de un único modelo y fabricante, es aconsejable que sean de {{blank}} para aumentar la fiabilidad.",
+			},
+		],
+		correctAnswer: [
+			"10 TiB",
+			"más rápidos",
+			"secundaria",
+			"RAID 5",
+			"distinta serie de fabricación",
+		],
+		development:
+			"RAID 6 dedica a redundancia el equivalente de dos discos. El RAID 5 reparte la paridad entre los discos, mientras que el RAID 4 la concentra en uno. Combinar lotes de fabricación disminuye el riesgo de defectos comunes.",
+	},
+	{
+		id: "2024-07_q6",
+		examId: "2024-07",
+		topic: "buses",
+		type: "text",
+		points: 0.75,
+		question:
+			"Un sistema conecta la memoria principal con el almacenamiento secundario mediante un bus síncrono de 64 bits a 50 MHz. Las páginas miden 4 KiB. La DMA transfiere cada página en transacciones de 128 palabras de ocho bytes. La lectura de la primera palabra de cada transacción tarda 300 ns y cada lectura restante tarda 150 ns. Enviar una palabra o la dirección al controlador requiere un ciclo de bus. El envío de una palabra puede solaparse con la lectura de la siguiente. Entre transacciones hay que esperar dos ciclos de bus. Calcula la latencia y el ancho de banda de la lectura de una página.",
+		correctAnswer:
+			"Un ciclo dura 20 ns y una página contiene 512 palabras, es decir, cuatro transacciones. Cada transacción tarda 20 ns para enviar la dirección, 300 ns para leer la primera palabra, $127 × 150$ ns para las restantes y 20 ns para enviar la última, en total **19 390 ns**. Con tres esperas de 40 ns, la latencia es **77 680 ns** (77,68 µs). El ancho de banda es $4096$ bytes divididos entre 77 680 ns, aproximadamente **52,7 MB/s** o **50,3 MiB/s**.",
 	},
 
 	// ================================================================
@@ -657,6 +1455,312 @@ $$T_{\\text{transacción}} = 1+40+7\\times 8+4=101\\,\\text{ciclos}$$
 $$T_{\\text{lectura}} = 16 \\times 101 \\times 0{,}25\\,\\text{ns} = 404\\,\\text{ns}$$
 
 $$BW = \\frac{1024 \\times 8\\,\\text{B}}{404 \\times 10^{-9}\\,\\text{s}} \\approx 20{,}28\\,\\text{GB/s}$$`,
+	},
+
+	// ================================================================
+	// Examen Junio 2023 (2023-07)
+	// ================================================================
+
+	{
+		id: "2023-07_q1",
+		examId: "2023-07",
+		topic: "rendimiento",
+		type: "multiple-text",
+		points: 0.75,
+		question:
+			"Un benchmark tarda 5 s en finalizar y ejecuta $20 × 10^9$ instrucciones, de las cuales $4 × 10^9$ son de punto flotante. En la ejecución de estas últimas se emplea el 25 % del tiempo total. Contesta razonadamente.",
+		textParts: [
+			{ points: 0.2, text: "¿Cuál es el rendimiento en MIPS?" },
+			{ points: 0.2, text: "¿Cuál es el rendimiento en GFLOPS?" },
+			{
+				points: 0.35,
+				text: "Aplicando la ley de Amdahl, ¿cuánto habría que mejorar la unidad de punto flotante para conseguir una aceleración del 10 %?",
+			},
+		],
+		correctAnswer: [
+			"Se ejecutan $20 × 10^9 / 5 = 4 × 10^9$ instrucciones por segundo. El rendimiento es **4000 MIPS**.",
+			"Contando una operación por instrucción de punto flotante, el rendimiento es $(4 × 10^9)/5 = 0.8 × 10^9$ operaciones por segundo, es decir, **0,8 GFLOPS**. El 25 % se refiere al tiempo empleado y no al porcentaje de instrucciones.",
+			"Sea $x$ el factor de mejora de la unidad. Por la ley de Amdahl, $1.1 = 1/(0.75 + 0.25/x)$. Despejando, $x = 11/7 ≈ 1.57$. La unidad debe acelerar su ejecución aproximadamente un **57 %**.",
+		],
+	},
+	{
+		id: "2023-07_q2",
+		examId: "2023-07",
+		topic: "segmentacion",
+		type: "multiple-text",
+		points: 2,
+		question: `El siguiente código se ejecuta en un procesador MIPS de cinco etapas: IF, ID, EX, MEM y WB. El salto se decide en ID con predicción fija de salto no efectivo. Hay detección de riesgos en ID y anticipación en EX. La unidad de suma en punto flotante está segmentada y necesita tres ciclos por operación. Las etapas MEM y WB solo pueden alojar una instrucción cada una.
+
+\`\`\`asm
+1     addi $s0, $0, 4
+Loop:
+2     lwc1 $f1, 0($a1)
+3     add.s $f2, $f1, $f2
+4     addi $a1, $a1, 4
+5     addi $s0, $s0, -1
+6     bne $s0, $0, Loop
+End:
+7     swc1 $f2, 0($a2)
+\`\`\`
+
+Contesta razonadamente.`,
+		textParts: [
+			{
+				points: 0.2,
+				text: "Indica dos dependencias verdaderas dentro del bucle.",
+			},
+			{ points: 0.1, text: "Indica una antidependencia dentro del bucle." },
+			{
+				points: 0.2,
+				text: "¿Se produce alguna anticipación? Indica entre qué instrucciones y etapas.",
+			},
+			{
+				points: 0.3,
+				text: "Indica qué riesgos de datos se producen en el bucle y de qué tipo son.",
+			},
+			{
+				points: 0.3,
+				text: "¿Cómo se podría optimizar la ejecución reordenando las instrucciones 3, 4 y 5?",
+			},
+			{
+				points: 0.5,
+				text: "Si se emplease salto retardado en el código original, ¿qué instrucción colocarías en el hueco de retardo?",
+			},
+			{
+				points: 0.4,
+				text: "¿Qué etapas utiliza efectivamente la instrucción bne? ¿Cuáles usaría si la decisión del salto se calculase en EX?",
+			},
+		],
+		correctAnswer: [
+			"Hay dependencia verdadera **2 → 3** por `$f1`, que escribe la carga y lee la suma. También hay dependencia **5 → 6** por `$s0`, que decrementa la instrucción 5 y comprueba el salto.",
+			"Hay antidependencia **2 → 4** por `$a1`. La carga debe leer el puntero antiguo antes de que la instrucción 4 lo incremente.",
+			"Sí. La instrucción 2 obtiene el valor en **MEM**. Después del bloqueo de carga y uso, el valor se anticipa desde el registro **MEM/WB** a la primera etapa **EX** de la instrucción 3, antes de que la 2 escriba `$f1`.",
+			"En el cuerpo del bucle hay dos riesgos **RAW**: uno de carga y uso entre 2 y 3 por `$f1` y otro entre 5 y 6 por `$s0`. El salto necesita el contador nuevo en ID.",
+			"Coloca la instrucción **5 inmediatamente después de la 2**. El orden del cuerpo queda **2, 5, 3, 4, 6**. El decremento ocupa el hueco entre carga y suma y, al alejarse del salto, elimina también el bloqueo de la instrucción 6.",
+			"Coloca **5** en el hueco de retardo e inicializa `$s0` a **3** con `addi $s0, $0, 3`. El salto comprueba el contador antes de que se ejecute el decremento de esa iteración, así que se conservan tres saltos efectivos y cuatro iteraciones. Esta solución evita el bloqueo de dos ciclos entre el decremento y el salto. La suma (3) también puede ocupar el hueco y elimina el bloqueo con la carga, pero su resultado puede bloquear el almacenamiento al salir del bucle.",
+			"Con decisión en ID, usa **IF** para captar la instrucción e **ID** para leer y comparar los registros, calcular el destino y redirigir el PC. En el diseño alternativo descrito en la solución modelo, **IF** capta la instrucción, **ID** lee los registros, **EX** compara y calcula el destino, y **MEM** aplica ese resultado al PC. No escribe ningún registro en WB.",
+		],
+	},
+	{
+		id: "2023-07_q3ab",
+		examId: "2023-07",
+		topic: "cache",
+		type: "multiple-text",
+		points: 0.6,
+		question: june2023CacheContext,
+		textParts: [
+			{
+				points: 0.3,
+				text: "Calcula las direcciones de memoria a las que accede este código.",
+			},
+			{
+				points: 0.3,
+				text: "Determina cómo se divide una dirección física desde el punto de vista de la caché.",
+			},
+		],
+		correctAnswer: [
+			`B comienza en 0x0A000 + 256 × 4 = **0x0A400**. Cada índice desplaza 4 B. Los accesos de cada iteración son:
+
+| i | Lectura A[i+1] | Lectura A[i+128] | Escritura B[i] |
+| --- | --- | --- | --- |
+| 0 | 0x0A004 | 0x0A200 | 0x0A400 |
+| 1 | 0x0A008 | 0x0A204 | 0x0A404 |
+| 2 | 0x0A00C | 0x0A208 | 0x0A408 |
+| 3 | 0x0A010 | 0x0A20C | 0x0A40C |`,
+			"Las direcciones físicas tienen 20 bits. Hay $32$ KiB / $(16 × 2)$ B por conjunto = 1024 conjuntos. Los campos son **etiqueta de 6 bits, índice de 10 bits y desplazamiento de 4 bits**.",
+		],
+	},
+	{
+		id: "2023-07_q3c",
+		examId: "2023-07",
+		topic: "cache",
+		type: "trace",
+		points: 0.4,
+		question:
+			june2023CacheContext +
+			"\n\n**c)** Completa la traza en orden, leyendo primero A[i+1] y después A[i+128]. Indica la dirección, la etiqueta y el conjunto en hexadecimal, si hay acierto o fallo y el tipo de fallo cuando corresponda. Indica si el acceso provoca una escritura en memoria principal (MP).",
+		traceTables: [
+			{
+				rowHeader: "Acceso",
+				columns: [
+					{ label: "Dirección", format: "hex" },
+					{ label: "Etiqueta", format: "hex" },
+					{ label: "Conjunto", format: "hex" },
+					{ label: "Resultado", options: ["Acierto", "Fallo"] },
+					{
+						label: "Tipo de fallo",
+						options: ["Forzoso", "Conflicto", "Capacidad"],
+					},
+					{ label: "Escritura en MP", options: ["Sí", "No"] },
+				],
+				rows: [
+					{
+						label: "1",
+						answers: ["0A004", "02", "200", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "2",
+						answers: ["0A200", "02", "220", "Fallo", "Forzoso", "No"],
+					},
+					{
+						label: "3",
+						answers: ["0A400", "02", "240", "Fallo", "Forzoso", "No"],
+					},
+					{ label: "4", answers: ["0A008", "02", "200", "Acierto", "", "No"] },
+					{ label: "5", answers: ["0A204", "02", "220", "Acierto", "", "No"] },
+					{ label: "6", answers: ["0A404", "02", "240", "Acierto", "", "No"] },
+					{ label: "7", answers: ["0A00C", "02", "200", "Acierto", "", "No"] },
+					{ label: "8", answers: ["0A208", "02", "220", "Acierto", "", "No"] },
+					{ label: "9", answers: ["0A408", "02", "240", "Acierto", "", "No"] },
+					{
+						label: "10",
+						answers: ["0A010", "02", "201", "Fallo", "Forzoso", "No"],
+					},
+					{ label: "11", answers: ["0A20C", "02", "220", "Acierto", "", "No"] },
+					{ label: "12", answers: ["0A40C", "02", "240", "Acierto", "", "No"] },
+				],
+			},
+		],
+		correctAnswer:
+			"En la primera iteración se accede por primera vez a los bloques de A[1], A[128] y B[0]. A[4] empieza otro bloque y causa el cuarto fallo forzoso. El resto de accesos acierta. La solución usa asignación en escritura para cargar la línea de B. Las escrituras modifican esa línea en caché y no llegan a la memoria principal porque la línea no se expulsa.",
+	},
+	{
+		id: "2023-07_q3d",
+		examId: "2023-07",
+		topic: "cache",
+		type: "trace",
+		points: 0.3,
+		question:
+			june2023CacheContext +
+			"\n\n**d)** Completa el directorio final de las líneas ocupadas. Ordena las filas por conjunto de menor a mayor y asigna cada línea nueva a la vía libre de menor índice. BV es el bit de validez y BM el de modificación.",
+		traceTables: [
+			{
+				rowHeader: "Línea ocupada",
+				columns: [
+					{ label: "Conjunto", format: "hex" },
+					{ label: "Vía", options: ["0", "1"] },
+					{ label: "BV", options: ["0", "1"] },
+					{ label: "BM", options: ["0", "1"] },
+					{ label: "Etiqueta", format: "hex" },
+				],
+				rows: [
+					{ label: "1", answers: ["200", "0", "1", "0", "02"] },
+					{ label: "2", answers: ["201", "0", "1", "0", "02"] },
+					{ label: "3", answers: ["220", "0", "1", "0", "02"] },
+					{ label: "4", answers: ["240", "0", "1", "1", "02"] },
+				],
+			},
+		],
+		correctAnswer:
+			"Los bloques cargados están en cuatro conjuntos distintos y todos quedan válidos. Solo la línea de B, en el conjunto 0x240, recibe escrituras y queda con BM = 1.",
+	},
+	{
+		id: "2023-07_q3ef",
+		examId: "2023-07",
+		topic: "cache",
+		type: "multiple-text",
+		points: 0.7,
+		question: june2023CacheContext,
+		textParts: [
+			{
+				label: "e)",
+				points: 0.3,
+				text: "Si el tiempo medio de acceso a memoria fue de 52 ciclos y el tiempo de acierto es de 1 ciclo, calcula el tiempo medio de acceso al nivel inferior.",
+			},
+			{
+				label: "f)",
+				points: 0.4,
+				text: "Calcula el tamaño mínimo de L1 que preserve la tasa de fallos observada sin cambiar el tamaño de línea ni la asociatividad.",
+			},
+		],
+		correctAnswer: [
+			"Hay 12 accesos y 4 fallos. Si $P$ es la penalización por fallo, $52 = 1 + (4/12) × P$. Por tanto, el acceso al nivel inferior añade **153 ciclos**.",
+			"Con 64 conjuntos, los bloques que antes correspondían a 0x200 y 0x240 pasan ambos al conjunto 0 y caben en sus dos vías. Los otros dos bloques van a los conjuntos 1 y 0x20. Con 32 conjuntos o menos (potencias de dos), los bloques de 0x200, 0x220 y 0x240 compiten por las dos vías del mismo conjunto y aparecen fallos de conflicto. El mínimo es **64 × 2 × 16 B = 2 KiB**.",
+		],
+	},
+	{
+		id: "2023-07_q4",
+		examId: "2023-07",
+		topic: "memoria-virtual",
+		type: "multiple-text",
+		points: 2,
+		question:
+			"Un sistema cuenta con 64 GiB ($2^{36}$ B) de memoria principal y un espacio virtual paginado de 1 TiB ($2^{40}$ B), con traducción en dos niveles. Las páginas tienen 64 KiB ($2^{16}$ B). Cada tabla de páginas tiene 4096 entradas de 4 B, con el bit de residencia en el bit más significativo y el número de página física en los menos significativos. Los bits restantes son de control. La CPU pide la dirección virtual `0x01F004D38C`. La entrada de primer nivel contiene `0xA27414A0` y la de segundo nivel `0x80024605`.",
+		textParts: [
+			{
+				points: 0.3,
+				text: "Determina los campos de la dirección virtual, su longitud y sus valores.",
+			},
+			{
+				points: 0.3,
+				text: "Calcula la dirección física de la entrada correspondiente de la tabla de segundo nivel.",
+			},
+			{
+				points: 0.4,
+				text: "¿Cuál es la dirección física resultante de la traducción?",
+			},
+			{
+				points: 0.4,
+				text: "Calcula cuánto ocupan las tablas de páginas que deben residir en memoria física para realizar la traducción.",
+			},
+			{
+				points: 0.2,
+				text: "Determina si existe fragmentación interna o externa en la gestión de la memoria virtual de este sistema.",
+			},
+			{
+				points: 0.4,
+				text: "La caché L1 es de 32 KiB, de 8 vías, con líneas de 64 B. Determina si puede tener índices virtuales y etiquetas físicas (VIPT).",
+			},
+		],
+		correctAnswer: [
+			"Cada tabla requiere 12 bits de índice y cada página 16 bits de desplazamiento. Los campos son **PV1 (12 bits): 0x01F**, **PV2 (12 bits): 0x004** y **desplazamiento (16 bits): 0xD38C**.",
+			"Hay $2^{36-16}$ marcos, así que el número de página física ocupa los 20 bits bajos de cada entrada. La entrada de primer nivel es válida y apunta al marco 0x414A0. Se añaden 16 bits bajos de desplazamiento a esa base y se suma $4 × 4$ B: **0x414A00010**.",
+			"La entrada de segundo nivel es válida y sus 20 bits bajos dan el marco 0x24605. Al concatenar el desplazamiento 0xD38C se obtiene **0x24605D38C**.",
+			"Hacen falta una tabla de primer nivel y una de segundo nivel. Cada una tiene $4096 × 4$ B = 16 KiB, así que su contenido ocupa **32 KiB** en total.",
+			"Hay **fragmentación interna** al reservar un marco de 64 KiB por tabla de 16 KiB, ya que se desperdician 48 KiB de ese marco. La paginación con marcos de tamaño fijo evita la fragmentación externa.",
+			"Sí. La línea requiere 6 bits de desplazamiento y hay $32$ KiB / $(64 × 8)$ B = 64 conjuntos, otros 6 bits de índice. Los **12 bits** necesarios caben en los **16 bits** de desplazamiento de página y se mantienen al traducir la dirección.",
+		],
+	},
+	{
+		id: "2023-07_q5",
+		examId: "2023-07",
+		topic: "raid",
+		type: "multiple-text",
+		points: 0.5,
+		question:
+			"Disponemos de cuatro discos de 1 TB en una configuración RAID 0.",
+		textParts: [
+			{
+				points: 0.3,
+				text: "¿Cuántos discos necesitaríamos para mantener la misma cantidad neta de información con RAID 4, RAID 5 o RAID 6?",
+			},
+			{
+				points: 0.2,
+				text: "¿Qué ventajas e inconvenientes tendría RAID 5 respecto a RAID 4 en este sistema?",
+			},
+		],
+		correctAnswer: [
+			"El RAID 0 tiene **4 TB útiles**. RAID 4 necesita **5 discos** con uno dedicado a paridad. RAID 5 también necesita **5 discos**, con el equivalente a uno de paridad distribuida. RAID 6 requiere **6 discos**, con el equivalente a dos de redundancia.",
+			"RAID 5 distribuye la paridad entre los discos, lo que evita el cuello de botella de escritura del disco dedicado de RAID 4 y reparte su carga. Ambos toleran la pérdida de un disco. RAID 5 sigue soportando el coste de actualizar la paridad y no aumenta el número de fallos simultáneos tolerados.",
+		],
+	},
+	{
+		id: "2023-07_q6",
+		examId: "2023-07",
+		topic: "buses",
+		type: "text",
+		points: 0.75,
+		question: `Un computador tiene las siguientes características:
+
+- Su subsistema de memoria y bus accede a bloques de 64 palabras de 32 bits.
+- El bus síncrono de 64 bits funciona a 2 GHz. Tanto una transferencia de 64 bits como el envío de una dirección requieren un ciclo.
+- El tiempo de acceso a memoria de cada grupo de cuatro palabras es 1 ns.
+- Las transferencias pueden solaparse con los accesos a memoria. El bus está disponible antes de cada acceso.
+
+Calcula la latencia y el ancho de banda para leer 1024 palabras.`,
+		correctAnswer: `Un ciclo dura **0,5 ns**. Se necesitan $1024/64 = 16$ transacciones, cada una con dieciséis grupos de cuatro palabras. En cada transacción, enviar la dirección cuesta un ciclo y leer el primer grupo cuesta dos. Transferir un grupo cuesta dos ciclos porque el bus mueve dos palabras por ciclo. La transferencia de cada grupo se solapa con la lectura del siguiente.
+
+Cada transacción tarda $1 + 2 + 16 × 2 = 35$ ciclos. La latencia total es $16 × 35 × 0.5$ ns, es decir, **280 ns**. El ancho de banda es $4096$ B / $280$ ns, aproximadamente **14,63 GB/s**.`,
 	},
 
 	// ================================================================

@@ -223,6 +223,35 @@ Conversión:
 
 Los apartados sin `points` comparten a partes iguales los puntos restantes. Cada apartado se autoevalúa por separado y puede incluir `explanationImage`.
 
+## Traza
+
+Usa `trace` para reconstruir una secuencia de estados o accesos en una o varias tablas corregidas automáticamente por celda. Cada columna puede definir `options` para mostrar un selector o `format: "hex"` para aceptar números hexadecimales con o sin prefijo y ceros iniciales.
+
+```ts
+{
+	id: "2025_q8",
+	examId: "2025",
+	topic: "cache",
+	type: "trace",
+	points: 2,
+	question: "Completa la traza de accesos a la caché.",
+	traceTables: [{
+		rowHeader: "Dirección",
+		columns: [
+			{ label: "Índice", format: "hex" },
+			{ label: "Resultado", options: ["Acierto", "Fallo"] },
+		],
+		rows: [
+			{ label: "0x04", answers: ["1", "Fallo"] },
+			{ label: "0x06", answers: ["1", "Acierto"] },
+		],
+	}],
+	correctAnswer: "El primer acceso carga el bloque de cuatro bytes. El segundo acierta en el mismo bloque.",
+}
+```
+
+Los valores de `answers` siguen el orden de las columnas. Un valor vacío u omitido al final deja esa celda vacía en la solución. Una fila sin `answers` sirve de separador visual y no puntúa. Las celdas vacías correctas no suman puntos. Rellenarlas por error reduce la proporción de aciertos de la tabla. Si hay varias tablas, sus proporciones se combinan con `weight`, cuyo valor predeterminado es 1. `correctAnswer` contiene la explicación que se muestra tras corregir.
+
 ## Cuando ningún tipo encaja
 
 El catálogo de tipos puede crecer. Si una pregunta no se adapta bien a un tipo existente, crea un tipo nuevo en lugar de deformar otro.
