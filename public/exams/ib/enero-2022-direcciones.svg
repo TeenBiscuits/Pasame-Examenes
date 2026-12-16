@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 397" role="img" aria-labelledby="title">
+  <title id="title">Tabla de direcciones IP y MAC</title>
+  <rect width="570" height="397" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" font-size="18" fill="#0f172a">
+    <text x="16" y="28" font-size="22" font-weight="700">Tabla de direcciones IP y MAC</text>
+    <rect x="12" y="43" width="546" height="31" fill="#dbeafe"/>
+    <text x="22" y="65" font-weight="700">Máquina</text>
+    <text x="149" y="65" font-weight="700">Dirección IP</text>
+    <text x="355" y="65" font-weight="700">Dirección MAC</text>
+    <rect x="12" y="74" width="546" height="31" fill="#f1f5f9"/>
+    <text x="22" y="96">PC-0</text>
+    <text x="149" y="96">192.168.100.123/24</text>
+    <text x="355" y="96">RA:54:60:23:03:95</text>
+    <rect x="12" y="105" width="546" height="31" fill="#fff"/>
+    <text x="22" y="127">PC-1</text>
+    <text x="149" y="127">192.168.100.127/24</text>
+    <text x="355" y="127">14:44:09:CC:44:BB</text>
+    <rect x="12" y="136" width="546" height="31" fill="#f1f5f9"/>
+    <text x="22" y="158">LP-0</text>
+    <text x="149" y="158">192.168.10.2/24</text>
+    <text x="355" y="158">4A:FA:54:27:06:22</text>
+    <rect x="12" y="167" width="546" height="31" fill="#fff"/>
+    <text x="22" y="189">R1 (1)</text>
+    <text x="149" y="189">192.168.100.1/24</text>
+    <text x="355" y="189">EF:B1:20:02:81:01</text>
+    <rect x="12" y="198" width="546" height="31" fill="#f1f5f9"/>
+    <text x="22" y="220">R1 (2)</text>
+    <text x="149" y="220">¿?</text>
+    <text x="355" y="220">EF:B1:20:02:81:02</text>
+    <rect x="12" y="229" width="546" height="31" fill="#fff"/>
+    <text x="22" y="251">R1 (3)</text>
+    <text x="149" y="251">19.52.28.14/24</text>
+    <text x="355" y="251">EF:B1:20:02:81:03</text>
+    <rect x="12" y="260" width="546" height="31" fill="#f1f5f9"/>
+    <text x="22" y="282">R2 (1)</text>
+    <text x="149" y="282">14.21.19.72/8</text>
+    <text x="355" y="282">00:E0:CA:FE:10:AA</text>
+    <rect x="12" y="291" width="546" height="31" fill="#fff"/>
+    <text x="22" y="313">R2 (2)</text>
+    <text x="149" y="313">172.20.168.31/24</text>
+    <text x="355" y="313">00:E0:CA:FE:10:AB</text>
+    <rect x="12" y="322" width="546" height="31" fill="#f1f5f9"/>
+    <text x="22" y="344">S1 (Web)</text>
+    <text x="149" y="344">172.20.168.15/26</text>
+    <text x="355" y="344">94:CA:A1:23:04:95</text>
+    <rect x="12" y="353" width="546" height="31" fill="#fff"/>
+    <text x="22" y="375">S2 (NAS)</text>
+    <text x="149" y="375">172.20.168.63/26</text>
+    <text x="355" y="375">BE:93:50:25:69:12</text>
+  </g>
+  <path d="M12 43h546v341H12zM136 43v341m206-341v341" fill="none" stroke="#cbd5e1"/>
+</svg>
