@@ -236,6 +236,8 @@ export const gl: Translations = {
 		frappe: "🪴 Frappé",
 		macchiato: "🌺 Macchiato",
 		mocha: "🌿 Mocha",
+		oxocarbon: "💠 Oxocarbon",
+		"tokyo-night": "🌃 Tokyo Night",
 	},
 	footer: {
 		github: "GitHub",

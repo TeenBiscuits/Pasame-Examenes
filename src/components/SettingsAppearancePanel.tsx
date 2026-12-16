@@ -42,6 +42,9 @@ const themePreviewGradients: Record<ConcreteTheme, string> = {
 	frappe: "linear-gradient(110deg, #303446 0%, #51576d 52%, #ca9ee6 100%)",
 	macchiato: "linear-gradient(110deg, #24273a 0%, #494d64 52%, #c6a0f6 100%)",
 	mocha: "linear-gradient(110deg, #1e1e2e 0%, #45475a 52%, #cba6f7 100%)",
+	oxocarbon: "linear-gradient(110deg, #161616 0%, #393939 52%, #3ddbd9 100%)",
+	"tokyo-night":
+		"linear-gradient(110deg, #1a1b26 0%, #3b4261 52%, #7aa2f7 100%)",
 };
 
 type PreviewPalette = {
@@ -141,6 +144,30 @@ const previewPalettes: Record<ConcreteTheme, PreviewPalette> = {
 		option: "#1e1e2e",
 		accent: "#cba6f7",
 		accentSoft: "#313244",
+	},
+	oxocarbon: {
+		page: "#161616",
+		header: "#262626",
+		text: "#f2f4f8",
+		border: "#393939",
+		muted: "#a2a9b0",
+		faint: "#262626",
+		card: "#262626",
+		option: "#161616",
+		accent: "#3ddbd9",
+		accentSoft: "#1d3b3a",
+	},
+	"tokyo-night": {
+		page: "#1a1b26",
+		header: "#16161e",
+		text: "#c0caf5",
+		border: "#3b4261",
+		muted: "#9aa5ce",
+		faint: "#24283b",
+		card: "#16161e",
+		option: "#1a1b26",
+		accent: "#7aa2f7",
+		accentSoft: "#283457",
 	},
 };
 

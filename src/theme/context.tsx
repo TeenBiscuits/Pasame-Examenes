@@ -44,7 +44,9 @@ function isConcreteTheme(value: string | null): value is ConcreteTheme {
 		value === "latte" ||
 		value === "frappe" ||
 		value === "macchiato" ||
-		value === "mocha"
+		value === "mocha" ||
+		value === "oxocarbon" ||
+		value === "tokyo-night"
 	);
 }
 
