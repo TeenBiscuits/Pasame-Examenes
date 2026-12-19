@@ -14,6 +14,7 @@ import {
 	AngleLeftSquare,
 	AngleRightSquare,
 	Exit,
+	Shuffle,
 	Trash5,
 	Trophy,
 } from "reicon-react";
@@ -56,7 +57,9 @@ import { roundPoints } from "../lib/points";
 import { practiceResultIcons } from "../lib/practice-result-icons";
 import {
 	isRandomOrderEnabled,
+	setRandomOrderEnabled,
 	shuffleTopicQuestions,
+	subscribeToRandomOrder,
 } from "../lib/random-questions";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
@@ -67,6 +70,7 @@ const subscribeToHydration = () => () => {};
 const practiceRouteApi = getRouteApi("/$lang/$subjectId_/practice_/$topic");
 
 interface PracticePlayerProps {
+	randomOrderEnabled: boolean;
 	subject: NonNullable<ReturnType<typeof getSubject>>;
 	topic: string;
 	questions: Question[];
@@ -110,6 +114,7 @@ function practiceHoverReducer(
 }
 
 interface PracticePlayerHeaderProps {
+	randomOrderEnabled: boolean;
 	subject: PracticeSubject;
 	topic: string;
 	topicInfo: PracticePlayerProps["topicInfo"];
@@ -133,6 +138,7 @@ interface PracticePlayerHeaderProps {
 }
 
 function PracticePlayerHeader({
+	randomOrderEnabled,
 	subject,
 	topic,
 	topicInfo,
@@ -181,16 +187,31 @@ function PracticePlayerHeader({
 				aria-hidden="true"
 			/>
 			<div className="sticky-player-header bg-surface border-border sticky z-40 -mx-4 mb-4 border-b px-4 pt-2 pb-3 sm:mb-6">
-				<div className="flex items-center justify-between gap-4">
-					<div className="min-w-0">
-						<h1 className="type-section text-fg min-w-0">
-							{topicInfo?.icon} {topicInfo?.label || topic}
-						</h1>
-						<p className="text-fg-muted mt-1 text-sm">
-							{questions.length} {t.subjectCard.questions} &middot;{" "}
-							{formatPoints(totalPoints)} {t.practice.pointsTotal}
-						</p>
-					</div>
+				<h1 className="type-section text-fg min-w-0">
+					{topicInfo?.icon} {topicInfo?.label || topic}
+				</h1>
+				<div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+					<p className="text-fg-muted text-sm">
+						{questions.length} {t.subjectCard.questions} &middot;{" "}
+						{formatPoints(totalPoints)} {t.practice.pointsTotal}
+					</p>
+					<button
+						type="button"
+						aria-pressed={randomOrderEnabled}
+						onClick={() =>
+							setRandomOrderEnabled(subject.id, !randomOrderEnabled)
+						}
+						className={`ml-auto inline-flex items-center gap-1.5 rounded px-1 py-1 text-sm hover:text-accent-fg focus-visible:ring-accent focus-visible:ring-2 focus-visible:outline-none ${randomOrderEnabled ? "text-accent-fg" : "text-fg-muted"}`}
+					>
+						<Shuffle
+							className="size-4 shrink-0"
+							weight={randomOrderEnabled ? "Filled" : "Outline"}
+							aria-hidden="true"
+						/>
+						{randomOrderEnabled
+							? t.practice.questionsShuffled
+							: t.practice.shuffleQuestions}
+					</button>
 				</div>
 				{scoreSummary && <div className="mt-3">{scoreSummary}</div>}
 				<QuestionNavChips
@@ -790,6 +811,7 @@ function PracticeControls({
 }
 
 function PracticePlayer({
+	randomOrderEnabled,
 	subject,
 	topic,
 	questions,
@@ -915,6 +937,7 @@ function PracticePlayer({
 	return (
 		<SimulatorLayout>
 			<PracticePlayerHeader
+				randomOrderEnabled={randomOrderEnabled}
 				subject={subject}
 				topic={topic}
 				topicInfo={topicInfo}
@@ -1016,6 +1039,7 @@ type PracticeSession = ReturnType<typeof usePracticeSession>;
 type PracticeTopicNavigation = ReturnType<typeof usePracticeTopicNavigation>;
 
 interface PracticeTopicContentProps {
+	randomOrderEnabled: boolean;
 	subject: PracticeSubject | undefined;
 	topic: string | undefined;
 	topicInfo: PracticePlayerProps["topicInfo"];
@@ -1028,6 +1052,7 @@ interface PracticeTopicContentProps {
 }
 
 function PracticeTopicContent({
+	randomOrderEnabled,
 	subject,
 	topic,
 	topicInfo,
@@ -1103,6 +1128,7 @@ function PracticeTopicContent({
 	const player =
 		isReady && questions.length > 0 && subject ? (
 			<PracticePlayer
+				randomOrderEnabled={randomOrderEnabled}
 				subject={subject}
 				topic={topic || ""}
 				questions={questions}
@@ -1196,32 +1222,43 @@ function PracticeTopicSession({
 		() => true,
 		() => false,
 	);
+	const randomOrderEnabled = useSyncExternalStore(
+		useCallback(
+			(onChange: () => void) =>
+				subjectId ? subscribeToRandomOrder(subjectId, onChange) : () => {},
+			[subjectId],
+		),
+		() => !!subjectId && isRandomOrderEnabled(subjectId),
+		() => false,
+	);
 	const shuffledInput = useRef<Question[] | null>(null);
 	const [shuffledQuestions, setShuffledQuestions] = useState<{
 		source: Question[];
 		order: Question[];
 	} | null>(null);
 	useLayoutEffect(() => {
-		if (
-			!storageReady ||
-			!subjectId ||
-			!topic ||
-			status !== "ready" ||
-			shuffledInput.current === filteredQuestions
-		)
+		if (!storageReady || !subjectId || !topic || status !== "ready") return;
+		if (!randomOrderEnabled) {
+			shuffledInput.current = null;
+			setShuffledQuestions(null);
 			return;
+		}
+		if (shuffledInput.current === filteredQuestions) return;
 		shuffledInput.current = filteredQuestions;
-		setShuffledQuestions(
-			isRandomOrderEnabled(subjectId)
-				? {
-						source: filteredQuestions,
-						order: shuffleTopicQuestions(filteredQuestions, subjectId, topic),
-					}
-				: null,
-		);
-	}, [filteredQuestions, status, storageReady, subjectId, topic]);
+		setShuffledQuestions({
+			source: filteredQuestions,
+			order: shuffleTopicQuestions(filteredQuestions, subjectId, topic),
+		});
+	}, [
+		filteredQuestions,
+		randomOrderEnabled,
+		status,
+		storageReady,
+		subjectId,
+		topic,
+	]);
 	const questions =
-		shuffledQuestions?.source === filteredQuestions
+		randomOrderEnabled && shuffledQuestions?.source === filteredQuestions
 			? shuffledQuestions.order
 			: filteredQuestions;
 	const session = usePracticeSession(questions, subject?.id || "", topic || "");
@@ -1233,6 +1270,7 @@ function PracticeTopicSession({
 
 	return (
 		<PracticeTopicContent
+			randomOrderEnabled={randomOrderEnabled}
 			subject={subject}
 			topic={topic}
 			topicInfo={topicInfo}
