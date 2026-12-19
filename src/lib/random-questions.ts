@@ -12,9 +12,32 @@ export function isRandomOrderEnabled(subjectId: string) {
 	}
 }
 
+export function subscribeToRandomOrder(
+	subjectId: string,
+	onChange: () => void,
+) {
+	const key = preferenceKey(subjectId);
+	const handleStorage = (event: StorageEvent) => {
+		if (
+			event.storageArea === window.localStorage &&
+			(event.key === key || event.key === null)
+		) {
+			onChange();
+		}
+	};
+	window.addEventListener("storage", handleStorage);
+	window.addEventListener(key, onChange);
+	return () => {
+		window.removeEventListener("storage", handleStorage);
+		window.removeEventListener(key, onChange);
+	};
+}
+
 export function setRandomOrderEnabled(subjectId: string, enabled: boolean) {
 	try {
-		localStorage.setItem(preferenceKey(subjectId), String(enabled));
+		const key = preferenceKey(subjectId);
+		localStorage.setItem(key, String(enabled));
+		window.dispatchEvent(new Event(key));
 	} catch {
 		/* Storage unavailable. */
 	}

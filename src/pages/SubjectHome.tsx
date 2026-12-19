@@ -2,6 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import {
 	type ReactNode,
 	type RefObject,
+	useCallback,
 	useMemo,
 	useRef,
 	useState,
@@ -48,6 +49,7 @@ import { LangLink as Link } from "../lib/lang-link";
 import {
 	isRandomOrderEnabled,
 	setRandomOrderEnabled,
+	subscribeToRandomOrder,
 } from "../lib/random-questions";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
@@ -345,13 +347,14 @@ function TopicsSection({
 }) {
 	const t = useT();
 	const randomOrderDialogRef = useRef<HTMLDialogElement>(null);
-	const [, refreshPreference] = useState(0);
-	const storageReady = useSyncExternalStore(
-		subscribeToHydration,
-		() => true,
+	const randomOrderEnabled = useSyncExternalStore(
+		useCallback(
+			(onChange: () => void) => subscribeToRandomOrder(subject.id, onChange),
+			[subject.id],
+		),
+		() => isRandomOrderEnabled(subject.id),
 		() => false,
 	);
-	const randomOrderEnabled = storageReady && isRandomOrderEnabled(subject.id);
 	useDialogDismiss(randomOrderDialogRef, () => playSound("close"));
 
 	const filterLabel = hasAuthorizedExamContent(subject)
@@ -476,7 +479,6 @@ function TopicsSection({
 						data-cuelume-tap
 						onClick={() => {
 							setRandomOrderEnabled(subject.id, !randomOrderEnabled);
-							refreshPreference((revision) => revision + 1);
 							closeDialog(randomOrderDialogRef.current);
 						}}
 						className="bg-accent text-on-accent focus-visible:ring-accent flex-1 rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
