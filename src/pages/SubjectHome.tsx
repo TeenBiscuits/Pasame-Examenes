@@ -602,13 +602,13 @@ function RemovedExamCard({ title }: { title: string }) {
 
 	return (
 		<div className="flex min-h-[122px] flex-col rounded-xl">
-			<div className="border-danger-border bg-danger-light flex flex-col rounded-t-xl border-x-2 border-t-2 border-dashed px-4 pt-4 pb-1">
+			<div className="border-danger-border bg-danger-light flex flex-1 flex-col rounded-t-xl border-x-2 border-t-2 border-dashed px-4 pt-4 pb-1">
 				<div className="flex items-start justify-between gap-4">
 					<Copyright className="text-danger-fg size-7" aria-hidden="true" />
 				</div>
 				<h3 className="type-card-title text-fg mt-3">{title}</h3>
 			</div>
-			<div className="border-danger-border bg-danger-light text-danger-fg flex flex-1 flex-wrap items-center rounded-b-xl border-x-2 border-b-2 border-dashed px-4 py-1 text-sm">
+			<div className="border-danger-border bg-danger-light text-danger-fg flex shrink-0 flex-wrap items-center rounded-b-xl border-x-2 border-b-2 border-dashed px-4 py-1 text-sm">
 				<span>{t.subjectHome.copyrightRemoved}</span>
 			</div>
 		</div>
@@ -650,7 +650,7 @@ function ExamCard({
 				});
 			}}
 		>
-			<div className="border-border bg-surface-alt flex flex-col rounded-t-xl border-x-2 border-t-2 px-4 pt-4 pb-1">
+			<div className="border-border bg-surface-alt flex flex-1 flex-col rounded-t-xl border-x-2 border-t-2 px-4 pt-4 pb-1">
 				<div className="flex items-start justify-between gap-4">
 					<div className="text-3xl leading-none" aria-hidden="true">
 						<ExamIcon className="size-7" aria-hidden="true" />
@@ -678,7 +678,7 @@ function ExamCard({
 				</div>
 				<h3 className="type-card-title text-fg mt-3">{exam.title}</h3>
 			</div>
-			<div className="bg-card-footer border-card-footer-border text-fg flex flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-b-xl border-x-2 border-b-2 px-4 py-1 text-sm">
+			<div className="bg-card-footer border-card-footer-border text-fg flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-b-xl border-x-2 border-b-2 px-4 py-1 text-sm">
 				<span>
 					{stats
 						? t.exam.questionSummary
