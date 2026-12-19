@@ -99,6 +99,11 @@ export const es: Translations = {
 		selectedSources: "{selected} de {total} fuentes seleccionadas",
 		selectAllSources: "Seleccionar todas",
 		practiceByTopic: "Temas",
+		randomQuestions: "Preguntas aleatorias",
+		randomQuestionsDescription:
+			"Cuando actives este modo, las preguntas de esta asignatura cambiarán de orden cada vez que entres en un tema (con más de una pregunta). Esto también cambia su numeración. Tu progreso guardado se conserva.",
+		randomQuestionsEnable: "Activar",
+		randomQuestionsDisable: "Desactivar",
 		resetTopicProgress: "Restablecer progreso de los temas",
 		resetTopicProgressConfirm:
 			"¿Restablecer todo el progreso de los temas de esta asignatura? Esta acción no se puede deshacer.",

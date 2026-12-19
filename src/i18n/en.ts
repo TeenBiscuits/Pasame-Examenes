@@ -97,6 +97,11 @@ export const en = {
 		selectedSources: "{selected} of {total} sources selected",
 		selectAllSources: "Select all",
 		practiceByTopic: "Topics",
+		randomQuestions: "Random questions",
+		randomQuestionsDescription:
+			"When this mode is on, the questions in this subject will appear in a different order each time you open a topic with more than one question. This also changes their numbering. Your saved progress is kept.",
+		randomQuestionsEnable: "Enable",
+		randomQuestionsDisable: "Disable",
 		resetTopicProgress: "Reset topic progress",
 		resetTopicProgressConfirm:
 			"Reset all topic progress for this subject? This cannot be undone.",
