@@ -162,6 +162,8 @@ export const es: Translations = {
 		},
 		themes: "Paletas de color",
 		themesDescription: "Elige una paleta para cada esquema de color.",
+		lightThemes: "Temas claros",
+		darkThemes: "Temas oscuros",
 		lightTheme: "Paleta clara",
 		darkTheme: "Paleta oscura",
 		volume: "Volumen de los sonidos",
@@ -241,6 +243,8 @@ export const es: Translations = {
 		macchiato: "🌺 Macchiato",
 		mocha: "🌿 Mocha",
 		oxocarbon: "💠 Oxocarbon",
+		"solarized-light": "☀️ Solarized claro",
+		"solarized-dark": "🌙 Solarized oscuro",
 		"tokyo-night": "🌃 Tokyo Night",
 	},
 	footer: {

@@ -43,6 +43,10 @@ const themePreviewGradients: Record<ConcreteTheme, string> = {
 	macchiato: "linear-gradient(110deg, #24273a 0%, #494d64 52%, #c6a0f6 100%)",
 	mocha: "linear-gradient(110deg, #1e1e2e 0%, #45475a 52%, #cba6f7 100%)",
 	oxocarbon: "linear-gradient(110deg, #161616 0%, #393939 52%, #3ddbd9 100%)",
+	"solarized-light":
+		"linear-gradient(110deg, #fdf6e3 0%, #eee8d5 52%, #006ba0 100%)",
+	"solarized-dark":
+		"linear-gradient(110deg, #002b36 0%, #073642 52%, #268bd2 100%)",
 	"tokyo-night":
 		"linear-gradient(110deg, #1a1b26 0%, #3b4261 52%, #7aa2f7 100%)",
 };
@@ -156,6 +160,30 @@ const previewPalettes: Record<ConcreteTheme, PreviewPalette> = {
 		option: "#161616",
 		accent: "#3ddbd9",
 		accentSoft: "#1d3b3a",
+	},
+	"solarized-light": {
+		page: "#fdf6e3",
+		header: "#eee8d5",
+		text: "#586e75",
+		border: "#657b83",
+		muted: "#657b83",
+		faint: "#eee8d5",
+		card: "#eee8d5",
+		option: "#fdf6e3",
+		accent: "#006ba0",
+		accentSoft: "color-mix(in srgb, #006ba0 15%, #fdf6e3)",
+	},
+	"solarized-dark": {
+		page: "#002b36",
+		header: "#073642",
+		text: "#93a1a1",
+		border: "#839496",
+		muted: "#839496",
+		faint: "#073642",
+		card: "#073642",
+		option: "#002b36",
+		accent: "#268bd2",
+		accentSoft: "color-mix(in srgb, #268bd2 15%, #002b36)",
 	},
 	"tokyo-night": {
 		page: "#1a1b26",
@@ -506,44 +534,52 @@ export default function SettingsAppearancePanel() {
 				<p className="text-fg-muted -mt-1 text-sm leading-relaxed">
 					{t.settings.themesDescription}
 				</p>
-				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{themeOptions.map((option) => {
-						const appearance = themeAppearance[option];
-						const themeGroupLabel =
-							appearance === "light"
-								? t.settings.lightTheme
-								: t.settings.darkTheme;
-						return (
-							<ThemeChoice
-								key={option}
-								name={`theme-${appearance}`}
-								value={option}
-								label={getThemeLabel(t.theme[option])}
-								checked={
-									appearance === "light"
-										? lightTheme === option
-										: darkTheme === option
-								}
-								ariaLabel={`${themeGroupLabel}: ${getThemeLabel(t.theme[option])}`}
-								onChange={() => handleThemeChange(option)}
-								preview={<ThemeGradient theme={option} />}
-								horizontal
-							/>
-						);
-					})}
-					<a
-						href={GITHUB_REPOSITORY_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						data-cuelume-hover="tick"
-						data-cuelume-navigate
-						className="interactive-card border-border text-fg-muted hover:border-accent hover:bg-accent-light/30 hover:text-accent-fg focus-visible:ring-accent flex min-h-20 min-w-0 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
-						onClick={() => trackEvent("add_theme_repository_open")}
-					>
-						<Palette className="size-7" aria-hidden="true" />
-						<span className="text-sm font-medium">{t.settings.addTheme}</span>
-					</a>
-				</div>
+				{(["light", "dark"] as const).map((appearance) => {
+					const isLight = appearance === "light";
+					const selectedTheme = isLight ? lightTheme : darkTheme;
+					const themeGroupLabel = isLight
+						? t.settings.lightTheme
+						: t.settings.darkTheme;
+
+					return (
+						<fieldset key={appearance} className="mt-4 space-y-3">
+							<legend className="text-fg text-sm font-medium">
+								{isLight ? t.settings.lightThemes : t.settings.darkThemes}
+							</legend>
+							<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+								{themeOptions
+									.filter((option) => themeAppearance[option] === appearance)
+									.map((option) => (
+										<ThemeChoice
+											key={option}
+											name={`theme-${appearance}`}
+											value={option}
+											label={getThemeLabel(t.theme[option])}
+											checked={selectedTheme === option}
+											ariaLabel={`${themeGroupLabel}: ${getThemeLabel(t.theme[option])}`}
+											onChange={() => handleThemeChange(option)}
+											preview={<ThemeGradient theme={option} />}
+											horizontal
+										/>
+									))}
+								<a
+									href={GITHUB_REPOSITORY_URL}
+									target="_blank"
+									rel="noopener noreferrer"
+									data-cuelume-hover="tick"
+									data-cuelume-navigate
+									className="interactive-card border-border text-fg-muted hover:border-accent hover:bg-accent-light/30 hover:text-accent-fg focus-visible:ring-accent flex min-h-20 min-w-0 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
+									onClick={() => trackEvent("add_theme_repository_open")}
+								>
+									<Palette className="size-7" aria-hidden="true" />
+									<span className="text-sm font-medium">
+										{t.settings.addTheme}
+									</span>
+								</a>
+							</div>
+						</fieldset>
+					);
+				})}
 			</fieldset>
 		</div>
 	);

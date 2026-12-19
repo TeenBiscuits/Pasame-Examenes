@@ -37,17 +37,7 @@ function isColorScheme(value: string | null): value is ColorScheme {
 }
 
 function isConcreteTheme(value: string | null): value is ConcreteTheme {
-	return (
-		value === "light" ||
-		value === "princess" ||
-		value === "dark" ||
-		value === "latte" ||
-		value === "frappe" ||
-		value === "macchiato" ||
-		value === "mocha" ||
-		value === "oxocarbon" ||
-		value === "tokyo-night"
-	);
+	return value !== null && Object.hasOwn(themeAppearance, value);
 }
 
 function isThemeForAppearance(

@@ -1,5 +1,6 @@
 export const themeOrder = [
 	"system",
+	"solarized-light",
 	"light",
 	"princess",
 	"dark",
@@ -9,13 +10,19 @@ export const themeOrder = [
 	"mocha",
 	"oxocarbon",
 	"tokyo-night",
+	"solarized-dark",
 ] as const;
 export type Theme = (typeof themeOrder)[number];
 export type ConcreteTheme = Exclude<Theme, "system">;
 
 export type ColorScheme = "system" | "light" | "dark";
 
-export const lightThemeOrder = ["light", "princess", "latte"] as const;
+export const lightThemeOrder = [
+	"light",
+	"princess",
+	"latte",
+	"solarized-light",
+] as const;
 export const darkThemeOrder = [
 	"dark",
 	"frappe",
@@ -23,6 +30,7 @@ export const darkThemeOrder = [
 	"mocha",
 	"oxocarbon",
 	"tokyo-night",
+	"solarized-dark",
 ] as const;
 
 export type ThemeAppearance = "light" | "dark";
@@ -37,6 +45,8 @@ export const themeAppearance: Record<ConcreteTheme, ThemeAppearance> = {
 	mocha: "dark",
 	oxocarbon: "dark",
 	"tokyo-night": "dark",
+	"solarized-light": "light",
+	"solarized-dark": "dark",
 };
 
 // Header and footer use `surface-alt`, which is also the browser chrome color.
@@ -52,4 +62,6 @@ export const themeSurfaceAlt: Record<ConcreteTheme, string> = {
 	mocha: "#11111b",
 	oxocarbon: "#262626",
 	"tokyo-night": "#16161e",
+	"solarized-light": "#eee8d5",
+	"solarized-dark": "#073642",
 };

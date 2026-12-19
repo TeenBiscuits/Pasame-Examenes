@@ -58,7 +58,8 @@ html[data-theme="princess"] {
     color-scheme: light;
 }
 
-html[data-theme="latte"] {
+html[data-theme="latte"],
+html[data-theme="solarized-light"] {
     color-scheme: light;
 }
 
@@ -66,7 +67,8 @@ html[data-theme="frappe"],
 html[data-theme="macchiato"],
 html[data-theme="mocha"],
 html[data-theme="oxocarbon"],
-html[data-theme="tokyo-night"] {
+html[data-theme="tokyo-night"],
+html[data-theme="solarized-dark"] {
     color-scheme: dark;
 }
 
@@ -1376,6 +1378,203 @@ html[data-theme="tokyo-night"] {
     --color-pending-bg: oklch(0.28 0.045 235.715);
     --color-pending-border: oklch(0.82 0.105 235.715);
     --color-pending-fg: oklch(0.82 0.105 235.715);
+}
+
+/* Solarized by Ethan Schoonover, with contrast-adjusted UI accents. */
+html[data-theme="solarized-light"] {
+    --color-surface: #fdf6e3;
+    --color-surface-alt: #eee8d5;
+    --color-fg: #002b36;
+    --color-fg-secondary: #586e75;
+    --color-fg-muted: #657b83;
+    --color-border: #657b83;
+    --color-card-footer: #eee8d5;
+    --color-card-footer-border: #657b83;
+    --color-accent: #006ba0;
+    --color-on-accent: #fdf6e3;
+    --color-accent-hover: color-mix(in srgb, #006ba0 80%, #002b36);
+    --color-accent-light: color-mix(in srgb, #006ba0 14%, #fdf6e3);
+    --color-accent-fg: #006ba0;
+    --color-accent-border: #006ba0;
+    --color-info: #146f68;
+    --color-on-info: #fdf6e3;
+    --color-info-hover: color-mix(in srgb, #146f68 80%, #002b36);
+    --color-info-light: color-mix(in srgb, #146f68 14%, #fdf6e3);
+    --color-info-fg: #146f68;
+    --color-info-border: #146f68;
+    --color-danger: #a52925;
+    --color-on-danger: #fdf6e3;
+    --color-danger-hover: color-mix(in srgb, #a52925 80%, #002b36);
+    --color-danger-light: color-mix(in srgb, #a52925 14%, #fdf6e3);
+    --color-danger-fg: #a52925;
+    --color-danger-border: #a52925;
+    --color-reward: #795700;
+    --color-on-reward: #fdf6e3;
+    --color-reward-hover: color-mix(in srgb, #795700 80%, #002b36);
+    --color-reward-light: color-mix(in srgb, #795700 14%, #fdf6e3);
+    --color-reward-fg: #795700;
+    --color-reward-border: #795700;
+    --color-code: #eee8d5;
+    --color-code-fg: #002b36;
+    --color-code-block: #eee8d5;
+    --color-code-block-fg: #002b36;
+    --color-github-star: #795700;
+    --color-warning-bg: color-mix(in srgb, #795700 14%, #fdf6e3);
+    --color-warning-fg: #795700;
+    --color-warning-border: #795700;
+    --color-contribute-bg: color-mix(in srgb, #146f68 14%, #fdf6e3);
+    --color-contribute-fg: #146f68;
+    --color-contribute-border: #146f68;
+    --color-contribute-hover-bg: color-mix(in srgb, #146f68 22%, #fdf6e3);
+    --color-contribute-hover-border: #146f68;
+    --color-overlay: rgb(0 43 54 / 0.65);
+    --color-shadow: rgb(0 43 54 / 0.35);
+    --color-mask: #000;
+    --color-selection-bg: color-mix(in srgb, #006ba0 30%, #fdf6e3);
+    --color-selection-fg: #002b36;
+    --color-code-comment: #586e75;
+    --color-code-punctuation: #586e75;
+    --color-code-keyword: #654aa0;
+    --color-code-string: #526500;
+    --color-code-number: #99400f;
+    --color-code-function: #006ba0;
+    --color-code-operator: #146f68;
+    --color-code-property: #a32a68;
+    --color-code-class: #795700;
+    --color-topic-blue-bg: color-mix(in srgb, #006ba0 14%, #fdf6e3);
+    --color-topic-blue-border: #006ba0;
+    --color-topic-blue-hover: color-mix(in srgb, #006ba0 80%, #002b36);
+    --color-topic-indigo-bg: color-mix(in srgb, #5055a3 14%, #fdf6e3);
+    --color-topic-indigo-border: #5055a3;
+    --color-topic-indigo-hover: color-mix(in srgb, #5055a3 80%, #002b36);
+    --color-topic-green-bg: color-mix(in srgb, #526500 14%, #fdf6e3);
+    --color-topic-green-border: #526500;
+    --color-topic-green-hover: color-mix(in srgb, #526500 80%, #002b36);
+    --color-topic-purple-bg: color-mix(in srgb, #654aa0 14%, #fdf6e3);
+    --color-topic-purple-border: #654aa0;
+    --color-topic-purple-hover: color-mix(in srgb, #654aa0 80%, #002b36);
+    --color-topic-pink-bg: color-mix(in srgb, #a32a68 14%, #fdf6e3);
+    --color-topic-pink-border: #a32a68;
+    --color-topic-pink-hover: color-mix(in srgb, #a32a68 80%, #002b36);
+    --color-topic-amber-bg: color-mix(in srgb, #795700 14%, #fdf6e3);
+    --color-topic-amber-border: #795700;
+    --color-topic-amber-hover: color-mix(in srgb, #795700 80%, #002b36);
+    --color-topic-red-bg: color-mix(in srgb, #a52925 14%, #fdf6e3);
+    --color-topic-red-border: #a52925;
+    --color-topic-red-hover: color-mix(in srgb, #a52925 80%, #002b36);
+    --color-topic-cyan-bg: color-mix(in srgb, #146f68 14%, #fdf6e3);
+    --color-topic-cyan-border: #146f68;
+    --color-topic-cyan-hover: color-mix(in srgb, #146f68 80%, #002b36);
+    --color-topic-orange-bg: color-mix(in srgb, #99400f 14%, #fdf6e3);
+    --color-topic-orange-border: #99400f;
+    --color-topic-orange-hover: color-mix(in srgb, #99400f 80%, #002b36);
+    --color-correct-bg: color-mix(in srgb, #526500 14%, #fdf6e3);
+    --color-correct-border: #526500;
+    --color-correct-fg: #526500;
+    --color-incorrect-bg: color-mix(in srgb, #a52925 14%, #fdf6e3);
+    --color-incorrect-border: #a52925;
+    --color-incorrect-fg: #a52925;
+    --color-pending-bg: color-mix(in srgb, #006ba0 14%, #fdf6e3);
+    --color-pending-border: #006ba0;
+    --color-pending-fg: #006ba0;
+}
+
+html[data-theme="solarized-dark"] {
+    --color-surface: #002b36;
+    --color-surface-alt: #073642;
+    --color-fg: #fdf6e3;
+    --color-fg-secondary: #93a1a1;
+    --color-fg-muted: #839496;
+    --color-border: #839496;
+    --color-card-footer: #073642;
+    --color-card-footer-border: #839496;
+    --color-accent: #62b9ee;
+    --color-on-accent: #002b36;
+    --color-accent-hover: color-mix(in srgb, #62b9ee 80%, #fdf6e3);
+    --color-accent-light: color-mix(in srgb, #62b9ee 14%, #002b36);
+    --color-accent-fg: #62b9ee;
+    --color-accent-border: #62b9ee;
+    --color-info: #58c5b9;
+    --color-on-info: #002b36;
+    --color-info-hover: color-mix(in srgb, #58c5b9 80%, #fdf6e3);
+    --color-info-light: color-mix(in srgb, #58c5b9 14%, #002b36);
+    --color-info-fg: #58c5b9;
+    --color-info-border: #58c5b9;
+    --color-danger: #ff8880;
+    --color-on-danger: #002b36;
+    --color-danger-hover: color-mix(in srgb, #ff8880 80%, #fdf6e3);
+    --color-danger-light: color-mix(in srgb, #ff8880 14%, #002b36);
+    --color-danger-fg: #ff8880;
+    --color-danger-border: #ff8880;
+    --color-reward: #d6ae35;
+    --color-on-reward: #002b36;
+    --color-reward-hover: color-mix(in srgb, #d6ae35 80%, #fdf6e3);
+    --color-reward-light: color-mix(in srgb, #d6ae35 14%, #002b36);
+    --color-reward-fg: #d6ae35;
+    --color-reward-border: #d6ae35;
+    --color-code: #073642;
+    --color-code-fg: #fdf6e3;
+    --color-code-block: #073642;
+    --color-code-block-fg: #fdf6e3;
+    --color-github-star: #d6ae35;
+    --color-warning-bg: color-mix(in srgb, #d6ae35 14%, #002b36);
+    --color-warning-fg: #d6ae35;
+    --color-warning-border: #d6ae35;
+    --color-contribute-bg: color-mix(in srgb, #58c5b9 14%, #002b36);
+    --color-contribute-fg: #58c5b9;
+    --color-contribute-border: #58c5b9;
+    --color-contribute-hover-bg: color-mix(in srgb, #58c5b9 22%, #002b36);
+    --color-contribute-hover-border: #58c5b9;
+    --color-overlay: rgb(0 43 54 / 0.65);
+    --color-shadow: rgb(0 43 54 / 0.35);
+    --color-mask: #fff;
+    --color-selection-bg: color-mix(in srgb, #268bd2 30%, #002b36);
+    --color-selection-fg: #fdf6e3;
+    --color-code-comment: #93a1a1;
+    --color-code-punctuation: #93a1a1;
+    --color-code-keyword: #b1a0e9;
+    --color-code-string: #a5b928;
+    --color-code-number: #f99b69;
+    --color-code-function: #62b9ee;
+    --color-code-operator: #58c5b9;
+    --color-code-property: #ef84b9;
+    --color-code-class: #d6ae35;
+    --color-topic-blue-bg: color-mix(in srgb, #62b9ee 14%, #002b36);
+    --color-topic-blue-border: #62b9ee;
+    --color-topic-blue-hover: color-mix(in srgb, #62b9ee 80%, #fdf6e3);
+    --color-topic-indigo-bg: color-mix(in srgb, #9ba0ef 14%, #002b36);
+    --color-topic-indigo-border: #9ba0ef;
+    --color-topic-indigo-hover: color-mix(in srgb, #9ba0ef 80%, #fdf6e3);
+    --color-topic-green-bg: color-mix(in srgb, #a5b928 14%, #002b36);
+    --color-topic-green-border: #a5b928;
+    --color-topic-green-hover: color-mix(in srgb, #a5b928 80%, #fdf6e3);
+    --color-topic-purple-bg: color-mix(in srgb, #b1a0e9 14%, #002b36);
+    --color-topic-purple-border: #b1a0e9;
+    --color-topic-purple-hover: color-mix(in srgb, #b1a0e9 80%, #fdf6e3);
+    --color-topic-pink-bg: color-mix(in srgb, #ef84b9 14%, #002b36);
+    --color-topic-pink-border: #ef84b9;
+    --color-topic-pink-hover: color-mix(in srgb, #ef84b9 80%, #fdf6e3);
+    --color-topic-amber-bg: color-mix(in srgb, #d6ae35 14%, #002b36);
+    --color-topic-amber-border: #d6ae35;
+    --color-topic-amber-hover: color-mix(in srgb, #d6ae35 80%, #fdf6e3);
+    --color-topic-red-bg: color-mix(in srgb, #ff8880 14%, #002b36);
+    --color-topic-red-border: #ff8880;
+    --color-topic-red-hover: color-mix(in srgb, #ff8880 80%, #fdf6e3);
+    --color-topic-cyan-bg: color-mix(in srgb, #58c5b9 14%, #002b36);
+    --color-topic-cyan-border: #58c5b9;
+    --color-topic-cyan-hover: color-mix(in srgb, #58c5b9 80%, #fdf6e3);
+    --color-topic-orange-bg: color-mix(in srgb, #f99b69 14%, #002b36);
+    --color-topic-orange-border: #f99b69;
+    --color-topic-orange-hover: color-mix(in srgb, #f99b69 80%, #fdf6e3);
+    --color-correct-bg: color-mix(in srgb, #a5b928 14%, #002b36);
+    --color-correct-border: #a5b928;
+    --color-correct-fg: #a5b928;
+    --color-incorrect-bg: color-mix(in srgb, #ff8880 14%, #002b36);
+    --color-incorrect-border: #ff8880;
+    --color-incorrect-fg: #ff8880;
+    --color-pending-bg: color-mix(in srgb, #62b9ee 14%, #002b36);
+    --color-pending-border: #62b9ee;
+    --color-pending-fg: #62b9ee;
 }
 
 ::selection {

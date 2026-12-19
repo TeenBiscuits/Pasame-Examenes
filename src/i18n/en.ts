@@ -160,6 +160,8 @@ export const en = {
 		},
 		themes: "Color palettes",
 		themesDescription: "Choose a palette for each color scheme.",
+		lightThemes: "Light themes",
+		darkThemes: "Dark themes",
 		lightTheme: "Light palette",
 		darkTheme: "Dark palette",
 		volume: "Sound volume",
@@ -239,6 +241,8 @@ export const en = {
 		macchiato: "🌺 Macchiato",
 		mocha: "🌿 Mocha",
 		oxocarbon: "💠 Oxocarbon",
+		"solarized-light": "☀️ Solarized Light",
+		"solarized-dark": "🌙 Solarized Dark",
 		"tokyo-night": "🌃 Tokyo Night",
 	},
 	footer: {

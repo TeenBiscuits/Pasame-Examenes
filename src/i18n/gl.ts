@@ -163,6 +163,8 @@ export const gl: Translations = {
 		},
 		themes: "Paletas de cores",
 		themesDescription: "Escolle unha paleta para cada esquema de cores.",
+		lightThemes: "Temas claros",
+		darkThemes: "Temas escuros",
 		lightTheme: "Paleta clara",
 		darkTheme: "Paleta escura",
 		volume: "Volume dos sons",
@@ -242,6 +244,8 @@ export const gl: Translations = {
 		macchiato: "🌺 Macchiato",
 		mocha: "🌿 Mocha",
 		oxocarbon: "💠 Oxocarbon",
+		"solarized-light": "☀️ Solarized claro",
+		"solarized-dark": "🌙 Solarized escuro",
 		"tokyo-night": "🌃 Tokyo Night",
 	},
 	footer: {
