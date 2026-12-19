@@ -422,6 +422,8 @@ export const en = {
 		score: "Score",
 		points: "points",
 		pointsTotal: "points total",
+		shuffleQuestions: "Shuffle questions?",
+		questionsShuffled: "Questions shuffled!",
 		allCorrect:
 			"Review your answers below. Green = correct answers. Multiple-choice, matching, and trace questions are auto-graded; text and fill-in-the-blank questions are self-graded.",
 		previous: "Previous",
