@@ -2,6 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import {
 	type ReactNode,
 	type RefObject,
+	useCallback,
 	useMemo,
 	useRef,
 	useState,
@@ -16,6 +17,7 @@ import {
 	Filter,
 	Globe,
 	Restart,
+	Shuffle,
 } from "reicon-react";
 import AddExamModal, {
 	type AddExamModalHandle,
@@ -44,6 +46,11 @@ import {
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
 import { LangLink as Link } from "../lib/lang-link";
+import {
+	isRandomOrderEnabled,
+	setRandomOrderEnabled,
+	subscribeToRandomOrder,
+} from "../lib/random-questions";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
@@ -339,6 +346,17 @@ function TopicsSection({
 	onResetProgress: () => void;
 }) {
 	const t = useT();
+	const randomOrderDialogRef = useRef<HTMLDialogElement>(null);
+	const randomOrderEnabled = useSyncExternalStore(
+		useCallback(
+			(onChange: () => void) => subscribeToRandomOrder(subject.id, onChange),
+			[subject.id],
+		),
+		() => isRandomOrderEnabled(subject.id),
+		() => false,
+	);
+	useDialogDismiss(randomOrderDialogRef, () => playSound("close"));
+
 	const filterLabel = hasAuthorizedExamContent(subject)
 		? t.subjectHome.filterByExam
 		: t.subjectHome.filterByCompilation;
@@ -396,6 +414,23 @@ function TopicsSection({
 						type="button"
 						data-cuelume-hover="whisper"
 						data-cuelume-open
+						onClick={() => showDialog(randomOrderDialogRef.current)}
+						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+						aria-label={t.subjectHome.randomQuestions}
+						aria-pressed={randomOrderEnabled}
+						aria-haspopup="dialog"
+						title={t.subjectHome.randomQuestions}
+					>
+						<Shuffle
+							className="size-4 shrink-0"
+							weight={randomOrderEnabled ? "Filled" : "Outline"}
+							aria-hidden="true"
+						/>
+					</button>
+					<button
+						type="button"
+						data-cuelume-hover="whisper"
+						data-cuelume-open
 						onClick={onResetProgress}
 						className="text-fg-muted hover:text-incorrect-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 						aria-label={t.subjectHome.resetTopicProgress}
@@ -405,6 +440,55 @@ function TopicsSection({
 					</button>
 				</div>
 			</div>
+			<dialog
+				ref={randomOrderDialogRef}
+				closedby="any"
+				className={`${compactModalDialogClass} p-6`}
+				aria-labelledby="random-questions-title"
+				aria-describedby="random-questions-description"
+			>
+				<ModalHeader
+					titleId="random-questions-title"
+					closeLabel={t.subjectHome.resetTopicProgressCancel}
+					onClose={() => closeDialog(randomOrderDialogRef.current)}
+				>
+					<Shuffle
+						className="size-5 shrink-0"
+						weight={randomOrderEnabled ? "Filled" : "Outline"}
+						aria-hidden="true"
+					/>
+					{t.subjectHome.randomQuestions}
+				</ModalHeader>
+				<p
+					id="random-questions-description"
+					className="text-fg-secondary mb-6 text-sm"
+				>
+					{t.subjectHome.randomQuestionsDescription}
+				</p>
+				<div className="flex gap-3">
+					<button
+						type="button"
+						data-cuelume-close
+						onClick={() => closeDialog(randomOrderDialogRef.current)}
+						className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+					>
+						{t.subjectHome.resetTopicProgressCancel}
+					</button>
+					<button
+						type="button"
+						data-cuelume-tap
+						onClick={() => {
+							setRandomOrderEnabled(subject.id, !randomOrderEnabled);
+							closeDialog(randomOrderDialogRef.current);
+						}}
+						className="bg-accent text-on-accent focus-visible:ring-accent flex-1 rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
+					>
+						{randomOrderEnabled
+							? t.subjectHome.randomQuestionsDisable
+							: t.subjectHome.randomQuestionsEnable}
+					</button>
+				</div>
+			</dialog>
 			{subject.megatopics ? (
 				<>
 					{subject.megatopics.map((megatopic) => {

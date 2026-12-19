@@ -3,10 +3,12 @@ import { MorphIcon } from "morphicons/react";
 import {
 	useCallback,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useReducer,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import {
 	AngleLeftSquare,
@@ -52,9 +54,15 @@ import {
 import { LangLink as Link } from "../lib/lang-link";
 import { roundPoints } from "../lib/points";
 import { practiceResultIcons } from "../lib/practice-result-icons";
+import {
+	isRandomOrderEnabled,
+	shuffleTopicQuestions,
+} from "../lib/random-questions";
 import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
+
+const subscribeToHydration = () => () => {};
 
 const practiceRouteApi = getRouteApi("/$lang/$subjectId_/practice_/$topic");
 
@@ -1142,6 +1150,22 @@ function PracticeTopicContent({
 
 export default function PracticeTopic() {
 	const { subjectId, topic } = useParams({ strict: false });
+	return (
+		<PracticeTopicSession
+			key={JSON.stringify([subjectId, topic])}
+			subjectId={subjectId}
+			topic={topic}
+		/>
+	);
+}
+
+function PracticeTopicSession({
+	subjectId,
+	topic,
+}: {
+	subjectId?: string;
+	topic?: string;
+}) {
 	const { questions: initialQuestions, megatopicLabel: initialMegatopicLabel } =
 		practiceRouteApi.useLoaderData();
 	const initialTopicData = useMemo(
@@ -1163,10 +1187,43 @@ export default function PracticeTopic() {
 		status,
 		retry,
 	} = useTopicQuestions(subject, topic, initialTopicData);
-	const questions = useMemo(
+	const filteredQuestions = useMemo(
 		() => filterQuestionsByExamSelection(allTopicQuestions, selectedExamIds),
 		[allTopicQuestions, selectedExamIds],
 	);
+	const storageReady = useSyncExternalStore(
+		subscribeToHydration,
+		() => true,
+		() => false,
+	);
+	const shuffledInput = useRef<Question[] | null>(null);
+	const [shuffledQuestions, setShuffledQuestions] = useState<{
+		source: Question[];
+		order: Question[];
+	} | null>(null);
+	useLayoutEffect(() => {
+		if (
+			!storageReady ||
+			!subjectId ||
+			!topic ||
+			status !== "ready" ||
+			shuffledInput.current === filteredQuestions
+		)
+			return;
+		shuffledInput.current = filteredQuestions;
+		setShuffledQuestions(
+			isRandomOrderEnabled(subjectId)
+				? {
+						source: filteredQuestions,
+						order: shuffleTopicQuestions(filteredQuestions, subjectId, topic),
+					}
+				: null,
+		);
+	}, [filteredQuestions, status, storageReady, subjectId, topic]);
+	const questions =
+		shuffledQuestions?.source === filteredQuestions
+			? shuffledQuestions.order
+			: filteredQuestions;
 	const session = usePracticeSession(questions, subject?.id || "", topic || "");
 	const navigation = usePracticeTopicNavigation({
 		subject,

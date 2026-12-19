@@ -100,6 +100,11 @@ export const gl: Translations = {
 		selectedSources: "{selected} de {total} fontes seleccionadas",
 		selectAllSources: "Seleccionar todas",
 		practiceByTopic: "Temas",
+		randomQuestions: "Preguntas aleatorias",
+		randomQuestionsDescription:
+			"Cando actives este modo, as preguntas desta materia cambiarán de orde cada vez que entres nun tema con máis dunha pregunta. Isto tamén cambia a súa numeración. O teu progreso gardado consérvase.",
+		randomQuestionsEnable: "Activar",
+		randomQuestionsDisable: "Desactivar",
 		resetTopicProgress: "Restablecer o progreso dos temas",
 		resetTopicProgressConfirm:
 			"Restablecer todo o progreso dos temas desta materia? Esta acción non se pode desfacer.",

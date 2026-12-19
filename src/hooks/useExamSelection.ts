@@ -80,9 +80,9 @@ export function useExamSelection(subject: SubjectMeta | undefined) {
 		getSnapshot,
 		() => null,
 	);
-	const selectedExamIds = parseSelectedExamIds(
-		storedSelection,
-		availableExamIds,
+	const selectedExamIds = useMemo(
+		() => parseSelectedExamIds(storedSelection, availableExamIds),
+		[storedSelection, availableExamIds],
 	);
 
 	const updateSelectedExamIds = useCallback(
