@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" role="img" aria-labelledby="title description">
+  <title id="title">Topología de red del bloque 4</title>
+  <desc id="description">PC-0 y PC-1 se conectan por un switch a R1 por la interfaz 1. R1 conecta la impresora LP-0 por la interfaz 2 e Internet por la interfaz 3. R2 se conecta a Internet por la interfaz 1 y, por la interfaz 2, a un switch con los servidores S1 y S2. A y D son conexiones opcionales a los switches y B y C a los routers.</desc>
+  <defs>
+    <g id="switch" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2">
+      <rect x="-28" y="-10" width="56" height="20" rx="3"/>
+      <path d="M-21 -3h6v6h-6zM-11 -3h6v6h-6zM-1 -3h6v6h-6zM9 -3h6v6H9zM19 -3h4v6h-4z" fill="#1e3a8a" stroke="none"/>
+    </g>
+    <g id="router" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2">
+      <path d="M-25 -7v14c0 7 11 12 25 12s25-5 25-12V-7"/>
+      <ellipse cy="-7" rx="25" ry="12"/>
+      <path d="m-13-8 9 2m-5-6 5 6-7 2m24-2-9-2m5 6-5-6 7-2" fill="none"/>
+    </g>
+    <g id="server" fill="#e2e8f0" stroke="#334155" stroke-width="2">
+      <rect x="-23" y="-24" width="46" height="48" rx="4"/>
+      <path d="M-23-8h46m-46 16h46m-37-23h5m-5 16h5m-5 16h5"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="758" height="268" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <g fill="none" stroke="#475569" stroke-width="2.5">
+    <path d="M73 94v27h56M73 196v-55h56M185 131h72M307 131h32M443 131h33M526 131h55M637 131h49V92m0 39v50M282 150v47"/>
+    <path d="M157 85v36m125-62v53m219-53v53m108-27v36" stroke-dasharray="3 4"/>
+  </g>
+  <g fill="#e2e8f0" stroke="#334155" stroke-width="2">
+    <rect x="50" y="49" width="46" height="30" rx="2"/>
+    <rect x="54" y="53" width="38" height="22" fill="#f8fafc"/>
+    <path d="M73 79v10m-15 4h30l-5-4H63z"/>
+    <path d="M53 196h40v25H53zM53 221l-8 10h56l-8-10z"/>
+    <path d="M57 200h32v17H57z" fill="#f8fafc"/>
+    <path d="M269 209v-12h26v12"/>
+    <rect x="260" y="209" width="44" height="23" rx="3"/>
+    <path d="M269 223h26v15h-26z" fill="#f8fafc"/>
+    <path d="M275 228h14m-14 5h14"/>
+    <path d="M345 145c-15-5-13-25 1-29 1-13 17-22 31-15 10-18 37-14 44 2 17-1 25 10 21 22 12 12 1 28-14 27-9 17-38 17-49 6-14 6-30 1-34-13z" fill="#f1f5f9"/>
+  </g>
+  <use href="#switch" x="157" y="131"/>
+  <use href="#router" x="282" y="131"/>
+  <use href="#router" x="501" y="131"/>
+  <use href="#switch" x="609" y="131"/>
+  <use href="#server" x="686" y="68"/>
+  <use href="#server" x="686" y="205"/>
+  <g fill="#0f172a" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+    <text x="73" y="42">PC-0</text>
+    <text x="73" y="253">PC-1</text>
+    <text x="282" y="255">LP-0</text>
+    <text x="282" y="171">R1</text>
+    <text x="501" y="171">R2</text>
+    <text x="391" y="136">Internet</text>
+    <text x="686" y="32">S1 (Web)</text>
+    <text x="686" y="252">S2 (NAS)</text>
+    <text x="157" y="77">A</text>
+    <text x="282" y="51">B</text>
+    <text x="501" y="51">C</text>
+    <text x="609" y="77">D</text>
+    <text x="244" y="124">1</text>
+    <text x="294" y="190">2</text>
+    <text x="319" y="124">3</text>
+    <text x="465" y="124">1</text>
+    <text x="541" y="124">2</text>
+  </g>
+</svg>
