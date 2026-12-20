@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { type RefObject, useEffect, useRef } from "react";
 
 export type DialogDismissMethod = "backdrop" | "esc";
@@ -172,6 +173,7 @@ export function useDialogDismiss(
 				return;
 			}
 
+			play("close", { emphasis: "subtle" });
 			onDismissRef.current?.("backdrop");
 			closeDialog(dialog);
 		};
@@ -180,6 +182,7 @@ export function useDialogDismiss(
 			event.preventDefault();
 			const method = backdropClickPending ? "backdrop" : "esc";
 			backdropClickPending = false;
+			play("close", { emphasis: "subtle" });
 			onDismissRef.current?.(method);
 			closeDialog(dialog);
 		};

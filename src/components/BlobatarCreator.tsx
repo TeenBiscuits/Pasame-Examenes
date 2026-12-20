@@ -91,6 +91,8 @@ export default function BlobatarCreator({
 				</label>
 				<div className="border-border bg-surface focus-within:border-accent focus-within:ring-accent flex items-center gap-1 rounded-xl border-2 px-3 focus-within:ring-2">
 					<input
+						data-ruido="type"
+						data-ruido-emphasis="subtle"
 						ref={inputRef}
 						id="contributor-name"
 						type="text"
@@ -114,6 +116,8 @@ export default function BlobatarCreator({
 				</div>
 			</div>
 			<button
+				data-ruido="tap"
+				data-ruido-emphasis="subtle"
 				type="submit"
 				className="bg-green-700 text-white hover:bg-green-800 focus-visible:ring-accent flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold focus-visible:ring-2 focus-visible:outline-none"
 			>

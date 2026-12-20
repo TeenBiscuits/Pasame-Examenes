@@ -120,10 +120,9 @@ export default function TopicCard({
 
 	return (
 		<Link
+			sound="card"
 			to={`/${subjectId}/practice/${topic.key}`}
 			rel="nofollow"
-			data-cuelume-hover="tick"
-			data-cuelume-navigate
 			className="interactive-card focus-visible:ring-accent flex h-full min-h-[142px] flex-col rounded-(--topic-card-radius) [--topic-card-radius:var(--radius-xl)] [--topic-card-border:2px] [--topic-card-padding:--spacing(2)] [--topic-card-inner-radius:max(0px,calc(var(--topic-card-radius)-var(--topic-card-border)-var(--topic-card-padding)))] hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 			onClick={() => {
 				track("topic_card_click", { subjectId, topic: topic.key });

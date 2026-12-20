@@ -61,6 +61,8 @@ export default function PrivacyPolicy() {
 									{provider.description}
 								</p>
 								<a
+									data-ruido="tap"
+									data-ruido-emphasis="subtle"
 									href={provider.href}
 									target="_blank"
 									rel="noopener noreferrer"

@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef } from "react";
 import { useLang } from "../i18n/hooks";
-import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 
 const RUN_SPEED = 1.8;
@@ -46,11 +45,9 @@ export default function SecretToro() {
 
 		if (nextX + width < 0) {
 			nextX = container.clientWidth;
-			playSound("close");
 		}
 		if (nextX > container.clientWidth) {
 			nextX = -width;
-			playSound("close");
 		}
 
 		xRef.current = nextX;
@@ -92,8 +89,6 @@ export default function SecretToro() {
 		}
 		startToroRunning();
 
-		playSound("tap");
-		if (wasRunning) playSound("select");
 		track("secret_toro_click", { count: nextClickCount });
 		if (nextClickCount >= 3) {
 			navigate({ to: `/${lang}/espain` as never });
@@ -103,7 +98,6 @@ export default function SecretToro() {
 	function handlePointerEnter() {
 		if (runningRef.current) return;
 		startToroRunning();
-		playSound("success");
 	}
 
 	return (
@@ -113,6 +107,8 @@ export default function SecretToro() {
 			aria-hidden="false"
 		>
 			<button
+				data-ruido="tap"
+				data-ruido-emphasis="subtle"
 				ref={setToroElement}
 				type="button"
 				aria-label="Toro de Osborne"

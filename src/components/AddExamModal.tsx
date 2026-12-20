@@ -13,7 +13,6 @@ import {
 	useDialogClose,
 	useDialogDismiss,
 } from "../lib/dialog";
-import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { compactModalDialogClass, ModalActionLink, ModalHeader } from "./Modal";
 
@@ -47,7 +46,6 @@ function AddExamModal({
 
 	useDialogDismiss(dialogRef, (method) => {
 		closeMethodRef.current = method;
-		playSound("close");
 	});
 	useDialogClose(dialogRef, () => {
 		track("modal_close", {

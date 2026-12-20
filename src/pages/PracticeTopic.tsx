@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { getRouteApi, useParams } from "@tanstack/react-router";
 import { MorphIcon } from "morphicons/react";
 import {
@@ -61,7 +62,7 @@ import {
 	shuffleTopicQuestions,
 	subscribeToRandomOrder,
 } from "../lib/random-questions";
-import { playSound } from "../lib/sound";
+import { playQuestionNavigation } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
 
@@ -167,11 +168,10 @@ function PracticePlayerHeader({
 		<>
 			<div>
 				<Link
+					sound="back"
 					to={`/${subject.id}`}
 					activeOptions={{ exact: true }}
 					data-tour="practice-back"
-					data-cuelume-hover
-					data-cuelume-navigate
 					className="text-accent-fg focus-visible:ring-accent inline-flex items-center gap-1.5 rounded-md text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
 					onClick={() =>
 						track("nav_click", { target: "subject_home", from: "practice" })
@@ -196,6 +196,8 @@ function PracticePlayerHeader({
 						{formatPoints(totalPoints)} {t.practice.pointsTotal}
 					</p>
 					<button
+						data-ruido="toggle"
+						data-ruido-emphasis="subtle"
 						type="button"
 						aria-pressed={randomOrderEnabled}
 						onClick={() =>
@@ -421,7 +423,7 @@ function usePracticeControlsState({
 	onClearAnswer,
 }: PracticeControlsProps) {
 	const t = useT();
-	useDialogDismiss(submitDialogRef, () => playSound("close"));
+	useDialogDismiss(submitDialogRef);
 	const [hoveredControl, dispatchHover] = useReducer(
 		practiceHoverReducer,
 		null,
@@ -436,6 +438,7 @@ function usePracticeControlsState({
 				? Math.max(0, currentIndex - 1)
 				: Math.min(questions.length - 1, currentIndex + 1);
 		if (nextIndex === currentIndex) return;
+		playQuestionNavigation(dir);
 		setDirection(dir);
 		track("practice_navigate", {
 			subjectId: subject.id,
@@ -454,6 +457,7 @@ function usePracticeControlsState({
 		const nextIndex = boundary === "first" ? 0 : questions.length - 1;
 		if (nextIndex === currentIndex) return;
 		const direction = nextIndex > currentIndex ? "next" : "prev";
+		playQuestionNavigation(direction);
 		setDirection(direction);
 		track("practice_navigate", {
 			subjectId: subject.id,
@@ -482,6 +486,7 @@ function usePracticeControlsState({
 		!checkedQuestions[currentQuestion.id];
 
 	const clearCurrentAnswer = () => {
+		play("close", { emphasis: "subtle" });
 		track("practice_clear_answer", {
 			questionId: currentQuestion.id,
 			subjectId: subject.id,
@@ -554,7 +559,6 @@ function PracticeNavigationButton({
 			type="button"
 			ref={buttonRef}
 			aria-label={label}
-			data-cuelume-navigate
 			className={`border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2 ${direction === "prev" ? "sm:order-1 sm:me-auto" : "sm:order-3 sm:ms-auto"}`}
 			onPointerEnter={(event) =>
 				dispatchPracticeHover(event, dispatchHover, {
@@ -641,7 +645,6 @@ function PracticeActionButtons({
 				type="button"
 				aria-label={t.practice.clear}
 				disabled={!canClearAnswer}
-				data-cuelume-close
 				className="border-border text-fg-muted enabled:hover:text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-3 text-sm sm:px-4 transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:py-2"
 				onPointerEnter={(event) =>
 					dispatchPracticeHover(event, dispatchHover, {
@@ -788,16 +791,17 @@ function PracticeControls({
 					</p>
 					<div className="flex gap-3">
 						<button
+							data-ruido="close"
 							type="button"
-							data-cuelume-close
 							onClick={() => closeDialog(submitDialogRef.current)}
 							className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
 						>
 							{t.exam.submitModalCancel}
 						</button>
 						<button
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							type="button"
-							data-cuelume-tap
 							onClick={confirmSubmit}
 							className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent flex-1 rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
 						>
@@ -1100,8 +1104,6 @@ function PracticeTopicContent({
 			<p className="text-fg-muted">{t.practice.noQuestions}</p>
 			<Link
 				to={subject ? `/${subject.id}` : "/"}
-				data-cuelume-hover
-				data-cuelume-navigate
 				className="text-accent-fg mt-4 inline-block hover:underline"
 				onClick={() => {
 					track("nav_click", { target: "home", from: "practice_empty" });
@@ -1117,6 +1119,8 @@ function PracticeTopicContent({
 				{t.practice.loadError}
 			</p>
 			<button
+				data-ruido="tap"
+				data-ruido-emphasis="subtle"
 				type="button"
 				className="bg-accent text-on-accent enabled:hover:bg-accent-hover focus-visible:ring-accent mt-4 rounded-lg px-4 py-2 font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				onClick={retry}

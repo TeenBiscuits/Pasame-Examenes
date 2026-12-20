@@ -41,6 +41,7 @@ export function SearchIntroductionPill() {
 
 	return (
 		<button
+			data-ruido="open"
 			type="button"
 			aria-haspopup="dialog"
 			onClick={openIntroduction ?? undefined}
@@ -163,6 +164,8 @@ export default function SearchIntroduction({
 				</p>
 				<div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-4">
 					<button
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						type="button"
 						onClick={startSearching}
 						className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:w-fit"

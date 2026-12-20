@@ -304,6 +304,8 @@ function MarkdownPre({ children, node }: ComponentProps<"pre"> & ExtraProps) {
 function MarkdownLink({ children, href, title }: ComponentProps<"a">) {
 	return (
 		<a
+			data-ruido="tap"
+			data-ruido-emphasis="subtle"
 			href={href}
 			title={title}
 			className="text-accent-fg hover:text-accent-hover underline decoration-current underline-offset-2"

@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { Question } from "../data/types";
 import { getQuestionScore } from "../lib/grading";
@@ -95,6 +96,7 @@ export function useExamSession(
 			totalPoints: questions.reduce((s, q) => s + q.points, 0),
 		});
 		dispatch({ type: "START" });
+		play("open");
 		startTimeRef.current = getNow();
 	}, [subjectId, examId, questions]);
 
@@ -124,6 +126,7 @@ export function useExamSession(
 				answered: answeredCount,
 			});
 			dispatch({ type: "SUBMIT", elapsed });
+			play("success", { emphasis: "strong" });
 			recordStarPopupQuestions(
 				subjectId,
 				questions.filter((q) => state.answers[q.id]?.trim()).map((q) => q.id),

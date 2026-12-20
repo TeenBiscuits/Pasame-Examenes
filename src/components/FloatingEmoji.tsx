@@ -1,11 +1,10 @@
-import type { SoundName } from "cuelume";
+import { play } from "@anaarsonist/ruido";
 import {
 	type CSSProperties,
 	type PointerEvent as ReactPointerEvent,
 	useRef,
 	useState,
 } from "react";
-import { playSound } from "../lib/sound";
 
 interface FloatingEmojiProps {
 	emoji: string;
@@ -19,22 +18,6 @@ interface DragState {
 	startY: number;
 	offsetX: number;
 	offsetY: number;
-}
-
-const PLAYFUL_SOUNDS: readonly SoundName[] = [
-	"open",
-	"success",
-	"close",
-	"ready",
-	"select",
-];
-let lastSound: SoundName | undefined;
-
-function playRandomSound() {
-	const choices = PLAYFUL_SOUNDS.filter((sound) => sound !== lastSound);
-	const sound = choices[Math.floor(Math.random() * choices.length)];
-	lastSound = sound;
-	playSound(sound, { theme: "bubble" });
 }
 
 const SPRING_MS = 500;
@@ -97,15 +80,12 @@ export default function FloatingEmoji({ emoji, style }: FloatingEmojiProps) {
 			return;
 		}
 		if (drag.current.moved) {
-			playSound("tap");
+			play("tap", { emphasis: "subtle", pitch: 3 });
 			setFlying(true);
 			setOffset({ x: 0, y: 0 });
 			window.setTimeout(() => setFlying(false), SPRING_MS);
 		} else if (offset.x !== 0 || offset.y !== 0) {
 			setOffset({ x: 0, y: 0 });
-			playRandomSound();
-		} else {
-			playRandomSound();
 		}
 	}
 

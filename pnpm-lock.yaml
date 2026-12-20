@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@anaarsonist/ruido':
+        specifier: ^0.2.0
+        version: 0.2.0(react@19.3.1)
       '@blobatar/react':
         specifier: ^2.7.0
         version: 2.7.0(blobatar@2.7.0(react@19.3.1))(react@19.3.1)
@@ -218,9 +221,6 @@ importers:
       blobatar:
         specifier: ^2.7.0
         version: 2.7.0(react@19.3.1)
-      cuelume:
-        specifier: ^0.2.10
-        version: 0.2.10
       driver.js:
         specifier: ^1.14.0
         version: 1.14.0
@@ -320,6 +320,17 @@ importers:
         version: 12.0.2(@types/node@26.6.12)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
 packages:
+
+  '@anaarsonist/ruido@0.2.0':
+    resolution: {integrity: sha512-eDS8ZhpgL1dSSNkQeDwmL3I192T4AdXXkC9HMDMuzLPhP1BNFz744Tj9Uh68LUW1HaWw2gq5WSRacbCPe6s2hg==}
+    peerDependencies:
+      react: '>=18'
+      vue: '>=3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      vue:
+        optional: true
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
@@ -1848,9 +1859,6 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
-  cuelume@0.2.10:
-    resolution: {integrity: sha512-wl/sDgUXAz/1r2JBt1TzU3HofPvtcwsh7rOy+Q2C5niWFBq/dBrEeBt9PYziot/NtuHSEd1XVHPIWDracdx5WQ==}
-
   dayjs@1.11.23:
     resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
 
@@ -2754,6 +2762,10 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@anaarsonist/ruido@0.2.0(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
 
   '@babel/code-frame@7.29.17':
     dependencies:
@@ -3981,8 +3993,6 @@ snapshots:
       srvx: 1.0.10
 
   csstype@3.2.4: {}
-
-  cuelume@0.2.10: {}
 
   dayjs@1.11.23: {}
 

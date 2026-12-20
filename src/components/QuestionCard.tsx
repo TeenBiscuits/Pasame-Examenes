@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { useEffect, useRef, useState } from "react";
 import {
 	BookOpen,
@@ -19,7 +20,6 @@ import {
 } from "../lib/grading";
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { InlineMarkdown, Markdown } from "../lib/markdown";
-import { playError, playSuccess } from "../lib/sound";
 import { readTraceAnswer, traceCellMatches } from "../lib/trace";
 import { track } from "../lib/umami";
 
@@ -137,11 +137,7 @@ function SelfGradeControls({
 	const t = useT();
 
 	const handleGrade = (nextGrade: SelfGrade) => {
-		if (nextGrade === "correct") {
-			playSuccess();
-		} else {
-			playError();
-		}
+		play(nextGrade === "correct" ? "success" : "error", { emphasis: "subtle" });
 		onSelfGrade(questionId, nextGrade);
 	};
 
@@ -207,11 +203,10 @@ function DevelopmentDisclosure({
 		<div className="mt-3 space-y-3">
 			<button
 				type="button"
-				data-cuelume-tap={isOpen ? "close" : "open"}
-				data-cuelume-emphasis="subtle"
 				className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
 				onClick={() => {
 					const next = !isOpen;
+					play(next ? "open" : "close", { emphasis: "subtle" });
 					track("solution_toggle", {
 						questionId,
 						action: next ? "open" : "close",
@@ -271,10 +266,11 @@ function QuestionSolutionDisclosure({
 			<button
 				type="button"
 				disabled={!showResult}
-				data-cuelume-tap={isOpen ? "close" : "open"}
-				data-cuelume-emphasis="subtle"
 				className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
-				onClick={onToggle}
+				onClick={() => {
+					play(isOpen ? "close" : "open", { emphasis: "subtle" });
+					onToggle();
+				}}
 			>
 				<BookOpen size={16} aria-hidden="true" />
 				{isOpen ? closeLabel : openLabel}
@@ -358,10 +354,10 @@ function MCOption({
 	return (
 		<button
 			type="button"
-			data-cuelume-tap
 			className={getMCOptionClassName(showResult, isSelected, isCorrect)}
 			onClick={() => {
 				if (showResult) return;
+				play("select");
 				track("question_answer", {
 					questionId: question.id,
 					type: "mc",
@@ -406,6 +402,7 @@ function MCQuestion({
 		if (showResult || !question.options) return;
 		const optionIndex = letter.charCodeAt(0) - 97;
 		if (optionIndex >= question.options.length) return;
+		play("select");
 		track("question_answer", {
 			questionId: question.id,
 			type: "mc",
@@ -500,6 +497,8 @@ function TextQuestion({
 				{t.questionCard.yourAnswer}
 			</label>
 			<textarea
+				data-ruido="type"
+				data-ruido-emphasis="subtle"
 				id={`answer-${question.id}`}
 				aria-label={t.questionCard.yourAnswer}
 				className="border-border bg-surface-alt text-fg focus:border-accent focus-visible:ring-accent min-h-[120px] w-full resize-y rounded-lg border-2 p-3 text-base leading-relaxed focus-visible:ring-2 focus-visible:outline-none"
@@ -530,11 +529,10 @@ function TextQuestion({
 				<button
 					type="button"
 					disabled={!showResult}
-					data-cuelume-tap={isOpen ? "close" : "open"}
-					data-cuelume-emphasis="subtle"
 					className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
 					onClick={() => {
 						const next = !isOpen;
+						play(next ? "open" : "close", { emphasis: "subtle" });
 						track("solution_toggle", {
 							questionId: question.id,
 							action: next ? "open" : "close",
@@ -649,6 +647,8 @@ function MultipleTextQuestion({
 							{t.questionCard.yourAnswer}
 						</label>
 						<textarea
+							data-ruido="type"
+							data-ruido-emphasis="subtle"
 							id={`answer-${question.id}-${partIndex}`}
 							aria-label={`${part.label || defaultLabel(partIndex)} ${t.questionCard.yourAnswer}`}
 							className="border-border bg-surface-alt text-fg focus:border-accent focus-visible:ring-accent min-h-[100px] w-full resize-y rounded-lg border-2 p-3 text-base leading-relaxed focus-visible:ring-2 focus-visible:outline-none"
@@ -682,11 +682,10 @@ function MultipleTextQuestion({
 								<button
 									type="button"
 									disabled={!showResult}
-									data-cuelume-tap={isOpen ? "close" : "open"}
-									data-cuelume-emphasis="subtle"
 									className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent hover:border-accent-border inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-95"
 									onClick={() => {
 										const next = !isOpen;
+										play(next ? "open" : "close", { emphasis: "subtle" });
 										track("solution_toggle", {
 											questionId: question.id,
 											action: next ? "open" : "close",
@@ -797,6 +796,8 @@ function FillQuestion({
 													{currentBlankIndex + 1}
 												</label>
 												<input
+													data-ruido="type"
+													data-ruido-emphasis="subtle"
 													id={`${question.id}-blank-${currentBlankIndex}`}
 													name={`${question.id}-blank-${currentBlankIndex}`}
 													type="text"
@@ -945,6 +946,8 @@ function TableFillQuestion({
 																	{currentBlankIndex + 1}
 																</label>
 																<input
+																	data-ruido="type"
+																	data-ruido-emphasis="subtle"
 																	id={`${question.id}-table-blank-${currentBlankIndex}`}
 																	name={`${question.id}-table-blank-${currentBlankIndex}`}
 																	type="text"
@@ -1129,8 +1132,12 @@ function TraceQuestion({
 												>
 													{column.options ? (
 														<select
+															data-ruido="select"
 															{...inputProps}
-															onChange={(event) => change(event.target.value)}
+															onChange={(event) => {
+																play("select");
+																change(event.target.value);
+															}}
 														>
 															<option value="">—</option>
 															{column.options.map((option) => (
@@ -1141,6 +1148,8 @@ function TraceQuestion({
 														</select>
 													) : (
 														<input
+															data-ruido="type"
+															data-ruido-emphasis="subtle"
 															{...inputProps}
 															autoComplete="off"
 															spellCheck={false}
@@ -1209,6 +1218,7 @@ function MatchingQuestion({
 
 	const handleSelect = (item: string, letter: string) => {
 		if (showResult) return;
+		play("select");
 		const next = { ...selected, [item]: letter };
 		setSelected(next);
 		onAnswer(question.id, JSON.stringify(next));
@@ -1248,7 +1258,6 @@ function MatchingQuestion({
 									<button
 										type="button"
 										key={letter}
-										data-cuelume-tap
 										className={cls}
 										onClick={() => {
 											track("question_answer", {
@@ -1397,9 +1406,9 @@ export default function QuestionCard(questionProps: QuestionCardProps) {
 					<span className="truncate">Pásame Exámenes</span>
 				</span>
 				<a
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					data-tour="report-issue"
-					data-cuelume-hover="whisper"
-					data-cuelume-navigate
 					href={buildReportUrl(
 						question,
 						questionProps.subjectId,

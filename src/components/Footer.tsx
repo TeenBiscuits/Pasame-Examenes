@@ -5,7 +5,6 @@ import { useT } from "../i18n/hooks";
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import { LangLink } from "../lib/lang-link";
 import { isHomepage } from "../lib/pages";
-import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
 import SecretToro from "./SecretToro";
@@ -71,7 +70,7 @@ function ModalShell({
 }) {
 	const t = useT();
 
-	useDialogDismiss(dialogRef, () => playSound("close"));
+	useDialogDismiss(dialogRef);
 
 	return (
 		<dialog
@@ -111,11 +110,11 @@ function LicensesModal({
 				</p>
 				<div className="grid gap-3 md:grid-cols-[1.08fr_0.92fr]">
 					<a
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						href="https://creativecommons.org/licenses/BY-SA/4.0/"
 						target="_blank"
 						rel="noopener noreferrer"
-						data-cuelume-hover="tick"
-						data-cuelume-navigate
 						className="interactive-card group flex h-full min-w-0 flex-col rounded-xl text-left focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
 						onClick={() => track("external_link_click", { target: "cc_by_sa" })}
 					>
@@ -143,11 +142,11 @@ function LicensesModal({
 						</div>
 					</a>
 					<a
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						href="https://www.apache.org/licenses/LICENSE-2.0"
 						target="_blank"
 						rel="noopener noreferrer"
-						data-cuelume-hover="tick"
-						data-cuelume-navigate
 						className="interactive-card group flex h-full min-w-0 flex-col rounded-xl text-left focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
 						onClick={() => track("external_link_click", { target: "apache_2" })}
 					>
@@ -195,6 +194,8 @@ export default function Footer() {
 				<div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
 					<p className="max-w-3xl leading-relaxed text-pretty">
 						<a
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							href="https://pe.pablopl.dev"
 							className="text-fg hover:text-accent-fg focus-visible:ring-accent rounded font-semibold underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
 							onClick={() => track("external_link_click", { target: "site" })}
@@ -203,6 +204,8 @@ export default function Footer() {
 						</a>{" "}
 						<span className="text-fg-muted">© {currentYear}</span> {t.footer.by}{" "}
 						<a
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							href="https://pablopl.dev"
 							className="text-fg-secondary hover:text-accent-fg focus-visible:ring-accent rounded underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
 							onClick={() => track("external_link_click", { target: "author" })}
@@ -211,6 +214,8 @@ export default function Footer() {
 						</a>{" "}
 						{t.footer.contentIsLicensedUnder}{" "}
 						<a
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							href="https://creativecommons.org/licenses/BY-SA/4.0/"
 							className="text-fg-secondary hover:text-accent-fg focus-visible:ring-accent rounded underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
 							onClick={() =>
@@ -226,10 +231,9 @@ export default function Footer() {
 						className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 md:justify-end"
 					>
 						<button
+							data-ruido="open"
 							type="button"
 							className={footerTextLinkClass}
-							data-cuelume-hover="whisper"
-							data-cuelume-open
 							onClick={() => {
 								track("modal_open", { modal: "licenses" });
 								if (!licensesDialogRef.current?.open) {
@@ -244,20 +248,18 @@ export default function Footer() {
 							to="/privacy"
 							rel="nofollow"
 							className={footerTextLinkClass}
-							data-cuelume-hover="whisper"
-							data-cuelume-open
 							onClick={() => track("nav_click", { target: "privacy" })}
 						>
 							<PrivacyIcon />
 							{t.footer.privacy}
 						</LangLink>
 						<a
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							href="https://github.com/TeenBiscuits/Pasame-Examenes"
 							target="_blank"
 							rel="noopener noreferrer"
 							className={footerTextLinkClass}
-							data-cuelume-hover="sparkle"
-							data-cuelume-navigate
 							onClick={() => track("external_link_click", { target: "github" })}
 						>
 							<span className="footer-github-icon" aria-hidden="true" />

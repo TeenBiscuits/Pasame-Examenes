@@ -34,6 +34,7 @@
     "doctor": "npx react-doctor@latest"
   },
   "dependencies": {
+    "@anaarsonist/ruido": "^0.2.0",
     "@blobatar/react": "^2.7.0",
     "@fontsource/monaspace-neon": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
@@ -45,7 +46,6 @@
     "@tanstack/redact": "^0.3.1",
     "allo-font": "^1.2.5",
     "blobatar": "^2.7.0",
-    "cuelume": "^0.2.10",
     "driver.js": "^1.14.0",
     "katex": "^0.19.1",
     "morphicons": "^2.0.2",

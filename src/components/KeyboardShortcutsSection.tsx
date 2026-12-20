@@ -142,6 +142,8 @@ function ShortcutBinding({
 	return (
 		<div className="flex shrink-0 items-stretch gap-2">
 			<button
+				data-ruido="tap"
+				data-ruido-emphasis="subtle"
 				type="button"
 				onClick={onStart}
 				className={`border-border bg-surface text-fg hover:border-accent hover:text-accent-fg focus-visible:ring-accent group-hover/shortcut-card:border-accent flex min-h-10 min-w-0 items-center justify-end gap-3 border border-dashed px-2 py-1.5 text-left transition-[background-color,border-color,color,scale] duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98] ${hasConflict ? "rounded-se-lg rounded-ee-none" : "rounded-e-lg"} ${isRecording ? "border-accent bg-accent-light text-accent-fg" : ""}`}
@@ -184,6 +186,8 @@ function ShortcutBinding({
 			{isRecording && isSequence && (
 				<div className="flex items-center gap-1.5">
 					<button
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						type="button"
 						onClick={onCommit}
 						disabled={recordedSteps.length === 0}
@@ -192,6 +196,8 @@ function ShortcutBinding({
 						{t.settings.saveShortcut}
 					</button>
 					<button
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						type="button"
 						onClick={onCancel}
 						className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent min-h-10 rounded-lg border px-3 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
@@ -355,6 +361,8 @@ export default function KeyboardShortcutsSection() {
 					</p>
 				</div>
 				<button
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					type="button"
 					onClick={resetAll}
 					className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
@@ -390,6 +398,8 @@ export default function KeyboardShortcutsSection() {
 										<div className="min-w-0 flex-1">
 											<div className="group/shortcut-card flex min-w-0 items-stretch">
 												<button
+													data-ruido="tap"
+													data-ruido-emphasis="subtle"
 													type="button"
 													onClick={() => startRecording(command.id)}
 													className={`border-e-0 min-w-0 flex-1 cursor-pointer border p-3 text-left transition-[border-color,background-color,scale] hover:border-accent focus-visible:ring-accent focus-visible:z-10 focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98] ${commandConflicts ? "rounded-ss-lg rounded-es-none border-danger-border bg-danger-bg/40" : "rounded-s-lg border-border bg-surface"}`}
@@ -435,6 +445,8 @@ export default function KeyboardShortcutsSection() {
 										</div>
 										{!isDefault && !isRecording && (
 											<button
+												data-ruido="tap"
+												data-ruido-emphasis="subtle"
 												type="button"
 												onClick={() => resetOne(command.id)}
 												className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent mt-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"

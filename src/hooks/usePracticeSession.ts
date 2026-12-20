@@ -1,8 +1,8 @@
+import { play } from "@anaarsonist/ruido";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { saveAttempt } from "../data/store";
 import type { Question } from "../data/types";
 import { getQuestionScore, isSelfGradedQuestion } from "../lib/grading";
-import { playError, playSound, playSuccess } from "../lib/sound";
 import {
 	notifyStarPopupMilestone,
 	recordStarPopupQuestions,
@@ -131,6 +131,7 @@ export function usePracticeSession(
 			answers: state.answers,
 		});
 		dispatch({ type: "SUBMIT" });
+		play("notify", { emphasis: "strong", delay: 0.3 });
 		recordStarPopupQuestions(
 			subjectId,
 			questions.filter((q) => state.answers[q.id]?.trim()).map((q) => q.id),
@@ -173,21 +174,13 @@ export function usePracticeSession(
 	const handleCheckQuestion = useCallback(
 		(questionId: string) => {
 			const question = questions.find((q) => q.id === questionId);
-			if (
-				question &&
-				!isSelfGradedQuestion(question) &&
-				state.answers[questionId]?.trim()
-			) {
-				const isCorrect =
+			if (question && !isSelfGradedQuestion(question)) {
+				const correct =
 					getQuestionScore(question, state.answers[questionId]) ===
 					question.points;
-				if (isCorrect) {
-					playSuccess();
-				} else {
-					playError();
-				}
-			} else if (question && isSelfGradedQuestion(question)) {
-				playSound("ready");
+				play(correct ? "success" : "error", { emphasis: "subtle" });
+			} else {
+				play("open", { emphasis: "subtle" });
 			}
 			track("practice_check_question", { subjectId, topic, questionId });
 			dispatch({ type: "CHECK_QUESTION", questionId });

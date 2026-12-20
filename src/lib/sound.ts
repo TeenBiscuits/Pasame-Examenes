@@ -1,17 +1,19 @@
 import {
-	type PlayOptions,
+	bind,
 	play,
-	type SoundName,
-	setVolume as setCuelumeVolume,
 	setEnabled,
+	setTheme,
+	setVolume,
+	stopAll,
 	unlock,
-} from "cuelume";
+} from "@anaarsonist/ruido";
+import { wood } from "@anaarsonist/ruido/themes/wood";
 
 const SOUND_ENABLED_KEY = "sound-enabled";
 const SOUND_VOLUME_KEY = "sound-volume";
 const LAST_AUDIBLE_VOLUME_KEY = "sound-last-audible-volume";
 
-export const DEFAULT_SOUND_VOLUME = 70;
+export const DEFAULT_SOUND_VOLUME = 50;
 
 function clampVolume(volume: number): number {
 	if (!Number.isFinite(volume)) return DEFAULT_SOUND_VOLUME;
@@ -19,7 +21,7 @@ function clampVolume(volume: number): number {
 }
 
 function applySoundVolume(volume: number) {
-	setCuelumeVolume(volume / 100);
+	setVolume(volume / 100);
 	setEnabled(volume > 0);
 }
 
@@ -52,7 +54,13 @@ export function getStoredLastAudibleVolume(): number {
 export { unlock as unlockSound };
 
 export function initializeSound() {
+	setTheme(wood);
 	applySoundVolume(getStoredSoundVolume());
+	const unbind = bind();
+	return () => {
+		unbind();
+		stopAll();
+	};
 }
 
 export function updateSoundVolume(volume: number): number {
@@ -73,14 +81,9 @@ export function updateSoundVolume(volume: number): number {
 	return nextVolume;
 }
 
-export function playSound(name?: SoundName, options?: PlayOptions) {
-	play(name, options);
-}
-
-export function playSuccess() {
-	playSound("success");
-}
-
-export function playError() {
-	playSound("error");
+export function playQuestionNavigation(direction: "prev" | "next") {
+	play("select", {
+		emphasis: "subtle",
+		pan: direction === "prev" ? -0.75 : 0.75,
+	});
 }

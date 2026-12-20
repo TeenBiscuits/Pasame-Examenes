@@ -1,4 +1,5 @@
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { bind, play } from "@anaarsonist/ruido";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Backspace, Search4, XSquare } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import { findContributionSubject, searchCatalog } from "../lib/catalog-search";
@@ -12,7 +13,6 @@ import {
 	useCommandHandlers,
 	useKeyboardCommands,
 } from "../lib/keyboard-commands";
-import { playSound } from "../lib/sound";
 import AddExamModal, { type AddExamModalHandle } from "./AddExamModal";
 import AddSubjectModal, { type AddSubjectModalHandle } from "./AddSubjectModal";
 import CatalogSearchResults, {
@@ -94,7 +94,11 @@ export default function SearchDialog() {
 	const activeIndex = Math.min(active, optionCount - 1);
 	const status = hasQuery && !results.length ? t.empty : "";
 
-	useDialogDismiss(dialogRef, () => playSound("close"));
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (dialog) return bind(dialog);
+	}, []);
+	useDialogDismiss(dialogRef);
 	useDialogClose(dialogRef, () => {
 		setOpen(false);
 		setQuery("");
@@ -104,15 +108,14 @@ export default function SearchDialog() {
 	function openSearch() {
 		if (!dialogRef.current?.open) {
 			showDialog(dialogRef.current);
+			play("open");
 			setOpen(true);
-			playSound("open");
 		}
 		inputRef.current?.focus();
 	}
 
 	function dismissSearch() {
 		closeDialog(dialogRef.current);
-		playSound("close");
 	}
 
 	useCommandHandlers("search", { "open-search": openSearch });
@@ -146,6 +149,7 @@ export default function SearchDialog() {
 					: activeIndex < 1
 						? optionCount - 1
 						: activeIndex - 1;
+			play("select", { emphasis: "subtle" });
 			setActive(next);
 			options?.[next]?.scrollIntoView({ block: "nearest" });
 		}
@@ -184,6 +188,8 @@ export default function SearchDialog() {
 						aria-hidden="true"
 					/>
 					<input
+						data-ruido="type"
+						data-ruido-emphasis="subtle"
 						ref={inputRef}
 						type="text"
 						inputMode="search"
@@ -206,6 +212,8 @@ export default function SearchDialog() {
 					<div className="-me-2.5 flex shrink-0 items-center">
 						{query && (
 							<button
+								data-ruido="tap"
+								data-ruido-emphasis="subtle"
 								type="button"
 								aria-label={t.clear}
 								onClick={() => {
@@ -218,6 +226,7 @@ export default function SearchDialog() {
 							</button>
 						)}
 						<button
+							data-ruido="close"
 							type="button"
 							aria-label={t.close}
 							onClick={dismissSearch}

@@ -3,6 +3,7 @@ import { Send } from "reicon-react";
 import type { Question } from "../data/types";
 import type { QuestionResult } from "../lib/grading";
 import { useKeyboardCommands } from "../lib/keyboard-commands";
+import { playQuestionNavigation } from "../lib/sound";
 import { track } from "../lib/umami";
 import CommandShortcut from "./CommandShortcut";
 
@@ -56,11 +57,11 @@ export default function QuestionNavChips({
 			data-question-nav
 		>
 			<button
+				data-ruido="open"
 				type="button"
 				aria-haspopup="dialog"
 				disabled={submit.disabled}
 				data-tour={isExam ? "exam-submit" : undefined}
-				data-cuelume-open
 				className={`${submitColors} border-border focus-visible:ring-accent flex h-[42px] shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none enabled:active:scale-95 disabled:border disabled:bg-transparent disabled:text-fg-secondary disabled:opacity-30 sm:px-3`}
 				onClick={submit.onClick}
 			>
@@ -108,12 +109,11 @@ export default function QuestionNavChips({
 						<button
 							type="button"
 							key={q.id}
-							data-cuelume-select
-							data-cuelume-emphasis="subtle"
 							className={cls}
 							onPointerUp={(event) => event.currentTarget.blur()}
 							onClick={() => {
 								if (direction !== undefined) {
+									playQuestionNavigation(direction);
 									const data =
 										typeof eventData === "function" ? eventData() : eventData;
 									track(eventName, {

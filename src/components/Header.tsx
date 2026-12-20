@@ -39,8 +39,6 @@ export default function Header() {
 			<div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
 				<Link
 					to="/"
-					data-cuelume-hover="sparkle"
-					data-cuelume-navigate
 					className="text-fg hover:text-accent-fg focus-visible:ring-accent group flex min-w-0 items-center gap-2 rounded-md text-lg font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
 					onClick={() => {
 						track("nav_click", { target: "home" });
@@ -60,8 +58,6 @@ export default function Header() {
 						<>
 							<Link
 								to={`/${subjectId}`}
-								data-cuelume-hover="tick"
-								data-cuelume-navigate
 								className={acronymLinkClasses}
 								onClick={() => {
 									track("nav_click", {
@@ -75,8 +71,6 @@ export default function Header() {
 							</Link>
 							<Link
 								to={`/${subjectId}`}
-								data-cuelume-hover="tick"
-								data-cuelume-navigate
 								className={subjectLinkClasses}
 								onClick={() => {
 									track("nav_click", {
