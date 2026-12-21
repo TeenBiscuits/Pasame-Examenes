@@ -7,7 +7,8 @@ export type QuestionType =
 	| "matching"
 	| "fill"
 	| "table-fill"
-	| "trace";
+	| "trace"
+	| "state-table";
 
 export interface TraceColumn {
 	label: string;
@@ -63,6 +64,10 @@ export interface Question {
 	tableFill?: QuestionTable;
 	/** Grids with typed cells. An empty model value means the cell stays blank. */
 	traceTables?: TraceTable[];
+	/** State tables for process scheduling, page replacement and similar exercises. */
+	stateTables?: TraceTable[];
+	/** Require every state table to be correct to award any points. */
+	stateTableScoring?: "all-or-nothing";
 	/** Optional worked solution shown in a collapsible panel for fill questions. */
 	development?: string;
 	/** Extra note shown in the solution panel for mc/matching questions. */

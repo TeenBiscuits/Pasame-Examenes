@@ -54,7 +54,7 @@ const render = (questionType: import("../src/data/types").QuestionType) => rende
 		createElement(SimulatorPreview, { questionType, optionCount: 5, textPartCount: 3 })),
 );
 
-for (const type of ["mc", "text", "multiple-text", "fill", "table-fill", "matching", "trace"] as const) {
+for (const type of ["mc", "text", "multiple-text", "fill", "table-fill", "matching", "trace", "state-table"] as const) {
 	const html = render(type);
 	assert(html.includes(`data-question-type="${type}"`));
 	assert(html.includes('aria-hidden="true"'));
@@ -65,7 +65,8 @@ for (const type of ["mc", "text", "multiple-text", "fill", "table-fill", "matchi
 		case "text": assert(html.includes("height:120px")); break;
 		case "fill": assert.equal(html.match(/height:34px/g)?.length, 2); break;
 		case "table-fill":
-		case "trace": assert.equal(html.match(/<td /g)?.length, 6); break;
+		case "trace":
+		case "state-table": assert.equal(html.match(/<td /g)?.length, 6); break;
 		case "matching": assert.equal(html.match(/height:36px/g)?.length, 9); break;
 	}
 }

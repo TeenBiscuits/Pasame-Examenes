@@ -526,6 +526,7 @@ export const en = {
 			fill: "Fill in the blanks (fill)",
 			"table-fill": "Fill in a table (table-fill)",
 			trace: "Trace",
+			"state-table": "State table",
 		},
 		repeated: "Repeated",
 	},

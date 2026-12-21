@@ -1197,6 +1197,30 @@ $$`,
 		correctAnswer:
 			"Both addresses are in the same four-byte block. The first access brings it into line 1, so the second access hits.",
 	},
+	{
+		id: "question-types_q8",
+		examId: "question-types",
+		topic: "question-types",
+		type: "state-table",
+		points: 1,
+		question:
+			"One frame starts empty. Record its page after references 2, 2 and 3. Count page faults. Both answers must be correct to score.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Frame / reference",
+				columns: [{ label: "1 · 2" }, { label: "2 · 2" }, { label: "3 · 3" }],
+				rows: [{ label: "Frame 1", answers: ["2", "2", "3"] }],
+			},
+			{
+				rowHeader: "Summary",
+				columns: [{ label: "Count" }],
+				rows: [{ label: "Page faults", answers: ["2"] }],
+			},
+		],
+		correctAnswer:
+			"The first and third accesses cause page faults. The second access hits page 2.",
+	},
 ];
 
 void questions;

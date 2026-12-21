@@ -530,6 +530,7 @@ export const gl: Translations = {
 			fill: "Encher ocos (fill)",
 			"table-fill": "Encher táboa (table-fill)",
 			trace: "Traza (trace)",
+			"state-table": "Táboa de estados",
 		},
 		repeated: "Repetida",
 	},

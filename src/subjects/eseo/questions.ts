@@ -773,37 +773,82 @@ Cada apartado puntúa 0.1p.`,
 		id: "2024-01_memoria_1a",
 		examId: "2024-01",
 		topic: "memoria",
-		type: "fill",
+		type: "state-table",
 		points: 0.5,
-		question: `Un proceso tiene la cadena de referencias a páginas que se muestra y tiene asignados cuatro marcos de memoria. Las cuatro primeras referencias, esto es, las referencias a las páginas 2, 4, 5 y 1, producen necesariamente 4 fallos de página porque ninguna página del proceso estaba en memoria. ¿Cuál es el número total de fallos de página que se producen con el algoritmo de reemplazo FIFO Segunda Oportunidad en las 10 primeras referencias? Obviamente hay que contar esos 4 fallos iniciales en el total. Tanto la asignación de páginas a frames como el total de número de fallos deben ser correctos para puntuar la pregunta.
-
-Cadena de referencias:
-
-| 2 | 4 | 5 | 1 | 3 | 5 | 6 | 2 | 5 | 3 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`,
-		fillStatements: [
-			{ text: "Número total de fallos de página: {{blank}}" },
+		question:
+			"Un proceso tiene la cadena de referencias a páginas que se muestra y tiene asignados cuatro marcos de memoria. Las cuatro primeras referencias, esto es, las referencias a las páginas 2, 4, 5 y 1, producen necesariamente 4 fallos de página porque ninguna página del proceso estaba en memoria. ¿Cuál es el número total de fallos de página que se producen con el algoritmo de reemplazo FIFO Segunda Oportunidad en las 10 primeras referencias? Obviamente hay que contar esos 4 fallos iniciales en el total. Tanto la asignación de páginas a frames como el total de número de fallos deben ser correctos para puntuar la pregunta. Deja vacías las celdas de los marcos desocupados.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
 			{
-				text: "Contenido de los 4 marcos al final de las 10 referencias (de arriba abajo, separados por comas): {{blank}}",
+				rowHeader: "Marco / referencia",
+				columns: [
+					{
+						label: "1 · 2",
+					},
+					{
+						label: "2 · 4",
+					},
+					{
+						label: "3 · 5",
+					},
+					{
+						label: "4 · 1",
+					},
+					{
+						label: "5 · 3",
+					},
+					{
+						label: "6 · 5",
+					},
+					{
+						label: "7 · 6",
+					},
+					{
+						label: "8 · 2",
+					},
+					{
+						label: "9 · 5",
+					},
+					{
+						label: "10 · 3",
+					},
+				],
+				rows: [
+					{
+						label: "Marco 1",
+						answers: ["2", "2", "2", "2", "3", "3", "3", "3", "3", "3"],
+					},
+					{
+						label: "Marco 2",
+						answers: ["", "4", "4", "4", "4", "4", "6", "6", "6", "6"],
+					},
+					{
+						label: "Marco 3",
+						answers: ["", "", "5", "5", "5", "5", "5", "5", "5", "5"],
+					},
+					{
+						label: "Marco 4",
+						answers: ["", "", "", "1", "1", "1", "1", "2", "2", "2"],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Cantidad",
+					},
+				],
+				rows: [
+					{
+						label: "Fallos de página",
+						answers: ["7"],
+					},
+				],
 			},
 		],
-		correctAnswer: ["7", "3, 6, 5, 2"],
-		development: `FIFO Segunda Oportunidad (algoritmo del reloj) con 4 marcos. Cada página cargada/referenciada tiene el bit de referencia a 1; al reemplazar se recorre el reloj desde la posición actual dando una segunda oportunidad (se limpia el bit y se avanza) a las páginas con bit de referencia a 1.
-
-| Ref | 2 | 4 | 5 | 1 | 3 | 5 | 6 | 2 | 5 | 3 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Marco 1 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 |
-| Marco 2 | | 4 | 4 | 4 | 4 | 4 | 6 | 6 | 6 | 6 |
-| Marco 3 | | | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
-| Marco 4 | | | | 1 | 1 | 1 | 1 | 2 | 2 | 2 |
-| Fallo | F | F | F | F | F | | F | F | | |
-
-- Referencia 5 (página 3): fallo. Las páginas 2, 4, 5 y 1 tienen el bit de referencia a 1 (se limpian en una vuelta completa) y se reemplaza la página 2 por la 3 → marcos [3, 4, 5, 1].
-- Referencia 7 (página 6): fallo. El reloj está en la posición de la página 4, con bit 0 → se reemplaza por 6 → [3, 6, 5, 1].
-- Referencia 8 (página 2): fallo. El reloj está en la página 5, que fue referenciada (bit 1) → se limpia y se avanza; la página 1 tiene bit 0 → se reemplaza por 2 → [3, 6, 5, 2].
-- Referencias 6, 9 y 10 (páginas 5, 5 y 3): aciertos.
-
-Total de fallos: **7**. Contenido final de los marcos: **3, 6, 5, 2**.`,
+		correctAnswer:
+			"FIFO Segunda Oportunidad (algoritmo del reloj) con 4 marcos. Cada página cargada/referenciada tiene el bit de referencia a 1; al reemplazar se recorre el reloj desde la posición actual dando una segunda oportunidad (se limpia el bit y se avanza) a las páginas con bit de referencia a 1.\n\n- Referencia 5 (página 3): fallo. Las páginas 2, 4, 5 y 1 tienen el bit de referencia a 1 (se limpian en una vuelta completa) y se reemplaza la página 2 por la 3 → marcos [3, 4, 5, 1].\n- Referencia 7 (página 6): fallo. El reloj está en la posición de la página 4, con bit 0 → se reemplaza por 6 → [3, 6, 5, 1].\n- Referencia 8 (página 2): fallo. El reloj está en la página 5, que fue referenciada (bit 1) → se limpia y se avanza; la página 1 tiene bit 0 → se reemplaza por 2 → [3, 6, 5, 2].\n- Referencias 6, 9 y 10 (páginas 5, 5 y 3): aciertos.\n\nTotal de fallos: **7**. Contenido final de los marcos: **3, 6, 5, 2**.",
 	},
 	{
 		id: "2024-01_memoria_1b",
@@ -1040,91 +1085,127 @@ void Proceso (char *tr[])
 		id: "2024-01_procesos_q3",
 		examId: "2024-01",
 		topic: "procesos",
-		type: "table-fill",
+		type: "state-table",
 		points: 0.75,
-		question: `Un sistema tiene una planificación con múltiples colas. Hay tres colas: la cola SYS para procesos del sistema, la cola INT para procesos interactivos de los usuarios y la cola BAT para procesos no interactivos. La planificación entre las colas es por prioridades apropiativas, siendo la cola SYS la cola de prioridad más alta y la cola BAT la de prioridad más baja. La planificación en la cola SYS es un RR de cuanto 1, la cola INT lleva una planificación RR de cuanto 3 y la cola BAT se planifica por FCFS. Mostrar la planificación de la CPU en el cuadro para los siguientes procesos: A, proceso interactivo de usuario, con una ráfaga CPU de 7 y llega en el instante 0; B, proceso interactivo de usuario, con una ráfaga CPU de 4 y que llega en el instante 1; C, proceso del sistema con una ráfaga CPU de 6 y que llega en el instante 6; D, proceso del sistema con una ráfaga CPU de 3 y que llega en el instante 12.`,
-		tableFill: {
-			headers: [
-				"0",
-				"1",
-				"2",
-				"3",
-				"4",
-				"5",
-				"6",
-				"7",
-				"8",
-				"9",
-				"10",
-				"11",
-				"12",
-				"13",
-				"14",
-				"15",
-				"16",
-				"17",
-				"18",
-				"19",
-			],
-			rows: [
-				[
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
-					"{{blank}}",
+		question:
+			"Un sistema tiene una planificación con múltiples colas. Hay tres colas: la cola SYS para procesos del sistema, la cola INT para procesos interactivos de los usuarios y la cola BAT para procesos no interactivos. La planificación entre las colas es por prioridades apropiativas, siendo la cola SYS la cola de prioridad más alta y la cola BAT la de prioridad más baja. La planificación en la cola SYS es un RR de cuanto 1, la cola INT lleva una planificación RR de cuanto 3 y la cola BAT se planifica por FCFS. Mostrar la planificación de la CPU en el cuadro para los siguientes procesos: A, proceso interactivo de usuario, con una ráfaga CPU de 7 y llega en el instante 0; B, proceso interactivo de usuario, con una ráfaga CPU de 4 y que llega en el instante 1; C, proceso del sistema con una ráfaga CPU de 6 y que llega en el instante 6; D, proceso del sistema con una ráfaga CPU de 3 y que llega en el instante 12.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Intervalo desde",
+				columns: [
+					{
+						label: "0",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "1",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "2",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "3",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "4",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "5",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "6",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "7",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "8",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "9",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "10",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "11",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "12",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "13",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "14",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "15",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "16",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "17",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "18",
+						options: ["A", "B", "C", "D"],
+					},
+					{
+						label: "19",
+						options: ["A", "B", "C", "D"],
+					},
 				],
-			],
-		},
-		correctAnswer: [
-			"A",
-			"A",
-			"A",
-			"B",
-			"B",
-			"B",
-			"C",
-			"C",
-			"C",
-			"C",
-			"C",
-			"C",
-			"D",
-			"D",
-			"D",
-			"A",
-			"A",
-			"A",
-			"B",
-			"A",
+				rows: [
+					{
+						label: "CPU",
+						answers: [
+							"A",
+							"A",
+							"A",
+							"B",
+							"B",
+							"B",
+							"C",
+							"C",
+							"C",
+							"C",
+							"C",
+							"C",
+							"D",
+							"D",
+							"D",
+							"A",
+							"A",
+							"A",
+							"B",
+							"A",
+						],
+					},
+				],
+			},
 		],
-		development: `| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | A | A | B | B | B | C | C | C | C | C | C | D | D | D | A | A | A | B | A |
-
-- Instante 0: llega A (INT, ráfaga 7). Ejecuta su cuanto RR de 3: 0-3 (usa 3 de 7).
-- Instante 1: llega B (INT, ráfaga 4), pasa a la cola INT detrás de A.
-- Instante 3: A agota su cuanto; B ejecuta su cuanto RR de 3: 3-6 (usa 3 de 4).
-- Instante 6: llega C (SYS, ráfaga 6). La cola SYS tiene prioridad más alta → apropia a B. C ejecuta 6-12 (cuanto 1, pero es el único proceso de la cola SYS).
-- Instante 12: C termina y llega D (SYS, ráfaga 3) → D ejecuta 12-15.
-- Instante 15: D termina; vuelve la cola INT: A (le quedan 4) ejecuta su cuanto de 3: 15-18; B (le queda 1) ejecuta 18-19; A (le queda 1) ejecuta 19-20.
-
-Planificación final: **A A A B B B C C C C C C D D D A A A B A**.`,
+		correctAnswer:
+			"| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| A | A | A | B | B | B | C | C | C | C | C | C | D | D | D | A | A | A | B | A |\n\n- Instante 0: llega A (INT, ráfaga 7). Ejecuta su cuanto RR de 3: 0-3 (usa 3 de 7).\n- Instante 1: llega B (INT, ráfaga 4), pasa a la cola INT detrás de A.\n- Instante 3: A agota su cuanto; B ejecuta su cuanto RR de 3: 3-6 (usa 3 de 4).\n- Instante 6: llega C (SYS, ráfaga 6). La cola SYS tiene prioridad más alta → apropia a B. C ejecuta 6-12 (cuanto 1, pero es el único proceso de la cola SYS).\n- Instante 12: C termina y llega D (SYS, ráfaga 3) → D ejecuta 12-15.\n- Instante 15: D termina; vuelve la cola INT: A (le quedan 4) ejecuta su cuanto de 3: 15-18; B (le queda 1) ejecuta 18-19; A (le queda 1) ejecuta 19-20.\n\nPlanificación final: **A A A B B B C C C C C C D D D A A A B A**.",
 	},
 	{
 		id: "2023-07_ficheros_p1",
@@ -1713,22 +1794,42 @@ Para que write(1, "done", 4) escriba en file2.dat: la línea 08 debe cerrar de n
 		id: "2023-07_es_3",
 		examId: "2023-07",
 		topic: "entrada-salida",
-		type: "table-fill",
+		type: "state-table",
 		points: 0.25,
-		question: `La cola de peticiones de E/S para acceder a cilindros de un disco contenía las peticiones [165, 190, 33, 40, 250, 200]. Ya se han atendido las peticiones [190] y [200] (en este orden). ¿En qué orden se atenderán las restantes peticiones?`,
-		tableFill: {
-			headers: ["Algoritmo", "Cilindros accedidos (en orden)"],
-			rows: [
-				["C-LOOK", "{{blank}} → {{blank}} → {{blank}} → {{blank}}"],
-				["CSCAN", "{{blank}} → {{blank}} → {{blank}} → {{blank}}"],
-			],
-		},
-		correctAnswer: ["250", "33", "40", "165", "250", "33", "40", "165"],
-		development: `Tras atender 190 y 200 (en ese orden), el cabezal se mueve en sentido ascendente.
-
-**C-LOOK:** sube hasta el cilindro 250 (el más alto pendiente) y luego vuelve al más bajo pendiente (33): **250 → 33 → 40 → 165**.
-
-**CSCAN:** igual que C-LOOK (no hay peticiones por encima de 250): **250 → 33 → 40 → 165**.`,
+		question:
+			"La cola de peticiones de E/S para acceder a cilindros de un disco contenía las peticiones [165, 190, 33, 40, 250, 200]. Ya se han atendido las peticiones [190] y [200] (en este orden). ¿En qué orden se atenderán las restantes peticiones?",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Algoritmo",
+				columns: [
+					{
+						label: "1",
+					},
+					{
+						label: "2",
+					},
+					{
+						label: "3",
+					},
+					{
+						label: "4",
+					},
+				],
+				rows: [
+					{
+						label: "C-LOOK",
+						answers: ["250", "33", "40", "165"],
+					},
+					{
+						label: "CSCAN",
+						answers: ["250", "33", "40", "165"],
+					},
+				],
+			},
+		],
+		correctAnswer:
+			"Tras atender 190 y 200 (en ese orden), el cabezal se mueve en sentido ascendente.\n\n**C-LOOK:** sube hasta el cilindro 250 (el más alto pendiente) y luego vuelve al más bajo pendiente (33): **250 → 33 → 40 → 165**.\n\n**CSCAN:** igual que C-LOOK (no hay peticiones por encima de 250): **250 → 33 → 40 → 165**.",
 	},
 	{
 		id: "2023-07_es_4",
@@ -2344,32 +2445,46 @@ Respuesta correcta: +0.1; Respuesta incorrecta: -0.1. Puntuación mínima en est
 		id: "2023-01_es_2",
 		examId: "2023-01",
 		topic: "entrada-salida",
-		type: "table-fill",
+		type: "state-table",
 		points: 0.5,
-		question: `La cola de peticiones de E/S para acceder a cilindros de un disco contenía las peticiones [185, 190, 33, 400, 250, 200]. Ya se han atendido las peticiones [200] y [190] (en este orden). ¿En qué orden se atenderán las restantes peticiones? (Completar los cilindros que faltan para cada algoritmo.)`,
-		tableFill: {
-			headers: ["Algoritmo", "Cilindros accedidos (en orden)"],
-			rows: [
-				["SSTF", "200 → 190 → 185 → {{blank}} → {{blank}} → {{blank}}"],
-				["C-LOOK", "200 → 190 → 185 → {{blank}} → {{blank}} → {{blank}}"],
-				["CSCAN", "200 → 190 → 185 → {{blank}} → {{blank}} → {{blank}}"],
-				["SCAN", "200 → 190 → 185 → {{blank}} → {{blank}} → {{blank}}"],
-			],
-		},
-		correctAnswer: [
-			"250",
-			"400",
-			"33",
-			"33",
-			"400",
-			"250",
-			"33",
-			"400",
-			"250",
-			"33",
-			"250",
-			"400",
+		question:
+			"La cola de peticiones de E/S para acceder a cilindros de un disco contenía las peticiones [185, 190, 33, 400, 250, 200]. Ya se han atendido las peticiones [200] y [190] (en este orden). ¿En qué orden se atenderán las restantes peticiones? (Completar los cilindros que faltan para cada algoritmo.) Todos los algoritmos atienden primero el cilindro 185. Completa las tres peticiones posteriores.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Algoritmo",
+				columns: [
+					{
+						label: "2",
+					},
+					{
+						label: "3",
+					},
+					{
+						label: "4",
+					},
+				],
+				rows: [
+					{
+						label: "SSTF",
+						answers: ["250", "400", "33"],
+					},
+					{
+						label: "C-LOOK",
+						answers: ["33", "400", "250"],
+					},
+					{
+						label: "CSCAN",
+						answers: ["33", "400", "250"],
+					},
+					{
+						label: "SCAN",
+						answers: ["33", "250", "400"],
+					},
+				],
+			},
 		],
+		correctAnswer: [],
 	},
 	{
 		id: "2023-01_es_3",
@@ -2408,5 +2523,3179 @@ Nota: asúmase que no hubo ningún error de ejecución.`,
 		development: `**printf lin.09:** lseek posiciona el offset de lectura en el fichero en la posición 5 → se leerá a partir de la posición con la 'F'. read trata de leer 10 bytes, pero solo quedan 4 por leer (FGH\\n) y los almacena en BUF1 → "FGH\\n". ret1 guarda el valor devuelto por read; esto es, cuántos bytes se han leído → 4. Se muestra "FGH\\n--4".
 
 **printf lin.17:** BUF2 contiene 4 chars del fichero, leídos a partir del offset 2 del fichero → "CDEF". ret2 guarda un 0 (indica si se han producido errores en aio_read: no → 0; -1 si hay error al encolar la petición). ret3 guarda cuántos bytes se han leído = 4. El printf muestra ret2 = 0 → "CDEF--0".`,
+	},
+	{
+		id: "2022-07_ficheros_p1",
+		examId: "2022-07",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.6,
+		question:
+			"Un sistema de archivos tipo UNIX tiene un tamaño de bloque de 8Kbytes, i-nodos con 10 direcciones directas, una indirecta simple, una indirecta doble y una indirecta triple. Utiliza direcciones de bloque de 8 bytes. Calcular cuántos bloques de disco son necesarios (en el área de datos) para representar el archivo “datos” cuando su tamaño es de 8 Gbytes + 32 Mbytes + 8 Kbytes. Discriminar cuántos bloques son de datos y cuántos de índices.",
+		correctAnswer: ["1M + 4K + 1", "1031", "0"],
+		fillStatements: [
+			{
+				text: "Número de bloques de datos: {{blank}}",
+			},
+			{
+				text: "Número de bloques de índices: {{blank}}",
+			},
+			{
+				text: "Fragmentación interna del fichero (bytes): {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-07_ficheros_p2",
+		examId: "2022-07",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.5,
+		question:
+			'Un proceso abre el archivo anterior (en P1) “/home/usr1/datos” (tamaño 8 Gbytes + 32 Mbytes + 8 Kbytes) en modo lectura, cuyo número de hard links es 1. El usuario efectivo del proceso coincide con el propietario del fichero, y tiene además los permisos de acceso a los directorios raíz, home y usr1. Las cachés de datos e inodos están inicialmente vacías y la entrada usr1 está en el séptimo bloque del directorio home, mientras las demás entradas están en el primer bloque de sus directorios padre. Indicar lo siguiente referente al trozo de código:\n\n```c\nstruct stat buf; char c1, c2;\nchmod("/home/usr1/datos", 0642);\nlink("/home/usr1/datos", "/home/usr1/datos2");\nsymlink("/home/usr1/datos", "/home/usr1/sim_link");\nint fd = open("/home/usr1/datos2", O_RDONLY); /* Primera apertura del proceso */\nint fd_sim = open("/home/usr1/sim_link", O_RDONLY);\nlseek(fd, 16000, SEEK_SET); /* Desplazamiento desde el origen del fichero */\nc1 = fgetc(fd);\nclose(fd); close(fd_sim);\nunlink("/home/usr1/datos"); unlink("/home/usr1/sim_link");\n```',
+		correctAnswer: ["4", "9", "1", "rw-r----w-", "1"],
+		fillStatements: [
+			{
+				text: "A. ¿Cuál es el valor asignado al descriptor de fichero fd_sim?: {{blank}}",
+			},
+			{
+				text: "B. ¿Cuántos accesos a disco se necesitan, únicamente en el área de datos, al abrir datos2?: {{blank}}",
+			},
+			{
+				text: "C. ¿Cuántos bloques debe leer el SO en disco para obtener c1 en fgetc(fd)?: {{blank}}",
+			},
+			{
+				text: "D. Después de chmod(), indica los permisos en formato rwxrwxrwx: {{blank}}",
+			},
+			{
+				text: "E. ¿Cuántos enlaces duros tiene datos2 después de ejecutar los dos unlink?: {{blank}}",
+			},
+		],
+		development:
+			"La plantilla oficial da 4 para el apartado A. Para obtener ese resultado se presupone que el enlace simbólico se crea en `/home/usr1/sim_link` y apunta a `/home/usr1/datos`. El código de arriba corrige las rutas de `symlink` del PDF y expresa el desplazamiento de 16 000 bytes como un literal entero de C.",
+	},
+	{
+		id: "2022-07_ficheros_p3",
+		examId: "2022-07",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.3,
+		question:
+			"En la partición de disco correspondiente, calcular qué número de bloque lógico corresponde al inodo del\ndirectorio raíz (se comienza a contar en el bloque lógico 0), y cuál bloque lógico al inodo del fichero\n“datos” (en P1), suponiendo lo siguiente:\n\ni) El nº de inodo del “/” es el 2, y al fichero “datos” le corresponde el inodo nº 400 (los inodos se\ncomienzan a numerar a partir de 1).\n\nii) El tamaño de un inodo es de 64 bytes (tamaño bloque = 8Kbytes).\n\niii) El boot ocupa 2 bloques y el superbloque 9 bloques.",
+		correctAnswer: ["11", "14"],
+		fillStatements: [
+			{
+				text: "Nº bloque lógico correspondiente al inodo de “/”: {{blank}}",
+			},
+			{
+				text: "Nº bloque lógico correspondiente al inodo de “datos”: {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-07_ficheros_p4",
+		examId: "2022-07",
+		topic: "sistema-ficheros",
+		type: "matching",
+		points: 0.6,
+		question: "Indica si cada afirmación es verdadera o falsa.",
+		correctAnswer: {
+			"A. El S.O. mantiene una copia en memoria principal del inodo de un fichero abierto, al menos hasta el último cierre del fichero.":
+				"V",
+			"B. Al lincar un código con una librería estática, el código en memoria de las funciones necesarias de la librería se puede compartir entre varios procesos.":
+				"F",
+			"C. Al ejecutar la función perror() de C se incrementa el tiempo de ejecución en modo usuario pero no en modo sistema.":
+				"F",
+			"D. Es posible crear soft links entre diferentes sistemas de ficheros montados.":
+				"V",
+			"E. La idea fundamental de un sistema de ficheros Unix basado en registro (journaling file system) es llevar control/registro de las asignaciones de los inodos a lo largo del tiempo.":
+				"F",
+			"F. El Buffer Cache reduce el número de lecturas físicas sobre los discos montados, pero no el número de escrituras físicas.":
+				"F",
+		},
+	},
+	{
+		id: "2022-07_memoria_1",
+		examId: "2022-07",
+		topic: "memoria",
+		type: "matching",
+		points: 1,
+		question: "Indica si cada afirmación es verdadera o falsa.",
+		correctAnswer: {
+			"1. Una ventaja de un sistema de paginación multinivel con respecto a uno de un nivel es que se reducen las referencias de los procesos a páginas inválidas.":
+				"F",
+			"2. La TLB en un sistema con paginación y memoria virtual permite reducir las referencias a páginas inválidas de los procesos.":
+				"F",
+			"3. En un sistema con Tabla de Páginas Invertida hay una Tabla de Páginas Invertida para cada proceso.":
+				"F",
+			"4. En un SO Linux la ventaja de implementar el espacio de intercambio como un archivo en vez de una partición dedicada, es que es más rápido el intercambio por usar el software del sistema de archivos.":
+				"F",
+			"5. Al volver con éxito de una llamada al sistema fork() en un SO Linux, con mecanismo copy-on-write, se han duplicado las tablas de páginas y las páginas de lectura/escritura del proceso padre en el proceso hijo.":
+				"F",
+			"6. Una variable estática no puede almacenar el valor devuelto por una llamada exitosa a la función de librería malloc() para obtener memoria del heap.":
+				"F",
+			"7. Considere un sistema con memoria virtual, paginación por demanda, asignación fija de N marcos de memoria a cada proceso y algoritmo de reemplazo FIFO segunda oportunidad. Para un proceso con N-1 páginas virtuales se producen N-1 o menos fallos de página.":
+				"V",
+			"8. Considere un hardware básico para un sistema de memoria que proporciona dos registros límite (superior e inferior). No proporciona registro base, ni ningún otro mecanismo de segmentación o paginación. En este sistema puede ejecutarse código absoluto y código con relocalización estática de direcciones.":
+				"V",
+			"9. Una función que entre sus variables locales tiene alguna variable estática, no usa el stack de usuario.":
+				"F",
+			"10. Considere direcciones virtuales de 48 bits y tabla de páginas en 1 nivel con entradas de 4 bytes y páginas de 4 Kbytes. La tabla de páginas ocupa $2^{24}$ páginas.":
+				"F",
+		},
+	},
+	{
+		id: "2022-07_memoria_2",
+		examId: "2022-07",
+		topic: "memoria",
+		type: "text",
+		points: 0.4,
+		question:
+			"Imagine un sistema con 64 Kbytes de memoria física. Supongamos que el sistema operativo y sus estructuras de datos ocupan 16 Kbytes y hay dos procesos, uno con 19 Kbytes de código y 5 Kbytes de datos y el otro con 15 Kbytes de código y 8 Kbytes de datos. A) ¿Pueden estos procesos caber en la memoria física si se utilizan páginas de 2 Kbytes? B) ¿Qué pasa si se usa segmentación pura?",
+		correctAnswer:
+			"**A. Paginación:** no. El primer proceso necesita 10 + 3 marcos, el segundo 8 + 4 y el sistema operativo 8. Se necesitan 33 marcos y solo hay 32 disponibles.\n\n**B. Segmentación pura:** sí. El sistema operativo y los segmentos de código y datos de ambos procesos pueden ocupar exactamente su tamaño. Consumen 16 + 19 + 5 + 15 + 8 = 63 Kbytes de los 64 disponibles.",
+	},
+	{
+		id: "2022-07_memoria_3",
+		examId: "2022-07",
+		topic: "memoria",
+		type: "fill",
+		points: 0.35,
+		question:
+			"Considere una arquitectura de memoria con un TLB con tiempo de acceso de 1ns (tanto para un fallo como un acierto en el TLB), tablas de páginas en 4 niveles con 512 entradas cada una. El tiempo de acceso a memoria es 100ns. Suponga que no hay fallos de página a disco.",
+		correctAnswer: ["97,75"],
+		fillStatements: [
+			{
+				text: "Porcentaje de aciertos en la TLB para un tiempo efectivo de acceso de 110 ns (%): {{blank}}",
+			},
+		],
+		development:
+			"Con acierto se tarda 101 ns y con fallo se tarda 501 ns (cuatro accesos para la tabla de páginas más un acceso al dato). Si $h$ es la tasa de aciertos, $101h + 501(1-h) = 110$, por lo que $h = 0{,}9775$.",
+	},
+	{
+		id: "2022-07_memoria_4",
+		examId: "2022-07",
+		topic: "memoria",
+		type: "matching",
+		points: 0.25,
+		question:
+			"Considera un esquema de gestión de memoria con un registro base y un registro límite. Indica si cada afirmación es verdadera o falsa.",
+		correctAnswer: {
+			"1. No proporciona relocalización dinámica": "F",
+			"2. No proporciona protección de la memoria": "F",
+			"3. El espacio lógico de direcciones de un proceso es contiguo": "V",
+			"4. Puede tener el problema de fragmentación externa": "V",
+			"5. Un proceso sólo puede tener un segmento": "V",
+		},
+	},
+	{
+		id: "2022-07_es_1",
+		examId: "2022-07",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 0.5,
+		question: "Indica si cada afirmación es verdadera o falsa.",
+		correctAnswer: {
+			"A. La capa del subsistema de E/S denominada “software independente del dispositivo” se encarga de calcular qué bloque de disco contiene el i-ésimo byte de un fichero.":
+				"V",
+			"B. En una operación de salida de datos, el registro de control de un controlador de dispositivo permite saber si el dato a enviar ya ha sido transferido al dispositivo.":
+				"F",
+			"C. Un disco duro con 4 caras y 4096 pistas por cara, tiene 1024 cilindros.":
+				"F",
+			"D. Los minor numbers de los dispositivos /dev/sda1 y /dev/sdb1 son idénticos.":
+				"F",
+			"E. El uso de dispositivos “mapeados a memoria” conlleva que la CPU deba utilizar instrucciones especiales (e.j. IN en intel) para la comunicación con el dispositivo.":
+				"F",
+		},
+	},
+	{
+		id: "2022-07_es_2",
+		examId: "2022-07",
+		topic: "entrada-salida",
+		type: "state-table",
+		points: 0.5,
+		question:
+			"La cola de peticiones de E/S para acceder a cilindros de un disco contiene las peticiones [166, 100, 160, 77, 135, 12], tras haber atendido las peticiones [110] y [115] (en este orden). Indique en qué orden se atenderán las restantes peticiones.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Algoritmo",
+				columns: [
+					{
+						label: "1",
+					},
+					{
+						label: "2",
+					},
+					{
+						label: "3",
+					},
+					{
+						label: "4",
+					},
+					{
+						label: "5",
+					},
+					{
+						label: "6",
+					},
+				],
+				rows: [
+					{
+						label: "SSTF",
+						answers: ["100", "77", "135", "160", "166", "12"],
+					},
+					{
+						label: "C-LOOK",
+						answers: ["135", "160", "166", "12", "77", "100"],
+					},
+					{
+						label: "SCAN",
+						answers: ["135", "160", "166", "100", "77", "12"],
+					},
+				],
+			},
+		],
+		correctAnswer: [],
+	},
+	{
+		id: "2022-07_es_3",
+		examId: "2022-07",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.5,
+		question:
+			"El fichero `a.dat` contiene `ABCDEFGHIJKL\\n`. ¿Qué se escribe en pantalla en las llamadas a `printf` de las líneas 08 y 17? Supón que no se produce ningún error de ejecución.\n\n```c\n/* 01 */ int main(int argc, char *argv[])\n/* 02 */ {errno=0;\n/* 03 */ struct aiocb aio; long ret1, ret2, ret3;\n/* 04 */ char BUF1[5]={'\\0','\\0','\\0','\\0','\\0'};\n/* 05 */ char BUF2[5]={'\\0','\\0','\\0','\\0','\\0'};\n/* 06 */ int fd = open(\"a.dat\", O_RDONLY);\n/* 07 */ ret1 = pread(fd, BUF1, 4,2);\n/* 08 */ printf(\"%s--%ld\",BUF1,ret1);\n/* 09 */ \n/* 10 */ aio.aio_fildes = fd;\n/* 11 */ aio.aio_buf = BUF2; aio.aio_nbytes = 4;\n/* 12 */ aio.aio_reqprio = 0; aio.aio_offset = 1;\n/* 13 */ aio.aio_sigevent.sigev_notify = SIGEV_NONE;\n/* 14 */ ret2= aio_read(&aio);\n/* 15 */ while(aio_error(&aio)==EINPROGRESS);\n/* 16 */ ret3 = aio_return(&aio);\n/* 17 */ printf(\"%s--%ld\",BUF2,ret2);\n/* 18 */ }\n```",
+		correctAnswer: ["CDEF--4", "BCDE--0"],
+		fillStatements: [
+			{
+				text: "Salida de la línea 08: {{blank}}",
+			},
+			{
+				text: "Salida de la línea 17: {{blank}}",
+			},
+		],
+		development:
+			"En la línea 08, `pread` lee cuatro caracteres a partir del desplazamiento 2 y devuelve la cantidad leída, 4. En la línea 17, la lectura asíncrona llena `BUF2` con cuatro caracteres a partir del desplazamiento 1. `ret2` vale 0 porque `aio_read` encoló la petición con éxito. `ret3` vale 4, pero no se imprime.",
+	},
+	{
+		id: "2022-07_procesos_q1",
+		examId: "2022-07",
+		topic: "procesos",
+		type: "matching",
+		points: 0.8,
+		question: "Indica si cada afirmación es verdadera o falsa.",
+		correctAnswer: {
+			"1. En un proceso DEL ROOT, las llamadas a funciones de la librería matemática son en modo usuario":
+				"V",
+			"2. Mientras quede memoria (e intercambio) libre en el sistema, una llamada a fork() crea un proceso":
+				"F",
+			"3. En un sistema tipo UNIX donde hay 3 usuarios ejecutando el navegador: el root y dos usuarios normales, hay una sola copia del código del navegador en memoria":
+				"V",
+			"4. La llamada fork() nunca devuelve 1": "V",
+			"5. El root puede crear link simbólicos entre procesos de distintos usuarios":
+				"F",
+			"6. El código de la rutina de servicio de la interrupción de teclado se ejecuta SIEMPRE en modo kernel":
+				"V",
+			'7. Si "file" existe y tiene permiso de ejecución la llamada execv (char * file, char * args[]) no devuelve nada':
+				"F",
+			"8. Un fichero setuid del root solo puede ser ejecutado por un proceso con credencial efectiva del root":
+				"F",
+		},
+	},
+	{
+		id: "2022-07_procesos_q2",
+		examId: "2022-07",
+		topic: "procesos",
+		type: "fill",
+		points: 0.6,
+		question:
+			'Sea el siguiente código en C, con todos los includes necesarios y que compila correctamente. Supón que ni `execl` ni `fork` producen errores.\n\n```c\n#define VECES 3\nint Valor;\nmain(int argc, char * argv[])\n{\npid_t pid;\nint i;\nValor=2022;\nfor (i=0; i<VECES; i++){\npid=fork()+fork();\nif (execl("./b.out", "./b.out", NULL)==-1)\nexit(0);\nprintf ("/%d/\\n", Valor);\n}\n}\n/*Código de b.out*/\nint Valor;\nmain (int argc, char *argv[])\n{\nprintf ("/%d/\\n",Valor);\n}\n```',
+		correctAnswer: ["4", "4"],
+		fillStatements: [
+			{
+				text: "a) ¿Cuántas líneas de salida produce?: {{blank}}",
+			},
+			{
+				text: "b) ¿Cuántas de ellas son `/0/`?: {{blank}}",
+			},
+		],
+		development:
+			"En la primera iteración se crean tres procesos y quedan cuatro en total. Los cuatro ejecutan `b.out` mediante `execl` e imprimen `/0/`, ya que la variable global `Valor` de `b.out` se inicializa a cero.",
+	},
+	{
+		id: "2022-07_procesos_q3",
+		examId: "2022-07",
+		topic: "procesos",
+		type: "mc",
+		points: 0.6,
+		question:
+			"Un sistema tiene tres tipos de procesos:\n\n- **Tiempo real (RT):** tienen la máxima prioridad. Se planifican por prioridades estáticas apropiativas. Un número mayor indica mayor prioridad.\n- **Interactivos (IT):** prioridad estática 0. Se planifican por round-robin con un cuanto de 300 ms.\n- **Idle (ID):** tienen la prioridad mínima. Se ejecutan si no hay procesos de los otros tipos listos y se planifican por SRTF.\n\nAT representa el instante de llegada. Las ráfagas se representan como CPU-(E/S)-CPU…-CPU.\n\n| Proceso | Tipo | Prioridad | AT | Ráfagas (ms) |\n| --- | --- | --- | --- | --- |\n| A | RT | 20 | 0 | 300-(700)-200 |\n| B | RT | 25 | 200 | 300-(900)-100 |\n| C | RT | 30 | 400 | 100-(300)-100-(400)-100 |\n| D | IT | 0 | 900 | 400-(200)-500 |\n| E | IDLE | -1 | 500 | 400 |\n| F | IDLE | -1 | 1200 | 100-(100)-100 |\n\n¿Cuál de las siguientes planificaciones es correcta?\n\n**Planificación 1**\n\n| Instante (ms) | 0 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700 | 1800 | 1900 | 2000 | 2100 | 2200 | 2300 | 2400 | 2500 | 2600 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| CPU | A | A | A | B | B | B | C | E | E | D | C | A | A | D | D | C | B | D | F | E | D | D | D | D | D | F | E |\n| E/S | – | – | – | A | A | A | AB | ABC | ABC | ABC | B | BC | BC | BC | BC | – | – | – | D | DF | – | – | – | – | – | – | – |\n\n**Planificación 2**\n\n| Instante (ms) | 0 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700 | 1800 | 1900 | 2000 | 2100 | 2200 | 2300 | 2400 | 2500 | 2600 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| CPU | A | A | B | B | C | B | A | E | C | D | D | D | F | C | A | B | A | D | F | E | D | D | D | E | E | D | D |\n| E/S | – | – | – | – | – | C | CB | CBA | BA | CBA | CBA | CBA | CBA | FBA | B | – | – | – | D | D | – | – | – | – | – | – | – |\n\n**Planificación 3**\n\n| Instante (ms) | 0 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700 | 1800 | 1900 | 2000 | 2100 | 2200 | 2300 | 2400 | 2500 | 2600 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| CPU | A | A | B | B | C | B | A | E | C | D | D | D | D | C | A | B | A | D | D | D | D | D | F | E | F | E | E |\n| E/S | – | – | – | – | – | C | CB | CBA | CBA | CBA | CBA | CBA | CBA | DBA | DB | – | – | – | – | – | – | – | – | F | – | – | – |\n\n**Planificación 4**\n\n| Instante (ms) | 0 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500 | 1600 | 1700 | 1800 | 1900 | 2000 | 2100 | 2200 | 2300 | 2400 | 2500 | 2600 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| CPU | A | A | A | B | B | B | C | E | E | D | C | A | A | D | D | C | B | D | F | E | D | D | D | F | D | D | E |\n| E/S | – | – | – | A | A | A | AB | ABC | ABC | ABC | B | BC | BC | BC | BC | – | – | – | D | DF | – | – | – | – | – | – | – |",
+		correctAnswer: "c",
+		options: [
+			"A. Planificación 1",
+			"B. Planificación 2",
+			"C. Planificación 3",
+			"D. Planificación 4",
+		],
+		explanation:
+			"En las planificaciones 1 y 4 no se aplican las prioridades apropiativas de tiempo real. En la planificación 2, en el instante 1200 el proceso interactivo D sigue listo tras agotar su cuanto, por lo que F debe esperar a que D termine su ráfaga.",
+	},
+	{
+		id: "2022-01_ficheros_p1",
+		examId: "2022-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.6,
+		question:
+			"Un sistema de archivos tipo UNIX System V tiene un tamaño de bloque de 2 Kbytes, i-nodos con 12 direcciones directas, una indirecta simple, una indirecta doble y una indirecta triple. Utiliza direcciones de bloque de 4 bytes. Calcular el tamaño máximo de un fichero al utilizar los niveles de indirección simple, doble y triple. Indicar también el número máximo de bloques de índices que se usa exclusivamente en cada nivel de indirección.",
+		correctAnswer: [
+			"1 Mbyte + 24 Kbytes",
+			"1",
+			"0.5 Gbytes + 1 Mbyte + 24 Kbytes",
+			"513",
+			"256 Gbytes + 0.5 Gbytes + 1 Mbyte + 24 Kbytes",
+			"262657",
+		],
+		fillStatements: [
+			{
+				text: "Tamaño máximo usando indirección simple: {{blank}}",
+			},
+			{
+				text: "Número máximo de bloques de índices usando solo indirección simple: {{blank}}",
+			},
+			{
+				text: "Tamaño máximo usando indirección doble: {{blank}}",
+			},
+			{
+				text: "Número máximo de bloques de índices usando solo indirección doble: {{blank}}",
+			},
+			{
+				text: "Tamaño máximo usando indirección triple: {{blank}}",
+			},
+			{
+				text: "Número máximo de bloques de índices usando solo indirección triple: {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-01_ficheros_p2",
+		examId: "2022-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.3,
+		question:
+			"En el sistema de archivos UNIX previo (tamaño de bloque de 2 Kbytes), el boot ocupa los 3 primeros bloques. El superbloque comienza en el bloque lógico 3 de la partición (se numera desde 0). El i-nodo 325 de «datos» ocupa el bloque lógico 30 desde el principio de la partición. El tamaño del i-nodo es de 128 bytes. Calcula el tamaño del superbloque.",
+		correctAnswer: ["14"],
+		fillStatements: [
+			{
+				text: "Tamaño del superbloque (Kbytes): {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-01_ficheros_p3",
+		examId: "2022-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.5,
+		question: `Un proceso abre dos veces el archivo \`/home/user1/so/practicas/p1.c\`, cuyo número inicial de enlaces duros es 1. Su tamaño es de 32 Gbytes. Se usa el sistema de ficheros de P1 (bloques de 2 Kbytes y 12 punteros directos, uno indirecto simple, uno doble y uno triple). El usuario efectivo es el propietario del fichero y tiene permisos de acceso a los directorios raíz, home, user1, so y practicas. Las cachés de datos e i-nodos están inicialmente vacías. La entrada user1 está en el tercer bloque de home y las demás en el primer bloque de su directorio padre.
+
+\`\`\`c
+chmod("/home/user1/so/practicas/p1.c", 0752);
+link("/home/user1/so/practicas/p1.c", "/home/user1/so/practicas/p1_hlink.c");
+symlink("/home/user1/so/practicas/p1.c", "/home/user1/so/practicas/p1_slink");
+int fd1 = open("/home/user1/so/practicas/p1.c", O_RDONLY); /* primera apertura del proceso */
+int fd2 = open("/home/user1/so/practicas/p1_hlink.c", O_RDWR);
+lseek(fd2, 1000000, SEEK_SET);
+char c = fgetc(fd2);
+close(fd1);
+close(fd2);
+unlink("/home/user1/so/practicas/p1_slink");
+\`\`\``,
+		correctAnswer: ["4", "7", "2", "rwx r-x -w-", "2"],
+		fillStatements: [
+			{
+				text: "Valor del descriptor fd2: {{blank}}",
+			},
+			{
+				text: "Accesos a disco en el área de datos en la primera apertura según el recuento del examen: {{blank}}",
+			},
+			{
+				text: "Bloques que necesita leer el SO para obtener c: {{blank}}",
+			},
+			{
+				text: "Permisos del fichero en formato rwxrwxrwx: {{blank}}",
+			},
+			{
+				text: "Número de enlaces duros de p1.c después de unlink: {{blank}}",
+			},
+		],
+		development:
+			"La solución oficial indica 7 accesos en la primera resolución de la ruta: 1 + 3 + 1 + 1 + 1 bloques de directorio. Ese recuento supone una búsqueda con la caché vacía. El código muestra operaciones sobre la misma ruta antes de open, que podrían haberla cargado en caché.",
+	},
+	{
+		id: "2022-01_ficheros_p4",
+		examId: "2022-01",
+		topic: "sistema-ficheros",
+		type: "matching",
+		points: 0.6,
+		question: "Responda Verdadero/Falso (V/F).",
+		correctAnswer: {
+			"1. Una llamada al sistema se puede implementar con una interrupción software, que cambia el modo de ejecución del procesador.":
+				"V",
+			"2. Al ejecutar la función de entrada/salida de C printf, el proceso está ejecutando exclusivamente en modo sistema.":
+				"F",
+			"3. El código binario de lseek() se encuentra en la librería estándar de C (libC).":
+				"F",
+			"4. Las librerías estáticas permiten compartir código entre procesos en tiempo de ejecución.":
+				"F",
+			"5. La fragmentación externa no existe con un sistema de ficheros con asignación indexada de los bloques de datos.":
+				"V",
+			"6. El bit UID y el bit pegajoso (sticky bit) forman parte del campo de modo del i-nodo.":
+				"V",
+		},
+	},
+	{
+		id: "2022-01_memoria_1",
+		examId: "2022-01",
+		topic: "memoria",
+		type: "matching",
+		points: 1,
+		question: "Responda Verdadero/Falso (V/F).",
+		correctAnswer: {
+			"1. En los sistemas sin paginación que intercambiaban procesos enteros a disco, no podía haber relocalización de direcciones, ni estática ni dinámica, y sí ejecución de código absoluto.":
+				"F",
+			"2. El código está en las direcciones bajas del espacio de direcciones virtuales de los procesos para que el acceso a las instrucciones sea más rápido.":
+				"F",
+			"3. Un servicio de fallo de página de un proceso necesita poner al proceso en el estado de bloqueado intercambiado a disco.":
+				"F",
+			"4. Los algoritmos de reemplazo de página FIFO y FIFO segunda oportunidad tienen el mismo coste de implementación.":
+				"F",
+			"5. Con la llamada al sistema execve se copian las tablas de páginas del proceso que invoca execve, proceso padre, en el proceso hijo creado con execve().":
+				"F",
+			"6. Con una llamada al sistema fork() en un sistema Linux, se copian las áreas de memoria vm_areas del proceso padre en el proceso hijo.":
+				"V",
+			"7. De entre las funciones de librería para la gestión de memoria dinámica, la función free() puede llevar como argumento una variable estática.":
+				"V",
+			"8. Considere un sistema con memoria virtual, paginación por demanda, asignación fija de N marcos de memoria a cada proceso y algoritmo de reemplazo aleatorio. Para un proceso con N-1 páginas virtuales se producen N-1 o menos fallos de página.":
+				"V",
+			"9. Considere un sistema con memoria virtual, paginación por demanda, asignación fija de N marcos de memoria a cada proceso y algoritmo de reemplazo FIFO. Para un proceso con N-1 páginas virtuales se producen N-1 o menos fallos de página.":
+				"V",
+			"10. Considere direcciones virtuales de 48 bits y tabla de páginas de un nivel con entradas de 4 bytes y páginas de 8 Kbytes. La tabla de páginas ocupa 2²⁴ bytes.":
+				"F",
+		},
+	},
+	{
+		id: "2022-01_memoria_2_lru",
+		examId: "2022-01",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.25,
+		question:
+			"Un proceso tiene cuatro marcos de memoria inicialmente vacíos y la cadena de referencias **2, 4, 6, 1, 3, 2, 4, 6, 1, 3**. Aplica el algoritmo LRU, indica el contenido de cada marco tras cada referencia y cuenta los fallos, incluidos los cuatro iniciales. La asignación de páginas y el total de fallos deben ser correctos para puntuar.",
+		correctAnswer: [],
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Referencia",
+				columns: [
+					{
+						label: "Marco 1",
+					},
+					{
+						label: "Marco 2",
+					},
+					{
+						label: "Marco 3",
+					},
+					{
+						label: "Marco 4",
+					},
+				],
+				rows: [
+					{
+						label: "1 · 2",
+						answers: ["2", "", "", ""],
+					},
+					{
+						label: "2 · 4",
+						answers: ["2", "4", "", ""],
+					},
+					{
+						label: "3 · 6",
+						answers: ["2", "4", "6", ""],
+					},
+					{
+						label: "4 · 1",
+						answers: ["2", "4", "6", "1"],
+					},
+					{
+						label: "5 · 3",
+						answers: ["3", "4", "6", "1"],
+					},
+					{
+						label: "6 · 2",
+						answers: ["3", "2", "6", "1"],
+					},
+					{
+						label: "7 · 4",
+						answers: ["3", "2", "4", "1"],
+					},
+					{
+						label: "8 · 6",
+						answers: ["3", "2", "4", "6"],
+					},
+					{
+						label: "9 · 1",
+						answers: ["1", "2", "4", "6"],
+					},
+					{
+						label: "10 · 3",
+						answers: ["1", "3", "4", "6"],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Número de fallos",
+					},
+				],
+				rows: [
+					{
+						label: "Total",
+						answers: ["10"],
+					},
+				],
+			},
+		],
+	},
+	{
+		id: "2022-01_memoria_2_fifo",
+		examId: "2022-01",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.25,
+		question:
+			"Un proceso tiene cuatro marcos de memoria inicialmente vacíos y la cadena de referencias **2, 4, 6, 1, 3, 2, 4, 6, 1, 3**. Aplica el algoritmo FIFO de segunda oportunidad, indica el contenido de cada marco tras cada referencia y cuenta los fallos, incluidos los cuatro iniciales. La asignación de páginas y el total de fallos deben ser correctos para puntuar.",
+		correctAnswer: [],
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Referencia",
+				columns: [
+					{
+						label: "Marco 1",
+					},
+					{
+						label: "Marco 2",
+					},
+					{
+						label: "Marco 3",
+					},
+					{
+						label: "Marco 4",
+					},
+				],
+				rows: [
+					{
+						label: "1 · 2",
+						answers: ["2", "", "", ""],
+					},
+					{
+						label: "2 · 4",
+						answers: ["2", "4", "", ""],
+					},
+					{
+						label: "3 · 6",
+						answers: ["2", "4", "6", ""],
+					},
+					{
+						label: "4 · 1",
+						answers: ["2", "4", "6", "1"],
+					},
+					{
+						label: "5 · 3",
+						answers: ["3", "4", "6", "1"],
+					},
+					{
+						label: "6 · 2",
+						answers: ["3", "2", "6", "1"],
+					},
+					{
+						label: "7 · 4",
+						answers: ["3", "2", "4", "1"],
+					},
+					{
+						label: "8 · 6",
+						answers: ["3", "2", "4", "6"],
+					},
+					{
+						label: "9 · 1",
+						answers: ["1", "2", "4", "6"],
+					},
+					{
+						label: "10 · 3",
+						answers: ["1", "3", "4", "6"],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Número de fallos",
+					},
+				],
+				rows: [
+					{
+						label: "Total",
+						answers: ["10"],
+					},
+				],
+			},
+		],
+	},
+	{
+		id: "2022-01_memoria_3",
+		examId: "2022-01",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.5,
+		question:
+			'El código se compila y ejecuta correctamente y muestra diez direcciones. Indica en qué área se encuentra cada una.\n\n- a) Espacio virtual del proceso, pila\n- b) Espacio virtual del proceso, datos dinámicos\n- c) Espacio virtual del proceso, datos globales y estáticos\n- d) Espacio virtual del proceso, código propio o de librerías\n- e) Espacio virtual del kernel\n\n```c\n#include <stdlib.h>\n#include <stdio.h>\n#include <unistd.h>\n\ndouble t;\nvoid f1() {\n    static double pi = 3.1415926;\n    char *p = malloc(4096);\n    t = pi;\n    auto int a = 33;\n    printf("dir-1: %p\\n", &a);\n    printf("dir-2: %p\\n", &p);\n    printf("dir-3: %p\\n", &p[0]);\n    printf("dir-4: %p\\n", p);\n    printf("dir-5: %p\\n", &pi);\n    printf("dir-6: %p\\n", &t);\n    printf("dir-7: %p\\n", sbrk(0) - 0xFF);\n    printf("dir-8: %p\\n", f1);\n    printf("dir-9: %p\\n", getpid);\n    printf("dir-10: %p\\n", fork);\n}\n\nint main(int argc, char *argv[]) {\n    f1();\n    exit(0);\n}\n```',
+		correctAnswer: [],
+		stateTables: [
+			{
+				rowHeader: "Dirección",
+				columns: [
+					{
+						label: "Área",
+						options: ["a", "b", "c", "d", "e"],
+					},
+				],
+				rows: [
+					{
+						label: "dir-1",
+						answers: ["a"],
+					},
+					{
+						label: "dir-2",
+						answers: ["a"],
+					},
+					{
+						label: "dir-3",
+						answers: ["b"],
+					},
+					{
+						label: "dir-4",
+						answers: ["b"],
+					},
+					{
+						label: "dir-5",
+						answers: ["c"],
+					},
+					{
+						label: "dir-6",
+						answers: ["c"],
+					},
+					{
+						label: "dir-7",
+						answers: ["b"],
+					},
+					{
+						label: "dir-8",
+						answers: ["d"],
+					},
+					{
+						label: "dir-9",
+						answers: ["d"],
+					},
+					{
+						label: "dir-10",
+						answers: ["d"],
+					},
+				],
+			},
+		],
+	},
+	{
+		id: "2022-01_procesos_a_1",
+		examId: "2022-01",
+		topic: "procesos",
+		type: "matching",
+		points: 0.4,
+		question: "**Modelo A.** Responda Verdadero/Falso (V/F).",
+		correctAnswer: {
+			"1. Un proceso que no es de root siempre comienza su ejecución en modo kernel.":
+				"V",
+			"2. En un sistema UNIX donde hay 15 procesos de 6 usuarios distintos ejecutando el mismo programa, hay 6 copias en memoria del código.":
+				"F",
+			"3. Cuando se crea un proceso mediante fork, su PID es 0.": "F",
+			"4. La estructura de procesos en un sistema UNIX es un grafo.": "F",
+			"5. La tabla de procesos del sistema está almacenada en la zona de datos del kernel.":
+				"V",
+			"6. El código de la rutina de servicio de la interrupción de teclado es parte de los datos del kernel.":
+				"F",
+			"7. La llamada execvp devuelve 0 si ha podido ejecutar el programa y -1 si ha habido algún error.":
+				"F",
+			"8. Después de hacer una de las llamadas exec sobre un fichero setuid, el PID del proceso es el mismo.":
+				"V",
+		},
+	},
+	{
+		id: "2022-01_procesos_a_2",
+		examId: "2022-01",
+		topic: "procesos",
+		type: "fill",
+		points: 0.3,
+		question: `**Modelo A.** Sea el siguiente código en C, con todos los includes necesarios y que compila correctamente.
+
+\`\`\`c
+#define VECES 2
+int main(int argc, char *argv[]) {
+    int i;
+    pid_t pid;
+    for (i = 0; i < VECES; i++) {
+        pid = fork();
+        if (pid == -1)
+            break;
+        if (pid == 0)
+            fork();
+        printf("/%ld/*\\n", (long) pid);
+    }
+}
+\`\`\``,
+		correctAnswer: ["12", "8"],
+		fillStatements: [
+			{
+				text: "Número de líneas de salida: {{blank}}",
+			},
+			{
+				text: "Número de líneas iguales a `/0/*`: {{blank}}",
+			},
+		],
+		development:
+			"En la primera iteración llegan tres procesos a printf y dos tienen pid igual a 0. En la segunda llegan nueve y seis tienen pid igual a 0.",
+	},
+	{
+		id: "2022-01_procesos_a_3",
+		examId: "2022-01",
+		topic: "procesos",
+		type: "fill",
+		points: 0.3,
+		question: `**Modelo A.** En Linux, los procesos de tiempo real se planifican con prioridades estáticas de 1 a 99. Se ejecuta siempre el de mayor prioridad (mayor número). Los procesos SCHED_RR se planifican en round robin con cuanto de 100 ms y los SCHED_FIFO por FCFS. Llegan al mismo tiempo A, B y C, en ese orden.
+
+| Proceso | Prioridad | Tipo | Ráfagas CPU–(E/S)–CPU (ms) |
+| --- | --- | --- | --- |
+| A | 70 | SCHED_RR | 500–(800)–300 |
+| B | 60 | SCHED_RR | 200–(900)–100 |
+| C | 70 | SCHED_FIFO | 300–(400)–100 |
+
+Calcula los tiempos de retorno y de espera, y el tiempo de CPU disponible para procesos normales (prioridad 0) hasta que terminan los tres.`,
+		correctAnswer: ["1900", "300", "2100", "900", "900", "100", "600"],
+		fillStatements: [
+			{
+				text: "Tiempo de retorno de A (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de espera de A (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de retorno de B (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de espera de B (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de retorno de C (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de espera de C (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de CPU para procesos normales (ms): {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-01_procesos_b_1",
+		examId: "2022-01",
+		topic: "procesos",
+		type: "matching",
+		points: 0.4,
+		question: "**Modelo B.** Responda Verdadero/Falso (V/F).",
+		correctAnswer: {
+			"1. Un proceso que no es de root siempre termina su ejecución en modo kernel.":
+				"V",
+			"2. En un sistema UNIX donde hay 15 procesos de 6 usuarios distintos ejecutando el mismo programa, hay solo 1 copia en memoria del código.":
+				"V",
+			"3. Cuando se crea un proceso mediante fork, su PID es mayor que 0.": "V",
+			"4. La estructura de procesos en un sistema UNIX es un árbol.": "V",
+			"5. La tabla de procesos del sistema es parte del código del kernel.":
+				"F",
+			"6. El código de la rutina de servicio de la interrupción de teclado es parte del código del kernel.":
+				"V",
+			"7. La llamada execvp devuelve un valor mayor o igual que 0 si ha podido ejecutar el programa y -1 si ha habido algún error.":
+				"F",
+			"8. Después de hacer una de las llamadas exec sobre un fichero setuid, el UID efectivo del proceso es el mismo.":
+				"F",
+		},
+	},
+	{
+		id: "2022-01_procesos_b_2",
+		examId: "2022-01",
+		topic: "procesos",
+		type: "fill",
+		points: 0.3,
+		question: `**Modelo B.** Sea el siguiente código en C, con todos los includes necesarios y que compila correctamente.
+
+\`\`\`c
+#define VECES 2
+int main(int argc, char *argv[]) {
+    int i;
+    pid_t pid;
+    for (i = 0; i < VECES; i++) {
+        pid = fork();
+        if (pid == -1)
+            break;
+        if (pid >= 0)
+            fork();
+        printf("/%ld/*\\n", (long) pid);
+    }
+}
+\`\`\``,
+		correctAnswer: ["20", "10"],
+		fillStatements: [
+			{
+				text: "Número de líneas de salida: {{blank}}",
+			},
+			{
+				text: "Número de líneas iguales a `/0/*`: {{blank}}",
+			},
+		],
+		development:
+			"En la primera iteración llegan cuatro procesos a printf y dos tienen pid igual a 0. En la segunda llegan dieciséis y ocho tienen pid igual a 0.",
+	},
+	{
+		id: "2022-01_procesos_b_3",
+		examId: "2022-01",
+		topic: "procesos",
+		type: "fill",
+		points: 0.3,
+		question: `**Modelo B.** En Linux, los procesos de tiempo real se planifican con prioridades estáticas de 1 a 99. Se ejecuta siempre el de mayor prioridad (mayor número). Los procesos SCHED_RR se planifican en round robin con cuanto de 100 ms y los SCHED_FIFO por FCFS. Llegan al mismo tiempo A, B y C, en ese orden.
+
+| Proceso | Prioridad | Tipo | Ráfagas CPU–(E/S)–CPU (ms) |
+| --- | --- | --- | --- |
+| A | 70 | SCHED_RR | 500–(800)–300 |
+| B | 60 | SCHED_RR | 200–(900)–100 |
+| C | 60 | SCHED_FIFO | 300–(400)–100 |
+
+Calcula los tiempos de retorno y de espera, y el tiempo de CPU disponible para procesos normales (prioridad 0) hasta que terminan los tres.`,
+		correctAnswer: ["1600", "0", "2000", "800", "1700", "900", "500"],
+		fillStatements: [
+			{
+				text: "Tiempo de retorno de A (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de espera de A (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de retorno de B (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de espera de B (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de retorno de C (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de espera de C (ms): {{blank}}",
+			},
+			{
+				text: "Tiempo de CPU para procesos normales (ms): {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-01_es_1",
+		examId: "2022-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.5,
+		question:
+			"Un disco contiene 32768 (= 32 × 1024) sectores. Tiene dos platos y dos caras en cada plato. Cada pista contiene ocho sectores. Justifica tus respuestas.",
+		correctAnswer: ["1024", "2048"],
+		fillStatements: [
+			{
+				text: "Número de cilindros: {{blank}}",
+			},
+			{
+				text: "Bloques que verá el SO si cada bloque contiene 16 sectores: {{blank}}",
+			},
+		],
+		development:
+			"Hay 32768 / 8 = 4096 pistas y cuatro pistas por cilindro, por lo que hay 1024 cilindros. El SO ve 32768 / 16 = 2048 bloques.",
+	},
+	{
+		id: "2022-01_es_2",
+		examId: "2022-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.5,
+		question: `El fichero \`file.txt\` contiene \`0123456789012345\\n\`. ¿Qué se escribe en pantalla en cada llamada a printf?
+
+\`\`\`c
+int main() {
+    char BUF[6] = {'x', 'x', 'x', 'x', 'x', '\\0'};
+    int fd = open("file.txt", O_RDONLY);
+    int fd2 = dup(fd);
+    lseek(fd2, 3, SEEK_SET);
+    printf("%s\\n", BUF);             /* 06 */
+    pread(fd, BUF + 1, 2, 0);
+    lseek(fd, 1, SEEK_CUR);
+    printf("%s\\n", BUF);             /* 09 */
+    pread(fd, BUF, 2, 3);
+    printf("%s\\n", BUF);             /* 11 */
+    read(fd, BUF + 2, 1);
+    read(fd, BUF + 3, 2);
+    printf("%s", BUF);               /* 14 */
+    close(fd);
+}
+\`\`\``,
+		correctAnswer: ["xxxxx", "x01xx", "341xx", "34456"],
+		fillStatements: [
+			{
+				text: "printf de la línea 06: {{blank}}",
+			},
+			{
+				text: "printf de la línea 09: {{blank}}",
+			},
+			{
+				text: "printf de la línea 11: {{blank}}",
+			},
+			{
+				text: "printf de la línea 14: {{blank}}",
+			},
+		],
+	},
+	{
+		id: "2022-01_es_3",
+		examId: "2022-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.5,
+		question: `El fichero \`file.txt\` contiene \`0123456789\\n\`. El fichero \`file2.dat\` no existe.
+
+\`\`\`c
+int main() {
+    char buf[20];
+    int i = 0, ifd, ofd, bk;                                /* 03 */
+    ifd = open("file.txt", O_RDONLY);
+    ofd = open("file2.dat", O_WRONLY | O_CREAT | O_TRUNC, 0666); /* 05 */
+    bk = dup(STDOUT_FILENO);
+    close(STDOUT_FILENO); close(STDIN_FILENO);
+    dup(ifd); dup(ofd);
+    while (read(STDIN_FILENO, buf + i, 1)) i++;
+    write(STDOUT_FILENO, buf, i);                           /* 10 */
+    close(STDOUT_FILENO);
+    dup(bk);
+    write(STDOUT_FILENO, "--done--", 8);                    /* 13 */
+    close(bk); close(ifd); close(ofd);
+}
+\`\`\`
+
+Tras la línea 03 los descriptores 0, 1 y 2 corresponden a teclado-in, pantalla-out y pantalla-err. Tras la línea 05 se añaden el descriptor 3 para file.txt y el 4 para file2.dat. Completa la tabla al ejecutar la línea 13. Escribe «libre» para una entrada vacía.`,
+		correctAnswer: [
+			"file.txt",
+			"pantalla-out",
+			"pantalla-err",
+			"file.txt",
+			"file2.dat",
+			"pantalla-out",
+			"libre",
+			"--done--",
+		],
+		fillStatements: [
+			{
+				text: "Descriptor 0: {{blank}}",
+			},
+			{
+				text: "Descriptor 1: {{blank}}",
+			},
+			{
+				text: "Descriptor 2: {{blank}}",
+			},
+			{
+				text: "Descriptor 3: {{blank}}",
+			},
+			{
+				text: "Descriptor 4: {{blank}}",
+			},
+			{
+				text: "Descriptor 5: {{blank}}",
+			},
+			{
+				text: "Descriptor 6: {{blank}}",
+			},
+			{
+				text: "Salida por pantalla: {{blank}}",
+			},
+		],
+		development:
+			"En la línea 10, stdout está redirigido a file2.dat. Las líneas 11 y 12 restauran stdout a pantalla-out. La línea 13 escribe los ocho bytes de `--done--` en la pantalla.",
+	},
+	{
+		id: "2021-07_ficheros_p1",
+		examId: "2021-07",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.6,
+		question:
+			"Un sistema de archivos tipo UNIX System V tiene un tamaño de bloque de 8Kbytes, i-nodos con 12 direcciones directas, una indirecta simple, una indirecta doble y una indirecta triple. Utiliza direcciones de bloque de 8 bytes. Calcular cuántos bloques son necesarios en el área de datos para representar un fichero con un tamaño de 8 Gbytes + 32 Mbytes + 1024 bytes, diferenciando entre bloques de datos y bloques de índices.",
+		fillStatements: [
+			{
+				text: "Número de bloques de datos: {{blank}}",
+			},
+			{
+				text: "Número de bloques de índices: {{blank}}",
+			},
+			{
+				text: "Fragmentación interna del fichero (bytes): {{blank}}",
+			},
+		],
+		correctAnswer: ["1052673", "1031", "7168"],
+	},
+	{
+		id: "2021-07_ficheros_p2",
+		examId: "2021-07",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.5,
+		question: `Un proceso abre 2 veces el archivo anterior (en P1) “/home/usr1/datos” (tamaño 8 Gbytes + 32 Mbytes + 1024 bytes) en modo lectura, cuyo número de hard links es 2. El usuario efectivo del proceso coincide con el propietario del fichero, y tiene además los permisos de acceso a los directorios home y usr1. Las cachés de datos e inodos están inicialmente vacías y la entrada usr1 está en el séptimo bloque del directorio home, mientras las demás entradas están en el primer bloque de sus directorios padre. Indicar lo siguiente referente al trozo de código:
+
+\`\`\`c
+struct stat buf; char c1, c2;
+chmod("/home/usr1/datos", 0752);
+printf("%s", convertir_permisos(0752));
+link("/home/usr1/dir1/datos", "/home/usr1/datos2");
+int fd1 = open("/home/usr1/datos", O_RDONLY); /* Primera apertura */
+int fd2 = open("/home/usr1/datos2", O_RDONLY);
+lseek(fd2, 4000000, SEEK_SET); /* Desplazamiento desde el comienzo */
+c1 = fgetc(fd1); c2 = fgetc(fd2);
+close(fd1); close(fd2);
+unlink("/home/usr1/datos");
+\`\`\``,
+		fillStatements: [
+			{
+				text: "A. Valor del descriptor fd2: {{blank}}",
+			},
+			{
+				text: "B. Accesos a disco en el área de datos en la primera apertura: {{blank}}",
+			},
+			{
+				text: "C. Bloques que se leen en disco para obtener c2: {{blank}}",
+			},
+			{
+				text: "D. Permisos impresos en formato rwxrwxrwx: {{blank}}",
+			},
+			{
+				text: "E. Número de hard links de datos después de unlink: {{blank}}",
+			},
+		],
+		development:
+			"La plantilla oficial contabiliza la primera apertura con la caché inicialmente vacía y trata `datos` y `datos2` como enlaces al mismo fichero.",
+		correctAnswer: ["4", "9", "2", "rwxr-x-w-", "2"],
+	},
+	{
+		id: "2021-07_ficheros_p3",
+		examId: "2021-07",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.3,
+		question: `Se crea un enlace simbólico a \`practica.c\` (inodo 22342, tamaño 455 bytes y 3 enlaces duros) en su directorio. Después se crea un enlace duro a \`slink\`.
+
+\`\`\`sh
+ln -s practica.c slink
+ln slink hard_slink
+\`\`\``,
+		fillStatements: [
+			{
+				text: "A. Tamaño de hard_slink (bytes): {{blank}}",
+			},
+			{
+				text: "B. Número de enlaces duros de hard_slink: {{blank}}",
+			},
+			{
+				text: "C. Tras borrar practica.c, ¿se puede acceder al contenido del inodo 22342 a través de slink? (Sí/No): {{blank}}",
+			},
+			{
+				text: "D. ¿Y a través de hard_slink? (Sí/No): {{blank}}",
+			},
+		],
+		correctAnswer: ["10", "2", "No", "No"],
+	},
+	{
+		id: "2021-07_ficheros_p4",
+		examId: "2021-07",
+		topic: "sistema-ficheros",
+		type: "matching",
+		points: 0.6,
+		question: "Indica si cada afirmación es verdadera (V) o falsa (F).",
+		correctAnswer: {
+			"A. El SO mantiene una copia en memoria principal del inodo de un fichero abierto, al menos hasta el último cierre del fichero.":
+				"V",
+			"B. Al enlazar un código con una librería dinámica, las funciones necesarias de la librería se integran en el fichero ejecutable.":
+				"F",
+			"C. Al ejecutar la función `printf` de C se incrementa tanto el tiempo de ejecución en modo usuario como en modo sistema.":
+				"V",
+			"D. Es posible crear enlaces simbólicos entre diferentes sistemas de ficheros montados.":
+				"V",
+			"E. La idea fundamental de un sistema de ficheros Unix basado en registro (journaling) es llevar un registro de las asignaciones de los inodos a lo largo del tiempo.":
+				"F",
+			"F. El buffer cache reduce el número de lecturas o escrituras físicas sobre los discos montados.":
+				"V",
+		},
+	},
+	{
+		id: "2021-07_memoria_1",
+		examId: "2021-07",
+		topic: "memoria",
+		type: "matching",
+		points: 1,
+		question: "Indica si cada afirmación es verdadera (V) o falsa (F).",
+		correctAnswer: {
+			"A. En la pila del proceso está el código de las funciones que se llaman.":
+				"F",
+			"B. Las variables locales del main() están en el segmento de datos.": "F",
+			"C. Para un proceso con varios hilos (threads) de ejecución, los hilos comparten código y datos:.":
+				"V",
+			"D. El código de la función de librería malloc usada en un programa C está en el espacio de direcciones del kernel.":
+				"F",
+			"E. Para un sistema con una tabla de páginas de tres niveles (sin caché, ni TLB), traer y ejecutar una instrucción que añade un valor constante a un registro, implica exactamente cuatro accesos a memoria.":
+				"V",
+			"F. Para un sistema con tablas de páginas en tres niveles, donde la tabla de páginas raíz no está fija en memoria, y procesador con caché y TLB, traer y ejecutar una instrucción que añade un valor constante a un registro, puede implicar ningún acceso a memoria.":
+				"V",
+			"G. En un sistema con segmentación que NO TIENE paginación (segmentación pura), es imposible implementar memoria virtual.":
+				"F",
+			"H. Si las direcciones físicas son de 32 bits y las páginas de 4Kbytes, el número de página virtual podría venir dado por 33 bits.":
+				"V",
+			"I. Con Tabla de Páginas Invertida, hay una tabla de páginas para cada proceso.":
+				"F",
+			"J. Para un proceso cuyo espacio virtual ocupa N páginas, el algoritmo de reemplazo LRU produce siempre los mismos fallos de página con N marcos asignados al proceso que con N+1.":
+				"V",
+		},
+	},
+	{
+		id: "2021-07_memoria_2_v1",
+		examId: "2021-07",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.2,
+		question:
+			"**Versión 1.** Un proceso tiene asignados tres marcos vacíos. Aplica FIFO de segunda oportunidad a la cadena de referencias `4 3 4 5 1 4 2 1 3 4 1 4`. Cuenta también los tres fallos iniciales. Indica la página que ocupa cada marco tras cada referencia. Deja en blanco los marcos vacíos. La asignación de páginas y el total de fallos deben ser correctos para puntuar.",
+		correctAnswer: [],
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Marco / referencia",
+				columns: [
+					{
+						label: "1 · 4",
+					},
+					{
+						label: "2 · 3",
+					},
+					{
+						label: "3 · 4",
+					},
+					{
+						label: "4 · 5",
+					},
+					{
+						label: "5 · 1",
+					},
+					{
+						label: "6 · 4",
+					},
+					{
+						label: "7 · 2",
+					},
+					{
+						label: "8 · 1",
+					},
+					{
+						label: "9 · 3",
+					},
+					{
+						label: "10 · 4",
+					},
+					{
+						label: "11 · 1",
+					},
+					{
+						label: "12 · 4",
+					},
+				],
+				rows: [
+					{
+						label: "Marco 1",
+						answers: [
+							"4",
+							"4",
+							"4",
+							"4",
+							"1",
+							"1",
+							"1",
+							"1",
+							"3",
+							"3",
+							"3",
+							"3",
+						],
+					},
+					{
+						label: "Marco 2",
+						answers: [
+							"",
+							"3",
+							"3",
+							"3",
+							"3",
+							"4",
+							"4",
+							"4",
+							"4",
+							"4",
+							"4",
+							"4",
+						],
+					},
+					{
+						label: "Marco 3",
+						answers: ["", "", "", "5", "5", "5", "2", "2", "2", "2", "1", "1"],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Total",
+					},
+				],
+				rows: [
+					{
+						label: "Fallos de página",
+						answers: ["8"],
+					},
+				],
+			},
+		],
+	},
+	{
+		id: "2021-07_memoria_2_v2",
+		examId: "2021-07",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.2,
+		question:
+			"**Versión 2.** Un proceso tiene asignados tres marcos vacíos. Aplica FIFO de segunda oportunidad a la cadena de referencias `4 3 4 5 1 4 2 1 3 4 1 5`. Cuenta también los tres fallos iniciales. Indica la página que ocupa cada marco tras cada referencia. Deja en blanco los marcos vacíos. La asignación de páginas y el total de fallos deben ser correctos para puntuar.",
+		correctAnswer: [],
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Marco / referencia",
+				columns: [
+					{
+						label: "1 · 4",
+					},
+					{
+						label: "2 · 3",
+					},
+					{
+						label: "3 · 4",
+					},
+					{
+						label: "4 · 5",
+					},
+					{
+						label: "5 · 1",
+					},
+					{
+						label: "6 · 4",
+					},
+					{
+						label: "7 · 2",
+					},
+					{
+						label: "8 · 1",
+					},
+					{
+						label: "9 · 3",
+					},
+					{
+						label: "10 · 4",
+					},
+					{
+						label: "11 · 1",
+					},
+					{
+						label: "12 · 5",
+					},
+				],
+				rows: [
+					{
+						label: "Marco 1",
+						answers: [
+							"4",
+							"4",
+							"4",
+							"4",
+							"1",
+							"1",
+							"1",
+							"1",
+							"3",
+							"3",
+							"3",
+							"3",
+						],
+					},
+					{
+						label: "Marco 2",
+						answers: [
+							"",
+							"3",
+							"3",
+							"3",
+							"3",
+							"4",
+							"4",
+							"4",
+							"4",
+							"4",
+							"4",
+							"5",
+						],
+					},
+					{
+						label: "Marco 3",
+						answers: ["", "", "", "5", "5", "5", "2", "2", "2", "2", "1", "1"],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Total",
+					},
+				],
+				rows: [
+					{
+						label: "Fallos de página",
+						answers: ["9"],
+					},
+				],
+			},
+		],
+	},
+	{
+		id: "2021-07_memoria_3_v1",
+		examId: "2021-07",
+		topic: "memoria",
+		type: "multiple-text",
+		points: 0.3,
+		question: `**Versión 1.** Un sistema tiene direcciones lógicas de 32 bits y páginas de 4 KiB. Los bits menos significativos de la dirección lógica indican el desplazamiento. La tabla de páginas tiene un nivel y entradas de 2 bytes.
+
+En cada entrada, los 8 bits menos significativos indican el marco. El bit 15 indica presencia, el 14 indica lectura/escritura (1) o solo lectura (0), el 13 indica bloqueo y el 12 indica acceso en modo usuario (1) o solo en modo kernel (0). Los bits 8 a 11 se destinan a otros controles o están sin usar.
+
+| Página | Entrada |
+| --- | --- |
+| 0 | \`0x7F24\` |
+| 1 | \`0xFF24\` |
+| 2 | \`0xDF14\` |
+
+Para cada dirección lógica, indica la dirección física hexadecimal que se obtiene al escribir en memoria. Si no se puede traducir, indica el motivo.`,
+		textParts: [
+			{
+				label: "A",
+				text: "0x0224",
+				points: 0.1,
+			},
+			{
+				label: "B",
+				text: "0x1224",
+				points: 0.1,
+			},
+			{
+				label: "C",
+				text: "0x2224",
+				points: 0.1,
+			},
+		],
+		correctAnswer: ["Página no presente en memoria", "0x24224", "0x14224"],
+	},
+	{
+		id: "2021-07_memoria_3_v2",
+		examId: "2021-07",
+		topic: "memoria",
+		type: "multiple-text",
+		points: 0.3,
+		question: `**Versión 2.** Un sistema tiene direcciones lógicas de 32 bits y páginas de 4 KiB. Los bits menos significativos de la dirección lógica indican el desplazamiento. La tabla de páginas tiene un nivel y entradas de 2 bytes.
+
+En cada entrada, los 8 bits menos significativos indican el marco. El bit 15 indica presencia, el 14 indica lectura/escritura (1) o solo lectura (0), el 13 indica bloqueo y el 12 indica acceso en modo usuario (1) o solo en modo kernel (0). Los bits 8 a 11 se destinan a otros controles o están sin usar.
+
+| Página | Entrada |
+| --- | --- |
+| 0 | \`0xFF24\` |
+| 1 | \`0xDF14\` |
+| 2 | \`0x7F24\` |
+
+Para cada dirección lógica, indica la dirección física hexadecimal que se obtiene al escribir en memoria. Si no se puede traducir, indica el motivo.`,
+		textParts: [
+			{
+				label: "A",
+				text: "0x0224",
+				points: 0.1,
+			},
+			{
+				label: "B",
+				text: "0x1224",
+				points: 0.1,
+			},
+			{
+				label: "C",
+				text: "0x2224",
+				points: 0.1,
+			},
+		],
+		correctAnswer: ["0x24224", "0x14224", "Página no presente en memoria"],
+	},
+	{
+		id: "2021-07_procesos_1",
+		examId: "2021-07",
+		topic: "procesos",
+		type: "table-fill",
+		points: 0.8,
+		question: `Un monoprocesador tiene tres colas con prioridad apropiativa entre ellas, de mayor a menor: SY (sistema, Round Robin con cuanto 3), IT (interactivos, Round Robin con cuanto 1) y NI (no interactivos, SJF). A y B pertenecen a SY, C y D a IT, y F y G a NI.
+
+La secuencia de uso de la CPU, a partir del instante 0, es:
+
+\`A A A B B C D C D C - B B A A A B B F F G G D C G G G\`
+
+Indica las ráfagas y el intervalo de llegadas compatible para cada proceso. Usa el formato \`x-(y)-z\` para CPU de duración x, E/S de duración y y CPU de duración z. La E/S de cada proceso debe ser la mínima compatible. Si llegan dos procesos simultáneamente, cualquiera puede entrar primero en la CPU.`,
+		tableFill: {
+			headers: ["Proceso", "Ráfagas", "Instantes de llegada"],
+			rows: [
+				["A", "{{blank}}", "{{blank}}"],
+				["B", "{{blank}}", "{{blank}}"],
+				["C", "{{blank}}", "{{blank}}"],
+				["D", "{{blank}}", "{{blank}}"],
+				["F", "{{blank}}", "{{blank}}"],
+				["G", "{{blank}}", "{{blank}}"],
+			],
+		},
+		correctAnswer: [
+			"3-(8)-3",
+			"0",
+			"2-(6)-2-(1)-2",
+			"0-3",
+			"3-(12)-1",
+			"0-5",
+			"2-(13)-1",
+			"0-6",
+			"2",
+			"11-18",
+			"5",
+			"11-20",
+		],
+	},
+	{
+		id: "2021-07_procesos_2",
+		examId: "2021-07",
+		topic: "procesos",
+		type: "text",
+		points: 0.6,
+		question: `El siguiente código produce el ejecutable \`a.out\`. ¿Qué salida genera? Usa \`xxxx\` para indicar un entero distinto de cero.
+
+\`\`\`c
+#define VECES 10
+int main(int argc, char *argv[])
+{
+    int i;
+    pid_t pid;
+    for (i = 0; i < VECES; i++) {
+        char *next_argv[] = {"./a.out", NULL};
+        pid = execv("./a.out", next_argv);
+        if (pid == -1)
+            break;
+        printf("/%ld/", (long)pid);
+    }
+    sleep(60);
+}
+\`\`\``,
+		correctAnswer:
+			"No produce ninguna salida. En la primera iteración, execv sustituye el espacio de direcciones por el de a.out. El programa comienza desde el principio y nunca alcanza printf.",
+	},
+	{
+		id: "2021-07_procesos_3",
+		examId: "2021-07",
+		topic: "procesos",
+		type: "matching",
+		points: 0.6,
+		question: "Indica si cada afirmación es verdadera (V) o falsa (F).",
+		correctAnswer: {
+			"A. Los algoritmos apropiativos desperdician más tiempo en cambios de contexto.":
+				"V",
+			"B. Un programa ejecutado por root pasa más tiempo en modo kernel que si lo ejecuta un usuario normal.":
+				"F",
+			"C. En un sistema donde solo hay un proceso listo, bajarle la prioridad hace que tarde más en ejecutarse.":
+				"F",
+			"D. Un usuario normal que no pertenece al grupo root puede ejecutar un fichero setuid y setgid de root con permisos `rwsr-sr-x`.":
+				"V",
+			"E. Los algoritmos de prioridades no apropiativos no tienen inanición (starvation).":
+				"F",
+			"F. Un bucle de llamadas a `exec` puede llenar la tabla de procesos del sistema.":
+				"F",
+		},
+	},
+	{
+		id: "2021-07_es_1_v1",
+		examId: "2021-07",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 0.25,
+		question: `**Versión 1.** Indica si cada afirmación es verdadera (V) o falsa (F). Para el apartado E, el fichero \`file.txt\` contiene \`zyxwvut\` y no se modifica durante la ejecución.
+
+\`\`\`c
+09  int main() {
+10  char a,b;
+11  int fd = open("file.txt",O_RDONLY);
+... ...
+98  read(fd,&a,1); lseek(fd,0,SEEK_SET); read(fd,&b,1);
+\`\`\``,
+		correctAnswer: {
+			"A. Considerando la estructura en capas del software de Entrada/Salida, cuando se llama a read para leer 1 único byte de un fichero previamente abierto, el device driver debe verificar si el bloque que contiene dicho byte está ya en memoria:":
+				"F",
+			"B. Considérese la estructura en capas del software de E/S. La capa denominada software independiente de dispositivo es la encargada de asignar un nuevo bloque a un fichero cuando al escribir 100 nuevos bytes, éstos no caben en el último bloque que tenía asignado:":
+				"V",
+			"C. En un determinado instante, la cola de peticiones de E/S para acceder a cilindros de un disco contenía las peticiones: [25, 100, 360, 77, 124, 122]. Se han atendido las peticiones [100] (en primer lugar) y [77]. El algoritmo utilizado puede ser el SSTF.":
+				"F",
+			"D. Tenemos un disco que contiene 32768 (=32*1024) sectores. El disco tiene 4 platos y 2 caras en cada plato. Cada sector contiene 512 bytes, y cada pista contiene 16 sectores. Se ha formateado usando bloques de 2048 bytes. Por lo tanto, el número total de cilindros que contiene el disco es 256.":
+				"V",
+			"E. Tras ejecutar el código del enunciado, y sabiendo que no se produjo ningún error, podemos asegurar que las variables a y b contienen el mismo valor tras la línea 98.":
+				"F",
+		},
+	},
+	{
+		id: "2021-07_es_2_v1",
+		examId: "2021-07",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.15,
+		question: `**Versión 1.** El fichero \`file.txt\` contiene \`ABCDEFGHIJK\\n\`. ¿Qué imprime \`printf\`? Supón que no se producen errores.
+
+\`\`\`c
+01  int main(int argc, char *argv[])
+02  { errno=0;
+03  char BUF[5]={'\\0','\\0','\\0','\\0','\\0'};
+04  int fd = open("file.txt", O_RDONLY);
+05  struct aiocb aio; long leidos;
+06  aio.aio_fildes = fd;
+07  aio.aio_buf = BUF; aio.aio_nbytes = 4;
+08  aio.aio_reqprio = 0; aio.aio_offset = 0;
+09  aio.aio_sigevent.sigev_notify = SIGEV_NONE;
+10  aio_read(&aio);
+11
+12  while(aio_error(&aio)==EINPROGRESS);
+13  leidos = aio_return(&aio);
+14  printf("%s--%lu",BUF,leidos);
+15  }
+\`\`\``,
+		fillStatements: [
+			{
+				text: "Salida: {{blank}}",
+			},
+		],
+		correctAnswer: ["ABCD--4"],
+	},
+	{
+		id: "2021-07_es_3_v1",
+		examId: "2021-07",
+		topic: "entrada-salida",
+		type: "multiple-text",
+		points: 0.35,
+		question: `**Versión 1.** El fichero \`file1.dat\` contiene \`0123456789\\n\` y \`file2.dat\` no existe. Supón que \`read\` devuelve 0 cuando no quedan datos por leer.
+
+\`\`\`c
+01  #include "includes.h" // STDIN_FILENO = 0; STDOUT_FILENO = 1;
+02  int main() {
+03  char buf[15]; int i=0,ifd,ofd,bk;
+04  ifd = open("file1.dat",O_RDONLY);
+05  ofd = open("file2.dat",O_WRONLY|O_CREAT, 0666);
+06  bk=dup(STDOUT_FILENO);
+07  close(STDOUT_FILENO);
+08  dup(ifd);
+09  close(STDIN_FILENO);
+10  dup(ofd);
+11  while (read(STDOUT_FILENO,buf+i,1)) i++;
+12  write(STDIN_FILENO,buf,i);
+13  close(STDIN_FILENO);
+14  dup(bk);
+15  write(STDIN_FILENO,"done\\n",5);
+16  close(bk); close(ifd); close(ofd);
+17  }
+\`\`\`
+
+| Descriptor | Tras la línea 02 | Tras la línea 05 |
+| --- | --- | --- |
+| 0 | stdin | stdin |
+| 1 | stdout | stdout |
+| 2 | stderr | stderr |
+| 3 | libre | file1.dat |
+| 4 | libre | file2.dat |
+| 5 | libre | libre |
+| 6 | libre | libre |`,
+		textParts: [
+			{
+				label: "A",
+				text: "¿Cuál es el contenido de las entradas 0 a 6 tras ejecutar la línea 13?",
+			},
+			{
+				label: "B",
+				text: "¿Qué sucede al ejecutar la línea 15? Justifica la respuesta.",
+			},
+		],
+		correctAnswer: [
+			"0: libre; 1: file1.dat; 2: stderr; 3: file1.dat; 4: file2.dat; 5: stdout; 6: libre.",
+			"Se escribe done\\n por pantalla. Tras cerrar el descriptor 0, dup(bk) lo reutiliza para duplicar la salida estándar guardada en el descriptor 5.",
+		],
+	},
+	{
+		id: "2021-07_es_1_v2",
+		examId: "2021-07",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 0.25,
+		question: `**Versión 2.** Indica si cada afirmación es verdadera (V) o falsa (F). Para el apartado E, el fichero \`file.txt\` contiene \`zyxwvut\` y no se modifica durante la ejecución.
+
+\`\`\`c
+09  int main() {
+10  char a,b;
+11  int fd = open("file.txt",O_RDONLY);
+12  read(fd,&a,1); lseek(fd,0,SEEK_SET); read(fd,&b,1);
+\`\`\``,
+		correctAnswer: {
+			"A. Considerando la estructura en capas del software de Entrada/Salida, cuando se llama a open para abrir un fichero en modo lectura, el device driver se encarga de verificar los permisos del fichero:":
+				"F",
+			"B. Considérese la estructura en capas del software de E/S. La capa denominada software a nivel de usuario es la encargada de asignar un nuevo bloque a un fichero cuando al escribir 100 nuevos bytes, éstos no caben en el último bloque que tenía asignado:":
+				"F",
+			"C. En un determinado instante, la cola de peticiones de E/S para acceder a cilindros de un disco contenía las peticiones: [26, 124, 126, 100, 160, 77]. Se han atendido las peticiones [100] (en primer lugar) y [77]. El algoritmo utilizado puede ser el SSTF.":
+				"V",
+			"D. Tenemos un disco que contiene 32768 (=32*1024) sectores. El disco tiene 2 platos y 2 caras en cada plato. Cada sector contiene 512 bytes, y cada pista contiene 32 sectores. Se ha formateado usando bloques de 2048 bytes. Por lo tanto, el número total de cilindros que contiene el disco es 256.":
+				"V",
+			"E. Tras ejecutar el código del enunciado, y sabiendo que no se produjo ningún error, podemos asegurar que las variables a y b contienen el mismo valor tras la línea 12.":
+				"V",
+		},
+	},
+	{
+		id: "2021-07_es_2_v2",
+		examId: "2021-07",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.15,
+		question: `**Versión 2.** El fichero \`file.txt\` contiene \`ABCDEFGHIJK\\n\`. ¿Qué imprime \`printf\`? Supón que no se producen errores.
+
+\`\`\`c
+01  int main(int argc, char *argv[])
+02  { errno=0;
+03  char BUF[5]={'\\0','\\0','\\0','\\0','\\0'};
+04  int fd = open("file.txt", O_RDONLY);
+05  struct aiocb aio; long leidos;
+06  aio.aio_fildes = fd;
+07  aio.aio_buf = BUF; aio.aio_nbytes = 4;
+08  aio.aio_reqprio = 0; aio.aio_offset = 0;
+09  aio.aio_sigevent.sigev_notify = SIGEV_NONE;
+10  aio_read(&aio);
+11
+12  while(aio_error(&aio)==EINPROGRESS);
+13  leidos = aio_return(&aio);
+14  printf("%lu--%s ",leidos, BUF);
+15  }
+\`\`\``,
+		fillStatements: [
+			{
+				text: "Salida: {{blank}}",
+			},
+		],
+		correctAnswer: ["4--ABCD"],
+	},
+	{
+		id: "2021-07_es_3_v2",
+		examId: "2021-07",
+		topic: "entrada-salida",
+		type: "multiple-text",
+		points: 0.35,
+		question: `**Versión 2.** El fichero \`fich1.dat\` contiene \`ABCDEFGHIJK\\n\` y \`fich2.dat\` no existe. Supón que \`read\` devuelve 0 cuando no quedan datos por leer.
+
+\`\`\`c
+#include "includes.h"
+01  int main() {
+02  char buf[15]; int i=0,ifd,ofd,bk;
+03  ifd = open("fich1.dat",O_RDONLY);
+04  ofd = open("fich2.dat",O_WRONLY|O_CREAT, 0666);
+05  bk=dup(STDOUT_FILENO);
+06  close(STDOUT_FILENO);
+07  close(STDIN_FILENO);
+08  dup(ofd);
+09  dup(ifd);
+10  while (read(STDOUT_FILENO,buf+i,1)) i++;
+11  write(STDIN_FILENO,buf,i);
+12  close(STDIN_FILENO);
+13  dup(bk);
+14  write(STDIN_FILENO,"done\\n",5);
+15  close(bk); close(ifd); close(ofd);
+16  } // nota-note: STDIN_FILENO = 0; STDOUT_FILENO = 1;
+\`\`\`
+
+| Descriptor | Tras la línea 01 | Tras la línea 04 |
+| --- | --- | --- |
+| 0 | stdin | stdin |
+| 1 | stdout | stdout |
+| 2 | stderr | stderr |
+| 3 | libre | fich1.dat |
+| 4 | libre | fich2.dat |
+| 5 | libre | libre |
+| 6 | libre | libre |`,
+		textParts: [
+			{
+				label: "A",
+				text: "¿Cuál es el contenido de las entradas 0 a 6 tras ejecutar la línea 12?",
+			},
+			{
+				label: "B",
+				text: "¿Qué sucede al ejecutar la línea 14? Justifica la respuesta.",
+			},
+		],
+		correctAnswer: [
+			"0: libre; 1: fich1.dat; 2: stderr; 3: fich1.dat; 4: fich2.dat; 5: stdout; 6: libre.",
+			"Se escribe done\\n por pantalla. Tras cerrar el descriptor 0, dup(bk) lo reutiliza para duplicar la salida estándar guardada en el descriptor 5.",
+		],
+	},
+	{
+		id: "2021-01_ficheros_p1",
+		examId: "2021-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.6,
+		question:
+			"Un sistema de archivos UNIX System V tiene bloques de 4 KiB e inodos con 10 direcciones directas, una indirecta simple, una doble y una triple. Las direcciones de bloque ocupan 8 bytes. ¿Cuántos bloques del área de datos requiere un fichero de 1 GiB + 6 MiB + 40 KiB?",
+		correctAnswer: ["263690", "518", "0"],
+		fillStatements: [
+			{
+				text: "Bloques de datos (0,30 puntos): {{blank}}",
+			},
+			{
+				text: "Bloques de índices (0,25 puntos): {{blank}}",
+			},
+			{
+				text: "Fragmentación interna en bytes (0,05 puntos): {{blank}}",
+			},
+		],
+		development:
+			"Cada bloque de índices admite 512 direcciones. Hay 263690 bloques de datos. Se usan 1 bloque para la indirecta simple, 513 para la doble y 4 para la triple (1 raíz, 1 intermedio y 2 hojas). El tamaño es múltiplo de 4 KiB.",
+	},
+	{
+		id: "2021-01_ficheros_p2",
+		examId: "2021-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.5,
+		question:
+			'El fichero del P1 tiene dos enlaces duros. El usuario efectivo es su propietario y tiene acceso a los directorios home, usr1 y dir1. Las cachés de datos e inodos están inicialmente vacías. La entrada usr1 está en el séptimo bloque de home y las demás entradas en el primero de sus respectivos directorios padre. open es la primera apertura del proceso.\n\n```c\nstruct stat buf;\nchar c;\nchmod("/home/usr1/dir1/datos", 0442);\nif (lstat("/home/usr1/dir1/datos", &buf) != -1) {\n  printf("%s", convertir_permisos(buf.st_mode));\n  int fd = open("/home/usr1/dir1/datos", O_RDONLY);\n  lseek(fd, 1073741824, SEEK_SET);\n  c = fgetc(fd);\n  close(fd);\n  unlink("/home/usr1/dir1/datos");\n}\n```',
+		correctAnswer: ["3", "10", "3", "r-- r-- -w-", "1"],
+		fillStatements: [
+			{
+				text: "Descriptor fd: {{blank}}",
+			},
+			{
+				text: "Accesos a disco en el área de datos para abrir el fichero: {{blank}}",
+			},
+			{
+				text: "Bloques que hay que leer para obtener c: {{blank}}",
+			},
+			{
+				text: "Permisos impresos en formato rwxrwxrwx: {{blank}}",
+			},
+			{
+				text: "Enlaces duros restantes tras unlink: {{blank}}",
+			},
+		],
+		development:
+			"El modelo cuenta 10 lecturas de directorios (1 + 7 + 1 + 1) para resolver la ruta con las cachés inicialmente vacías. Si chmod y lstat ya calentaron la caché, open podría reutilizar esos bloques. La lectura indicada se interpreta como una lectura de un byte del descriptor: fgetc en C requiere un FILE *. El desplazamiento cae en la indirecta doble (dos bloques de índices y uno de datos).",
+	},
+	{
+		id: "2021-01_ficheros_p3",
+		examId: "2021-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.3,
+		question:
+			"El fichero f1 tiene inodo 25634, ocupa 965 bytes y tiene un enlace duro. En su mismo directorio se ejecuta:\n\n```sh\nln f1 f2\nln f1 f3\nln f1 f4\nln -s f3 slink\nrm f2\n```",
+		correctAnswer: ["965", "2"],
+		fillStatements: [
+			{
+				text: "Tamaño en bytes de f3 al crear el enlace simbólico: {{blank}}",
+			},
+			{
+				text: "Tamaño en bytes de slink tras borrar f2: {{blank}}",
+			},
+		],
+		development:
+			"f3 comparte inodo con f1. El enlace simbólico almacena el nombre f3, de dos bytes.",
+	},
+	{
+		id: "2021-01_ficheros_p4",
+		examId: "2021-01",
+		topic: "sistema-ficheros",
+		type: "matching",
+		points: 0.6,
+		question:
+			"Indica si cada afirmación es cierta o falsa. Baremo original: +0,075 por acierto, −0,075 por error, 0 en blanco y mínimo de 0 en la pregunta.",
+		correctAnswer: {
+			"A. Mientras un fichero está abierto, el SO mantiene una copia de su inodo en memoria principal.":
+				"V",
+			"B. Las entradas de un directorio se almacenan en el área de datos.": "V",
+			"C. El código enlazado con una biblioteca dinámica es autocontenido.":
+				"F",
+			"D. El código binario de fork() se encuentra en la biblioteca estándar de C (libc).":
+				"F",
+			"E. Es posible crear enlaces duros entre diferentes sistemas de ficheros montados.":
+				"F",
+			"F. El tipo enlace simbólico se codifica en el campo modo del inodo, junto con los permisos.":
+				"V",
+			"G. La idea fundamental de un sistema de ficheros con journaling es llevar un control de todos los ficheros creados y eliminados.":
+				"F",
+			"H. La buffer cache minimiza los posibles errores ante cortes de alimentación al cambiar datos o metadatos.":
+				"F",
+		},
+	},
+	{
+		id: "2021-01_memoria_p1",
+		examId: "2021-01",
+		topic: "memoria",
+		type: "matching",
+		points: 1,
+		question:
+			"Indica si cada afirmación es verdadera o falsa. Baremo original: +0,1 por acierto, −0,1 por error, 0 en blanco y mínimo de 0 en la pregunta.",
+		correctAnswer: {
+			"A. En la pila del proceso está el código de las funciones recursivas cuando se llaman.":
+				"F",
+			"B. Al ejecutar un programa C, las variables locales de main() están en la pila del proceso.":
+				"V",
+			"C. Los hilos de un proceso comparten código, datos y pila.": "F",
+			"D. El código de malloc usado en un programa C está en el espacio de direcciones del proceso.":
+				"V",
+			"E. Con una tabla de páginas de tres niveles, sin caché ni TLB, traer y ejecutar una instrucción que suma una constante a un registro implica exactamente tres accesos a memoria.":
+				"F",
+			"F. Con una tabla de páginas de tres niveles cuya raíz no está fija en memoria y un procesador con caché y TLB, traer y ejecutar una instrucción que suma una constante a un registro puede implicar cuatro accesos a memoria.":
+				"V",
+			"G. Con direcciones físicas de 32 bits y páginas de 4 KiB, el número de página virtual ocupa necesariamente 20 bits.":
+				"F",
+			"H. Con segmentación pura es posible implementar memoria virtual.": "V",
+			"I. Con una tabla de páginas invertida, el SO no puede resolver los fallos de página de los procesos.":
+				"F",
+			"J. Para un proceso cuyo espacio virtual ocupa N páginas, FIFO siempre produce el mismo número de fallos con N marcos que con N+1.":
+				"V",
+		},
+	},
+	{
+		id: "2021-01_memoria_p2_v1",
+		examId: "2021-01",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.2,
+		question:
+			"**Memoria 2.v1.** Un proceso tiene tres marcos inicialmente vacíos. Aplica LRU a la cadena `E D H B D E D A E B E D E B G`. Cuenta los tres fallos iniciales y justifica el total mostrando la asignación de páginas a marcos. La asignación de páginas y el total de fallos deben ser correctos para puntuar. Deja vacías las celdas de los marcos desocupados.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Marco / referencia",
+				columns: [
+					{
+						label: "1 · E",
+					},
+					{
+						label: "2 · D",
+					},
+					{
+						label: "3 · H",
+					},
+					{
+						label: "4 · B",
+					},
+					{
+						label: "5 · D",
+					},
+					{
+						label: "6 · E",
+					},
+					{
+						label: "7 · D",
+					},
+					{
+						label: "8 · A",
+					},
+					{
+						label: "9 · E",
+					},
+					{
+						label: "10 · B",
+					},
+					{
+						label: "11 · E",
+					},
+					{
+						label: "12 · D",
+					},
+					{
+						label: "13 · E",
+					},
+					{
+						label: "14 · B",
+					},
+					{
+						label: "15 · G",
+					},
+				],
+				rows: [
+					{
+						label: "Marco 1",
+						answers: [
+							"E",
+							"E",
+							"E",
+							"B",
+							"B",
+							"B",
+							"B",
+							"A",
+							"A",
+							"A",
+							"A",
+							"D",
+							"D",
+							"D",
+							"G",
+						],
+					},
+					{
+						label: "Marco 2",
+						answers: [
+							"",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"B",
+							"B",
+							"B",
+							"B",
+							"B",
+							"B",
+						],
+					},
+					{
+						label: "Marco 3",
+						answers: [
+							"",
+							"",
+							"H",
+							"H",
+							"H",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+						],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Cantidad",
+					},
+				],
+				rows: [
+					{
+						label: "Fallos de página",
+						answers: ["9"],
+					},
+				],
+			},
+		],
+		correctAnswer: "Fallos en las referencias 1, 2, 3, 4, 6, 8, 10, 12, 15.",
+	},
+	{
+		id: "2021-01_memoria_p2_v2",
+		examId: "2021-01",
+		topic: "memoria",
+		type: "state-table",
+		points: 0.2,
+		question:
+			"**Memoria 2.v2.** Un proceso tiene tres marcos inicialmente vacíos. Aplica LRU a la cadena `E D H B D E D A E B E D E B D`. Cuenta los tres fallos iniciales y justifica el total mostrando la asignación de páginas a marcos. La asignación de páginas y el total de fallos deben ser correctos para puntuar. Deja vacías las celdas de los marcos desocupados.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Marco / referencia",
+				columns: [
+					{
+						label: "1 · E",
+					},
+					{
+						label: "2 · D",
+					},
+					{
+						label: "3 · H",
+					},
+					{
+						label: "4 · B",
+					},
+					{
+						label: "5 · D",
+					},
+					{
+						label: "6 · E",
+					},
+					{
+						label: "7 · D",
+					},
+					{
+						label: "8 · A",
+					},
+					{
+						label: "9 · E",
+					},
+					{
+						label: "10 · B",
+					},
+					{
+						label: "11 · E",
+					},
+					{
+						label: "12 · D",
+					},
+					{
+						label: "13 · E",
+					},
+					{
+						label: "14 · B",
+					},
+					{
+						label: "15 · D",
+					},
+				],
+				rows: [
+					{
+						label: "Marco 1",
+						answers: [
+							"E",
+							"E",
+							"E",
+							"B",
+							"B",
+							"B",
+							"B",
+							"A",
+							"A",
+							"A",
+							"A",
+							"D",
+							"D",
+							"D",
+							"D",
+						],
+					},
+					{
+						label: "Marco 2",
+						answers: [
+							"",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"D",
+							"B",
+							"B",
+							"B",
+							"B",
+							"B",
+							"B",
+						],
+					},
+					{
+						label: "Marco 3",
+						answers: [
+							"",
+							"",
+							"H",
+							"H",
+							"H",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+							"E",
+						],
+					},
+				],
+			},
+			{
+				rowHeader: "Resultado",
+				columns: [
+					{
+						label: "Cantidad",
+					},
+				],
+				rows: [
+					{
+						label: "Fallos de página",
+						answers: ["8"],
+					},
+				],
+			},
+		],
+		correctAnswer: "Fallos en las referencias 1, 2, 3, 4, 6, 8, 10, 12.",
+	},
+	{
+		id: "2021-01_memoria_p3_v1",
+		examId: "2021-01",
+		topic: "memoria",
+		type: "fill",
+		points: 0.3,
+		question:
+			"**Memoria 3.v1.** Una arquitectura tiene direcciones virtuales de 64 bits, direcciones físicas de 52 bits, páginas de 256 KiB y tablas de páginas de dos niveles con el mismo número de bits para cada nivel. Las entradas ocupan 8 bytes. Justifica ambos resultados.",
+		correctAnswer: ["16", "15"],
+		fillStatements: [
+			{
+				text: "A. Bits virtuales sin usar: {{blank}}",
+			},
+			{
+				text: "B. Bits para seleccionar una entrada de la tabla raíz: {{blank}}",
+			},
+		],
+		development:
+			"Cada tabla ocupa una página y admite 2^18 / 2^3 = 2^15 entradas. Se usan 15 bits por nivel y 18 para el desplazamiento. Quedan 64 − 2 × 15 − 18 = 16 bits sin usar.",
+	},
+	{
+		id: "2021-01_memoria_p3_v2",
+		examId: "2021-01",
+		topic: "memoria",
+		type: "fill",
+		points: 0.3,
+		question:
+			"**Memoria 3.v2.** Una arquitectura tiene direcciones virtuales de 64 bits, direcciones físicas de 52 bits, páginas de 128 KiB y tablas de páginas de dos niveles con el mismo número de bits para cada nivel. Las entradas ocupan 8 bytes. Justifica ambos resultados.",
+		correctAnswer: ["19", "14"],
+		fillStatements: [
+			{
+				text: "A. Bits virtuales sin usar: {{blank}}",
+			},
+			{
+				text: "B. Bits para seleccionar una entrada de la tabla raíz: {{blank}}",
+			},
+		],
+		development:
+			"Cada tabla ocupa una página y admite 2^17 / 2^3 = 2^14 entradas. Se usan 14 bits por nivel y 17 para el desplazamiento. Quedan 64 − 2 × 14 − 17 = 19 bits sin usar.",
+	},
+	{
+		id: "2021-01_procesos_p1",
+		examId: "2021-01",
+		topic: "procesos",
+		type: "matching",
+		points: 1,
+		question:
+			"Indica si cada afirmación es verdadera o falsa. Baremo original: +0,1 por acierto, −0,1 por error, 0 en blanco y mínimo de 0 en la pregunta.",
+		correctAnswer: {
+			"A. La credencial real y la credencial efectiva de un proceso son siempre iguales.":
+				"F",
+			"B. Las variables de entorno son iguales para todos los procesos del sistema.":
+				"F",
+			"C. Las variables de entorno son iguales para todos los procesos del mismo usuario.":
+				"F",
+			"D. Cada proceso tiene su propia copia de los datos del kernel.": "F",
+			"E. La pila del kernel debe estar protegida de accesos concurrentes.":
+				"F",
+			"F. La transición de ejecución a espera se produce siempre desde ejecución en modo kernel.":
+				"V",
+			"G. El estado apropiado (preempted) es el mismo que listo para ejecución.":
+				"V",
+			"H. Cuando un programa comienza su ejecución, las variables de entorno están en la pila de usuario.":
+				"V",
+			"I. execvp() crea un proceso que ejecuta un programa que está en PATH.":
+				"F",
+			"J. Si se llama desde el padre de pi2, waitpid(pi2, NULL, 0) desasigna la estructura proc de pi2 al terminar.":
+				"V",
+		},
+	},
+	{
+		id: "2021-01_procesos_p2_v1",
+		examId: "2021-01",
+		topic: "procesos",
+		type: "text",
+		points: 1 / 6,
+		question:
+			'**Procesos 2, variante 1.** El código pretende crear un proceso que ejecute el programa indicado por argv[0], con los argumentos de un array terminado en NULL. Indica si es correcto y explica qué ocurre.\n\n```c\nvoid Execute(char *argv[]) {\n  pid_t pid;\n  if ((pid = fork()) == 0) {\n    if (execvp(argv[0], argv) == -1)\n      perror("cannot execute");\n  } else\n    waitpid(pid, NULL, 0);\n}\n```',
+		correctAnswer:
+			"Es incorrecto. Si execvp falla, el hijo sigue ejecutándose tras perror y quedan dos procesos ejecutándose. Falta llamar a exit después de perror.",
+	},
+	{
+		id: "2021-01_procesos_p2_v2",
+		examId: "2021-01",
+		topic: "procesos",
+		type: "text",
+		points: 1 / 6,
+		question:
+			'**Procesos 2, variante 2.** El código pretende crear un proceso que ejecute el programa indicado por argv[0], con los argumentos de un array terminado en NULL. Indica si es correcto y explica qué ocurre.\n\n```c\nvoid Execute(char *argv[]) {\n  pid_t pid;\n  if ((pid = fork()) == 0) {\n    if (execvp(argv[0], argv) == -1)\n      perror("cannot execute");\n    exit(0);\n  } else\n    waitpid(pid, NULL, WNOHANG);\n}\n```',
+		correctAnswer:
+			"Es correcto según el modelo. La ejecución es en segundo plano porque WNOHANG hace que waitpid no bloquee al padre mientras el hijo sigue ejecutándose.",
+	},
+	{
+		id: "2021-01_procesos_p2_v3",
+		examId: "2021-01",
+		topic: "procesos",
+		type: "text",
+		points: 1 / 6,
+		question:
+			'**Procesos 2, variante 3.** El código pretende crear un proceso que ejecute el programa indicado por argv[0], con los argumentos de un array terminado en NULL. Indica si es correcto y explica qué ocurre.\n\n```c\nvoid Execute(char *argv[]) {\n  pid_t pid;\n  if (execvp(argv[0], argv) == -1) {\n    perror("cannot execute");\n    exit(0);\n  } else\n    waitpid(pid, NULL, 0);\n}\n```',
+		correctAnswer:
+			"Es incorrecto. execvp sustituye el programa del proceso actual. Falta llamar a fork para crear un proceso.",
+	},
+	{
+		id: "2021-01_procesos_p3",
+		examId: "2021-01",
+		topic: "procesos",
+		type: "table-fill",
+		points: 0.5,
+		question:
+			"Los procesos A y B llegan en los instantes 0 y 1. Sus ráfagas CPU–E/S–CPU duran 4–5–3 y 2–4–1, respectivamente. Completa los tiempos de retorno y el porcentaje de uso de la CPU para cada caso.",
+		correctAnswer: ["12", "14", "12", "12", "7", "18", "76.9", "71.4", "52.6"],
+		tableFill: {
+			headers: ["Medida", "FCFS", "SRTF", "Sin multiprogramación"],
+			rows: [
+				["Tiempo de retorno de A", "{{blank}}", "{{blank}}", "{{blank}}"],
+				["Tiempo de retorno de B", "{{blank}}", "{{blank}}", "{{blank}}"],
+				["Uso de CPU (%)", "{{blank}}", "{{blank}}", "{{blank}}"],
+			],
+		},
+	},
+	{
+		id: "2021-01_es_a_p1",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 1 / 6,
+		question:
+			"**E/S, opción A.** Indica si cada afirmación es verdadera o falsa. Baremo original: +0,1 por acierto, −0,1 por error, 0 en blanco y mínimo de 0 en la pregunta. Usa esta salida de ls para el apartado D.\n\n```text\nuser@beowulf:~$ ls -l /dev/sd*\nbrw-rw---- 1 root disk 8,  0 nov 25 12:20 /dev/sda\nbrw-rw---- 1 root disk 8,  1 nov 25 12:20 /dev/sda1\nbrw-rw---- 1 root disk 8,  2 dic 31 01:25 /dev/sda2\nbrw-rw---- 1 root disk 8, 16 nov 25 12:20 /dev/sdb\nbrw-rw---- 1 root disk 8, 17 nov 25 12:20 /dev/sdb1\n```\n",
+		correctAnswer: {
+			"A. El registro de control de un controlador permite saber si el dispositivo está listo para recibir o transmitir un nuevo dato.":
+				"F",
+			"B. Al cargar en un editor un fichero de 2500 bytes de un disco cuyo sistema de ficheros usa bloques de 1 KiB, el software independiente del dispositivo calcula cuántos sectores deben leerse.":
+				"F",
+			"C. Un disco con 4 caras y 16000 pistas por cara tiene 64000 cilindros.":
+				"F",
+			"D. El major-number de /dev/sdb es 8.": "V",
+			"E. DMA en modo ráfaga tiene mayor prioridad de acceso al bus que DMA en modo robo de ciclos.":
+				"V",
+		},
+	},
+	{
+		id: "2021-01_es_a_p2",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 6,
+		question:
+			"**E/S, opción A.** La cola de peticiones del disco contenía [25, 100, 360, 77, 125, 222]. Ya se atendieron los cilindros 100 y 77, en ese orden. Indica el siguiente cilindro atendido por cada algoritmo.",
+		correctAnswer: ["125", "25", "25"],
+		fillStatements: [
+			{
+				text: "SSTF: {{blank}}",
+			},
+			{
+				text: "C-SCAN: {{blank}}",
+			},
+			{
+				text: "SCAN: {{blank}}",
+			},
+		],
+		development:
+			"125 es el cilindro pendiente más cercano a 77. C-SCAN y SCAN siguen bajando y atienden 25.",
+	},
+	{
+		id: "2021-01_es_a_p3",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción A.** Un disco contiene 16384 sectores. Tiene 2 plato(s) y dos caras por plato. Cada sector ocupa 512 bytes y cada pista tiene 16 sectores. ¿Cuántos cilindros tiene? ¿Cuántos bloques verá el SO al formatear el disco con bloques de 2048 bytes?",
+		correctAnswer: ["256", "4096"],
+		fillStatements: [
+			{
+				text: "Cilindros: {{blank}}",
+			},
+			{
+				text: "Bloques: {{blank}}",
+			},
+		],
+		development:
+			"Cilindros: 16384 / (16 × 4) = 256. Bloques: 16384 × 512 / 2048 = 4096.",
+	},
+	{
+		id: "2021-01_es_a_p4",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción A.** El fichero fichero.txt contiene `012345678901234567890\\n`. Indica el contenido de BUF[0] a BUF[4] después de la línea 08.\n\n```c\n/* 01 */ int main() {\n/* 02 */   char BUF[5] = {'-', '-', '-', '-', '\\0'};\n/* 03 */   int fd = open(\"fichero.txt\", O_RDONLY);\n/* 04 */   int fd2 = dup(fd);\n/* 05 */   lseek(fd2, 2, SEEK_SET);\n/* 06 */   pread(fd, BUF, 1, 0);\n/* 07 */   lseek(fd, 2, SEEK_CUR);\n/* 08 */   pread(fd, BUF+1, 3, 1);\n/* 09 */   printf(\"%s\\n\", BUF);\n/* 10 */   read(fd, BUF, 3);\n/* 11 */   read(fd, BUF+2, 2);\n/* 12 */   printf(\"%s\", BUF); close(fd);\n/* 13 */ }\n```",
+		correctAnswer: ["0", "1", "2", "3", "\\0"],
+		fillStatements: [
+			{
+				text: "BUF[0]: {{blank}}",
+			},
+			{
+				text: "BUF[1]: {{blank}}",
+			},
+			{
+				text: "BUF[2]: {{blank}}",
+			},
+			{
+				text: "BUF[3]: {{blank}}",
+			},
+			{
+				text: "BUF[4]: {{blank}}",
+			},
+		],
+		development:
+			"Cada pread lee desde el desplazamiento explícito de su cuarto argumento y conserva la posición compartida por fd y fd2.",
+	},
+	{
+		id: "2021-01_es_b_p1",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 1 / 6,
+		question:
+			"**E/S, opción B.** Indica si cada afirmación es verdadera o falsa. Baremo original: +0,1 por acierto, −0,1 por error, 0 en blanco y mínimo de 0 en la pregunta. Usa esta salida de ls para el apartado D.\n\n```text\nuser@beowulf:~$ ls -l /dev/sd*\nbrw-rw---- 1 root disk 8,  0 nov 25 12:20 /dev/sda\nbrw-rw---- 1 root disk 8,  1 nov 25 12:20 /dev/sda1\nbrw-rw---- 1 root disk 8,  2 dic 31 01:25 /dev/sda2\nbrw-rw---- 1 root disk 8, 16 nov 25 12:20 /dev/sdb\nbrw-rw---- 1 root disk 8, 17 nov 25 12:20 /dev/sdb1\n```\n",
+		correctAnswer: {
+			"A. El registro de datos de un controlador permite saber si el dispositivo está listo para recibir o transmitir un nuevo dato.":
+				"F",
+			"B. El software independiente del dispositivo comprueba si un proceso tiene permiso para abrir un fichero.":
+				"V",
+			"C. Un disco con 4 caras y 16000 cilindros tiene 64000 pistas.": "V",
+			"D. El major-number de /dev/sda es 0.": "F",
+			"E. DMA en modo bus transparente tiene mayor prioridad de acceso al bus que DMA en modo robo de ciclos.":
+				"F",
+		},
+	},
+	{
+		id: "2021-01_es_b_p2",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción B.** La cola de peticiones del disco contenía [35, 100, 360, 77, 125, 222]. Ya se atendieron los cilindros 77 y 35, en ese orden. Indica el siguiente cilindro atendido por cada algoritmo.",
+		correctAnswer: ["100", "360", "100"],
+		fillStatements: [
+			{
+				text: "SSTF: {{blank}}",
+			},
+			{
+				text: "C-SCAN: {{blank}}",
+			},
+			{
+				text: "SCAN: {{blank}}",
+			},
+		],
+		development:
+			"Desde 35, el cilindro pendiente más próximo es 100. C-SCAN vuelve por el extremo superior y atiende 360. SCAN invierte el sentido y atiende 100.",
+	},
+	{
+		id: "2021-01_es_b_p2_bis",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción B.** La cola de peticiones del disco contenía [35, 360, 77, 125, 222]. Ya se atendieron los cilindros 77 y 35, en ese orden. Indica el siguiente cilindro atendido por cada algoritmo.",
+		correctAnswer: ["125", "360", "125"],
+		fillStatements: [
+			{
+				text: "SSTF: {{blank}}",
+			},
+			{
+				text: "C-SCAN: {{blank}}",
+			},
+			{
+				text: "SCAN: {{blank}}",
+			},
+		],
+		development:
+			"Variante 2-bis del modelo, sin la petición 100. Desde 35, SSTF atiende 125. C-SCAN llega al extremo inferior, salta al superior y atiende 360 al bajar. SCAN invierte el sentido desde el extremo inferior y atiende 125.",
+	},
+	{
+		id: "2021-01_es_b_p3",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción B.** Un disco contiene 32768 sectores. Tiene 2 plato(s) y dos caras por plato. Cada sector ocupa 512 bytes y cada pista tiene 8 sectores. ¿Cuántos cilindros tiene? ¿Cuántos bloques verá el SO al formatear el disco con bloques de 8192 bytes?",
+		correctAnswer: ["1024", "2048"],
+		fillStatements: [
+			{
+				text: "Cilindros: {{blank}}",
+			},
+			{
+				text: "Bloques: {{blank}}",
+			},
+		],
+		development:
+			"Cilindros: 32768 / (8 × 4) = 1024. Bloques: 32768 × 512 / 8192 = 2048.",
+	},
+	{
+		id: "2021-01_es_b_p4",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción B.** El fichero fichero.txt contiene `012345678901234567890\\n`. Indica el contenido de BUF[0] a BUF[4] después de la línea 08.\n\n```c\n/* 01 */ int main() {\n/* 02 */   char BUF[5] = {'-', '-', '-', '-', '\\0'};\n/* 03 */   int fd = open(\"fichero.txt\", O_RDONLY);\n/* 04 */   int fd2 = dup(fd);\n/* 05 */   lseek(fd2, 3, SEEK_SET);\n/* 06 */   pread(fd, BUF+2, 1, 0);\n/* 07 */   lseek(fd, 1, SEEK_CUR);\n/* 08 */   pread(fd, BUF, 2, 4);\n/* 09 */   printf(\"%s\\n\", BUF);\n/* 10 */   read(fd, BUF, 1);\n/* 11 */   read(fd, BUF+3, 2);\n/* 12 */   printf(\"%s\", BUF); close(fd);\n/* 13 */ }\n```",
+		correctAnswer: ["4", "5", "0", "-", "\\0"],
+		fillStatements: [
+			{
+				text: "BUF[0]: {{blank}}",
+			},
+			{
+				text: "BUF[1]: {{blank}}",
+			},
+			{
+				text: "BUF[2]: {{blank}}",
+			},
+			{
+				text: "BUF[3]: {{blank}}",
+			},
+			{
+				text: "BUF[4]: {{blank}}",
+			},
+		],
+		development:
+			"Cada pread lee desde el desplazamiento explícito de su cuarto argumento y conserva la posición compartida por fd y fd2.",
+	},
+	{
+		id: "2021-01_es_c_p1",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 1 / 6,
+		question:
+			"**E/S, opción C.** Indica si cada afirmación es verdadera o falsa. Baremo original: +0,1 por acierto, −0,1 por error, 0 en blanco y mínimo de 0 en la pregunta. Usa esta salida de ls para el apartado D.\n\n```text\nuser@beowulf:~$ ls -l /dev/sd*\nbrw-rw---- 1 root disk 8,  0 nov 25 12:20 /dev/sda\nbrw-rw---- 1 root disk 8,  1 nov 25 12:20 /dev/sda1\nbrw-rw---- 1 root disk 8,  2 dic 31 01:25 /dev/sda2\nbrw-rw---- 1 root disk 8, 16 nov 25 12:20 /dev/sdb\nbrw-rw---- 1 root disk 8, 17 nov 25 12:20 /dev/sdb1\n```\n",
+		correctAnswer: {
+			"A. Durante una operación de salida, el registro de datos del controlador permite saber si el dato ya se ha transferido al dispositivo.":
+				"F",
+			"B. El driver comprueba si un proceso tiene permiso para abrir un fichero.":
+				"F",
+			"C. Un disco con 2 caras y 16000 pistas por cara tiene 16000 cilindros.":
+				"V",
+			"D. El minor-number de /dev/sda es 0.": "V",
+			"E. DMA en modo ráfaga tiene menor prioridad de acceso al bus que DMA en modo robo de ciclos.":
+				"F",
+		},
+	},
+	{
+		id: "2021-01_es_c_p2",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 6,
+		question:
+			"**E/S, opción C.** La cola de peticiones del disco contenía [100, 360, 77, 155, 222]. Ya se atendieron los cilindros 100 y 77, en ese orden. Indica el siguiente cilindro atendido por cada algoritmo.",
+		correctAnswer: ["155", "360", "155"],
+		fillStatements: [
+			{
+				text: "SSTF: {{blank}}",
+			},
+			{
+				text: "C-SCAN: {{blank}}",
+			},
+			{
+				text: "SCAN: {{blank}}",
+			},
+		],
+		development:
+			"Desde 77, el cilindro pendiente más próximo es 155. C-SCAN vuelve por el extremo superior y atiende 360. SCAN invierte el sentido y atiende 155.",
+	},
+	{
+		id: "2021-01_es_c_p3",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción C.** Un disco contiene 16384 sectores. Tiene 1 plato(s) y dos caras por plato. Cada sector ocupa 128 bytes y cada pista tiene 16 sectores. ¿Cuántos cilindros tiene? ¿Cuántos bloques verá el SO al formatear el disco con bloques de 2048 bytes?",
+		correctAnswer: ["512", "1024"],
+		fillStatements: [
+			{
+				text: "Cilindros: {{blank}}",
+			},
+			{
+				text: "Bloques: {{blank}}",
+			},
+		],
+		development:
+			"Cilindros: 16384 / (16 × 2) = 512. Bloques: 16384 × 128 / 2048 = 1024.",
+	},
+	{
+		id: "2021-01_es_c_p4",
+		examId: "2021-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 1 / 12,
+		question:
+			"**E/S, opción C.** El fichero fichero.txt contiene `012345678901234567890\\n`. Indica el contenido de BUF[0] a BUF[4] después de la línea 08.\n\n```c\n/* 01 */ int main() {\n/* 02 */   char BUF[5] = {'-', '-', '-', '-', '\\0'};\n/* 03 */   int fd = open(\"fichero.txt\", O_RDONLY);\n/* 04 */   int fd2 = dup(fd);\n/* 05 */   lseek(fd2, 3, SEEK_SET);\n/* 06 */   pread(fd, BUF+3, 1, 0);\n/* 07 */   lseek(fd, 1, SEEK_CUR);\n/* 08 */   pread(fd, BUF, 2, 1);\n/* 09 */   printf(\"%s\\n\", BUF);\n/* 10 */   read(fd, BUF, 1);\n/* 11 */   read(fd, BUF+1, 2);\n/* 12 */   printf(\"%s\", BUF); close(fd);\n/* 13 */ }\n```",
+		correctAnswer: ["1", "2", "-", "0", "\\0"],
+		fillStatements: [
+			{
+				text: "BUF[0]: {{blank}}",
+			},
+			{
+				text: "BUF[1]: {{blank}}",
+			},
+			{
+				text: "BUF[2]: {{blank}}",
+			},
+			{
+				text: "BUF[3]: {{blank}}",
+			},
+			{
+				text: "BUF[4]: {{blank}}",
+			},
+		],
+		development:
+			"Cada pread lee desde el desplazamiento explícito de su cuarto argumento y conserva la posición compartida por fd y fd2.",
+	},
+	{
+		id: "2020-01_ficheros_p1",
+		examId: "2020-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.7,
+		question:
+			"Un sistema de archivos tipo UNIX System V tiene bloques de 2 Kbytes, inodos con 10 direcciones directas, una indirecta simple, una indirecta doble y una indirecta triple. Utiliza direcciones de bloque de 8 bytes. Calcula cuántos bloques del área de datos requiere un fichero de 130 Mbytes + 1 byte, diferenciando bloques de datos y de índices.\n\nSegún el baremo del PDF, cada apartado puntúa proporcionalmente. Una respuesta en blanco resta la mitad de la puntuación del apartado y una incorrecta resta la puntuación completa.",
+		fillStatements: [
+			{
+				text: "Número de bloques de datos: {{blank}}",
+			},
+			{
+				text: "Número de bloques de índices: {{blank}}",
+			},
+			{
+				text: "Fragmentación interna del fichero: {{blank}}",
+			},
+		],
+		development:
+			"El archivo ocupa 65 Ki bloques más uno. Cada bloque de índices admite 256 punteros. Con las 10 direcciones directas y las indirectas simple y doble se pueden direccionar 65 802 bloques de datos. Para los 759 restantes se usa la indirecta triple con un bloque de primer nivel, uno de segundo nivel y tres de tercer nivel. En total hay 1 + (1 + 256) + (1 + 1 + 3) = 263 bloques de índices. El último bloque contiene un byte, así que sobran 2047 bytes.",
+		correctAnswer: ["66561", "263", "2047 bytes"],
+	},
+	{
+		id: "2020-01_ficheros_p2",
+		examId: "2020-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.4,
+		question:
+			"En ese sistema UNIX con bloques de 2 Kbytes, el boot ocupa los 3 primeros bloques. El superbloque comienza en el bloque lógico 3 de la partición, numerado desde 0. El fichero «datos» tiene asociado el inodo 643, ubicado en el bloque lógico 33. Cada inodo ocupa 64 bytes. Calcula el tamaño del superbloque en Kbytes y el bloque lógico del inodo 3201.\n\nSegún el baremo del PDF, cada apartado puntúa proporcionalmente. Una respuesta en blanco resta la mitad de la puntuación del apartado y una incorrecta resta la puntuación completa.",
+		fillStatements: [
+			{
+				text: "Tamaño del superbloque: {{blank}}",
+			},
+			{
+				text: "Bloque lógico del inodo 3201: {{blank}}",
+			},
+		],
+		correctAnswer: ["20 Kbytes", "113"],
+	},
+	{
+		id: "2020-01_ficheros_p3",
+		examId: "2020-01",
+		topic: "sistema-ficheros",
+		type: "fill",
+		points: 0.5,
+		question:
+			'En el sistema de archivos de P1 tenemos el archivo `/home/juan/so/p1/p1.c`, de 3 Mbytes e inodo 6549. El usuario efectivo del proceso es el propietario del fichero y tiene permisos de acceso y lectura en los directorios home, juan, so y p1. Las cachés de datos e inodos están inicialmente vacías. La entrada p1 está en el octavo bloque de su directorio padre (so). Las demás entradas están en el primer bloque de su directorio padre.\n\n```c\nstruct stat buf; char c;\nchmod("/home/juan/so/p1/p1.c", 0420);\nif (lstat("/home/juan/so/p1/p1.c", &buf) != -1) {\n  printf("%s", convertir_permisos(buf.st_mode)); /* Formato rwxrwxrwx */\n  int fd1 = open("/home/juan/so/p1/p1.c", O_RDONLY); /* Primera apertura */\n  link("p1.c", "practica1.c"); /* Enlace duro */\n  symlink("practica1.c", "slink_practica1.c"); /* Enlace simbólico */\n  int fd2 = open("/home/juan/so/p1/practica1.c", O_RDONLY); /* Segunda apertura */\n  lseek(fd2, 2097152, SEEK_SET); /* 2²¹ bytes desde el origen */\n  c = fgetc(fd2);\n  close(fd2); close(fd1);\n  unlink("p1.c");\n}\n```\n\nSegún el baremo del PDF, cada apartado puntúa proporcionalmente. Una respuesta en blanco resta la mitad de la puntuación del apartado y una incorrecta resta la puntuación completa.',
+		fillStatements: [
+			{
+				text: "A. ¿Cuántos accesos a disco se necesitan en el área de datos en la primera apertura de p1.c?: {{blank}}",
+			},
+			{
+				text: "B. ¿Qué valor se asigna a fd2?: {{blank}}",
+			},
+			{
+				text: "C. ¿Cuántos bloques lee el S.O. para obtener c en fgetc(fd2)?: {{blank}}",
+			},
+			{
+				text: "D. ¿Cuál es el tamaño de slink_practica1.c? Indica la unidad: {{blank}}",
+			},
+			{
+				text: "I. ¿Qué permisos se imprimen en formato rwxrwxrwx?: {{blank}}",
+			},
+		],
+		development:
+			"El modelo da 12 accesos para la búsqueda con caché fría (1 + 1 + 1 + 8 + 1). El desplazamiento 2²¹ cae en la zona de indirección doble, con dos bloques de índices y uno de datos. El enlace simbólico almacena la ruta relativa «practica1.c», de 11 bytes. El enunciado no especifica el directorio de trabajo ni el permiso de escritura necesarios para crear los enlaces. Además, fgetc recibe un FILE *, aunque el ejemplo usa un descriptor entero.",
+		correctAnswer: ["12", "4", "3", "11 bytes", "r-- -w- ---"],
+	},
+	{
+		id: "2020-01_ficheros_p3_vf",
+		examId: "2020-01",
+		topic: "sistema-ficheros",
+		type: "matching",
+		points: 0.4,
+		question:
+			'En el sistema de archivos de P1 tenemos el archivo `/home/juan/so/p1/p1.c`, de 3 Mbytes e inodo 6549. El usuario efectivo del proceso es el propietario del fichero y tiene permisos de acceso y lectura en los directorios home, juan, so y p1. Las cachés de datos e inodos están inicialmente vacías. La entrada p1 está en el octavo bloque de su directorio padre (so). Las demás entradas están en el primer bloque de su directorio padre.\n\n```c\nstruct stat buf; char c;\nchmod("/home/juan/so/p1/p1.c", 0420);\nif (lstat("/home/juan/so/p1/p1.c", &buf) != -1) {\n  printf("%s", convertir_permisos(buf.st_mode)); /* Formato rwxrwxrwx */\n  int fd1 = open("/home/juan/so/p1/p1.c", O_RDONLY); /* Primera apertura */\n  link("p1.c", "practica1.c"); /* Enlace duro */\n  symlink("practica1.c", "slink_practica1.c"); /* Enlace simbólico */\n  int fd2 = open("/home/juan/so/p1/practica1.c", O_RDONLY); /* Segunda apertura */\n  lseek(fd2, 2097152, SEEK_SET); /* 2²¹ bytes desde el origen */\n  c = fgetc(fd2);\n  close(fd2); close(fd1);\n  unlink("p1.c");\n}\n```\n\nSegún el baremo del PDF, cada apartado puntúa proporcionalmente. Una respuesta en blanco resta la mitad de la puntuación del apartado y una incorrecta resta la puntuación completa.\n\nIndica si cada afirmación es verdadera o falsa.',
+		correctAnswer: {
+			"E. fgetc es una llamada al sistema operativo.": "F",
+			"F. link es una llamada al sistema operativo.": "V",
+			"G. unlink elimina la entrada de directorio «p1.c» en su directorio padre, pero no libera el inodo 6549.":
+				"V",
+			"H. El enlazador encuentra el código de printf en la librería estándar de C (estática o dinámica).":
+				"V",
+		},
+	},
+	{
+		id: "2020-01_memoria_1",
+		examId: "2020-01",
+		topic: "memoria",
+		type: "matching",
+		points: 1,
+		question:
+			"Responde Verdadero/Falso (o deja en blanco) sin justificación. Cada respuesta vale 0,05 puntos y cada error anula un acierto. La puntuación mínima de la pregunta es cero.",
+		correctAnswer: {
+			"1. En la pila del proceso están las variables locales y parámetros de funciones":
+				"V",
+			"2. Las variables locales del main no están en la pila del proceso": "F",
+			"3. Las variables automáticas definidas en funciones están en la pila del proceso":
+				"V",
+			"4. Las variables automáticas definidas en main() no están en la pila del proceso":
+				"F",
+			"5. El código y los datos de la librería malloc usada en un programa C están en el espacio de direcciones del kernel":
+				"F",
+			"6. Las variables estáticas definidas en funciones están en la pila del proceso":
+				"F",
+			"7. Las variables estáticas definidas en main() no están en la pila del proceso":
+				"V",
+			"8. Para un proceso con varios hilos de ejecución, cada hilo tiene su propio espacio de direcciones (código, datos, stack)":
+				"F",
+			"9. Para un sistema con una tabla de páginas en un nivel (y no caché, no TLB), traer y ejecutar una instrucción que añade un valor constante a un registro, implica exactamente dos accesos a memoria":
+				"V",
+			"10. Para un sistema con una tabla de páginas de dos niveles (y no caché, no TLB), traer y ejecutar una instrucción que añade un valor constante a un registro, implica exactamente dos accesos a memoria":
+				"F",
+			"11. Para un sistema con tablas de páginas en dos niveles donde la página raíz no está fija en memoria y procesador con caché y TLB, traer y ejecutar una instrucción que añade un valor constante a un registro, puede implicar ningún acceso a memoria":
+				"V",
+			"12. Dado un número de bits para las direcciones virtuales, y una tabla de páginas de un nivel, el tamaño de la tabla de páginas se reduce con páginas más grandes":
+				"V",
+			"13. Si las direcciones físicas son de 32 bits y las páginas de 4Kbytes, el número de página física viene dado por 18 bits":
+				"F",
+			"14. Una tabla de páginas multinivel típicamente reduce la cantidad de memoria necesaria para almacenar tablas de páginas comparada con una tabla de páginas de un nivel":
+				"V",
+			"15. Si el bit de validez está a cero en una Entrada de Tabla de Página necesaria para un acceso a memoria, la página deseada deberá ser traída a memoria desde el dispositivo de almacenamiento":
+				"F",
+			"16. Con Tablas de Páginas Invertida, las páginas virtuales pueden ser más grandes que las páginas físicas":
+				"F",
+			"17. Las TLBs son más beneficiosas con tablas de páginas multinivel que con tablas de páginas de un nivel":
+				"V",
+			"18. Cuando el dirty bit está a cero en una Entrada de Tabla de Página necesaria para un acceso a memoria, existe una copia exacta de la página deseada en el dispositivo de almacenamiento":
+				"V",
+			"19. El algoritmo de reemplazo LRU con N+1 páginas de memoria siempre se comporta mejor que LRU con N páginas de memoria":
+				"F",
+			"20. El algoritmo de reemplazo FIFO con N+1 páginas de memoria siempre se comporta mejor que FIFO con N páginas de memoria":
+				"F",
+		},
+	},
+	{
+		id: "2020-01_memoria_2a",
+		examId: "2020-01",
+		topic: "memoria",
+		type: "fill",
+		points: 0.5,
+		question:
+			"Considera un sistema con 8 Gbytes de memoria física, páginas de 8 Kbytes, entradas de tabla de páginas de 4 bytes y direcciones virtuales de 46 bits. Cada tabla ocupa una página. ¿Cuántos niveles de tablas de páginas son necesarios? Indica los cálculos.",
+		fillStatements: [
+			{
+				text: "Número de niveles: {{blank}}",
+			},
+		],
+		development:
+			"Una página tiene 2¹³ bytes. Caben 2¹³ / 2² = 2¹¹ entradas por tabla. Con uno, dos y tres niveles se pueden direccionar respectivamente 2²⁴, 2³⁵ y 2⁴⁶ bytes. Se necesitan tres niveles.",
+		correctAnswer: ["3"],
+	},
+	{
+		id: "2020-01_memoria_2b",
+		examId: "2020-01",
+		topic: "memoria",
+		type: "fill",
+		points: 0.25,
+		question:
+			"Considera un sistema con 8 Gbytes de memoria física, páginas de 8 Kbytes, entradas de tabla de páginas de 4 bytes y direcciones virtuales de 46 bits. Cada tabla ocupa una página. ¿De cuántos bits de control y bits sin usar se dispone en una entrada de cada nivel? Indica la suma de ambos tipos y los cálculos.",
+		fillStatements: [
+			{
+				text: "Bits de control y sin usar por entrada en cada nivel: {{blank}}",
+			},
+		],
+		development:
+			"Hay 2³³ / 2¹³ = 2²⁰ marcos físicos. Cada entrada de 32 bits dedica 20 bits a identificar el marco físico, por lo que quedan 12 bits en todos los niveles.",
+		correctAnswer: ["12"],
+	},
+	{
+		id: "2020-01_memoria_2c",
+		examId: "2020-01",
+		topic: "memoria",
+		type: "fill",
+		points: 0.25,
+		question:
+			"Considera un sistema con 8 Gbytes de memoria física, páginas de 8 Kbytes, entradas de tabla de páginas de 4 bytes y direcciones virtuales de 46 bits. Cada tabla ocupa una página. Supón que el procesador dispone de caché de datos e instrucciones y de TLB. ¿Cuántos accesos a memoria como mínimo y como máximo requiere leer un byte? Explica la respuesta.",
+		fillStatements: [
+			{
+				text: "Mínimo: {{blank}}",
+			},
+			{
+				text: "Máximo: {{blank}}",
+			},
+		],
+		development:
+			"Con un acierto en la TLB y en la caché, se necesitan cero accesos a memoria principal. En el caso máximo del modelo se necesitan tres accesos para recorrer la tabla de páginas y otro para leer el byte, suponiendo que las páginas necesarias están en memoria.",
+		correctAnswer: ["0", "4"],
+	},
+	{
+		id: "2020-01_procesos_1",
+		examId: "2020-01",
+		topic: "procesos",
+		type: "fill",
+		points: 1,
+		question:
+			'Sea el siguiente código en C, con todos los includes necesarios y que compila correctamente. Produce un ejecutable llamado `a.out`. La función `sleep(n)` deja al proceso en espera durante n segundos.\n\n```c\n#define VECES 32\nmain(int argc, char *argv[])\n{\n  int i;\n  pid_t pid;\n  for (i = 0; i < VECES; i++) {\n    pid = fork();\n    if (pid == -1)\n      break;\n    printf("/%ld/", (long) pid);\n  }\n  sleep(60);\n}\n```\n\n¿Qué salida produce el programa? Justifica la opción elegida.\n\n- a) imprime ’/0/’ 32 veces\n- b) imprime ’/un número positivo/’ 32 veces (no necesariamente el mismo número las 32 veces)\n- c) imprime ’/0/’ y ’/un número positivo/’ 32 veces en total\n- d) imprime ’/0/’ y ’/un número positivo/’ 32 veces cada uno\n- e) imprime ’/0/’ 2³² veces\n- f) imprime ’//un número positivo/’ 2³² veces\n- g) imprime ’/0/’ y ’/un número positivo/’ 2³² veces en total\n- h) imprime ’/0/’ y ’/un número positivo/’ 2³² cada uno\n- i) imprime ’/0/’ 32! veces\n- j) imprime ’/un número positivo/’ 32! veces\n- k) imprime ’/0/’ y ’/un número positivo/’ 32! veces en total\n- l) imprime ’/0/’ y ’/un número positivo/’ 32! veces cada uno\n- m) imprime ’/0/’ tantas veces como pueda durante 60 segundos\n- n) imprime ’/un número positivo/’ tantas veces como pueda durante 60 segundos\n- o) imprime ’/0/’ y ’/un número positivo/’ tantas veces como pueda durante 60 segundos\n- p) imprime ’/0/’ infinitas veces\n- q) imprime ’/un número positivo/’ infinitas veces\n- r) imprime ’/0/’ y ’/un número positivo/’ infinitas veces\n- s) no imprime nada\n- t) imprime ’/0/’ un número finito de veces, menor que 2³²\n- u) imprime ’/un número positivo/’ un número finito de veces, menor que 2³²\n- v) imprime ’/0/’ y ’/un número positivo/’ un número finito de veces, menor que 2³²\n- w) ninguna de las anteriores',
+		fillStatements: [
+			{
+				text: "Opción sin fallos de fork(): {{blank}}",
+			},
+			{
+				text: "Opción si se agotan los recursos para crear procesos: {{blank}}",
+			},
+		],
+		development:
+			"El modelo admite w) cuando todos los fork() tienen éxito. A la iteración i llegan 2ⁱ procesos y, tras crear cada uno un hijo, hay 2ⁱ llamadas a printf con /0/ y otras tantas con el PID positivo del hijo. La suma de i = 0 a 31 es 2³² − 1 por cada tipo de llamada. El modelo también admite v) con la justificación de que, al agotarse la capacidad de crear procesos, fork() devuelve −1 y el proceso sale del bucle. Este razonamiento cuenta llamadas a printf y supone que cada una se refleja una sola vez en la salida. Un búfer de stdout pendiente puede heredarse en fork().",
+		correctAnswer: ["w", "v"],
+	},
+	{
+		id: "2020-01_procesos_2",
+		examId: "2020-01",
+		topic: "procesos",
+		type: "state-table",
+		points: 1,
+		question:
+			"Un sistema monoprocesador tiene tres colas con prioridad apropiativa: SY (sistema), IT (usuario interactivo) y NI (usuario no interactivo), de mayor a menor prioridad. Un proceso solo se ejecuta si no hay procesos listos en colas de mayor prioridad. SY usa Round Robin con quantum 3, IT usa Round Robin con quantum 1 y NI usa SJF. La secuencia x-(y)-z representa una ráfaga de CPU de duración x, una ráfaga de E/S de duración y y otra ráfaga de CPU de duración z.\n\n| Proceso | Ráfagas | Tiempo de llegada | Tipo |\n| --- | --- | --- | --- |\n| A | 4-(7)-2 | 0 | Sistema |\n| B | 2-(7)-4 | 1 | Sistema |\n| C | 2-(3)-2-(3)-1 | 0 | Interactivo |\n| D | 1-(3)-1-(3)-1 | 2 | Interactivo |\n| E | 4 | 0 | No interactivo |\n| F | 3 | 2 | No interactivo |\n\nRellena la planificación. Si coinciden varios procesos en una celda, escribe sus letras juntas en el orden de la cola.",
+		correctAnswer: [],
+		stateTables: [
+			{
+				rowHeader: "Estado",
+				columns: [
+					{
+						label: "0",
+					},
+					{
+						label: "1",
+					},
+					{
+						label: "2",
+					},
+					{
+						label: "3",
+					},
+					{
+						label: "4",
+					},
+					{
+						label: "5",
+					},
+					{
+						label: "6",
+					},
+					{
+						label: "7",
+					},
+					{
+						label: "8",
+					},
+					{
+						label: "9",
+					},
+					{
+						label: "10",
+					},
+					{
+						label: "11",
+					},
+					{
+						label: "12",
+					},
+					{
+						label: "13",
+					},
+					{
+						label: "14",
+					},
+					{
+						label: "15",
+					},
+					{
+						label: "16",
+					},
+					{
+						label: "17",
+					},
+					{
+						label: "18",
+					},
+					{
+						label: "19",
+					},
+					{
+						label: "20",
+					},
+					{
+						label: "21",
+					},
+					{
+						label: "22",
+					},
+					{
+						label: "23",
+					},
+					{
+						label: "24",
+					},
+					{
+						label: "25",
+					},
+					{
+						label: "26",
+					},
+				],
+				rows: [
+					{
+						label: "CPU",
+						answers: [
+							"A",
+							"A",
+							"A",
+							"B",
+							"B",
+							"A",
+							"C",
+							"D",
+							"C",
+							"F",
+							"F",
+							"D",
+							"B",
+							"B",
+							"B",
+							"A",
+							"A",
+							"B",
+							"C",
+							"D",
+							"C",
+							"F",
+							"E",
+							"E",
+							"C",
+							"E",
+							"E",
+						],
+					},
+					{
+						label: "SY",
+						answers: [
+							"",
+							"B",
+							"B",
+							"A",
+							"A",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"A",
+							"A",
+							"B",
+							"B",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+						],
+					},
+					{
+						label: "IT",
+						answers: [
+							"C",
+							"C",
+							"CD",
+							"CD",
+							"CD",
+							"CD",
+							"D",
+							"C",
+							"",
+							"",
+							"",
+							"",
+							"C",
+							"C",
+							"C",
+							"CD",
+							"CD",
+							"CD",
+							"D",
+							"C",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+						],
+					},
+					{
+						label: "NI",
+						answers: [
+							"E",
+							"E",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"E",
+							"E",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"EF",
+							"E",
+							"",
+							"",
+							"E",
+							"",
+							"",
+						],
+					},
+					{
+						label: "E/S",
+						answers: [
+							"",
+							"",
+							"",
+							"",
+							"",
+							"B",
+							"BA",
+							"BA",
+							"BAD",
+							"BADC",
+							"BADC",
+							"BAC",
+							"AD",
+							"D",
+							"D",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"",
+							"C",
+							"C",
+							"C",
+							"",
+							"",
+							"",
+						],
+					},
+				],
+			},
+		],
+	},
+	{
+		id: "2020-01_es_1",
+		examId: "2020-01",
+		topic: "entrada-salida",
+		type: "state-table",
+		points: 0.5,
+		question:
+			"Un disco tiene 2000 cilindros numerados de 0 a 1999. La cabeza está en el cilindro 605, atendiendo una petición en ese cilindro justo después de haber atendido otra en el 602. La cola contiene ⟨400, 300, 1550, 900, 201, 495⟩. Indica en qué orden se atienden según cada algoritmo. Supón que no llegan más peticiones.",
+		stateTableScoring: "all-or-nothing",
+		stateTables: [
+			{
+				rowHeader: "Algoritmo",
+				columns: [
+					{
+						label: "1",
+					},
+					{
+						label: "2",
+					},
+					{
+						label: "3",
+					},
+					{
+						label: "4",
+					},
+					{
+						label: "5",
+					},
+					{
+						label: "6",
+					},
+				],
+				rows: [
+					{
+						label: "SSTF",
+						answers: ["495", "400", "300", "201", "900", "1550"],
+					},
+					{
+						label: "SCAN",
+						answers: ["900", "1550", "495", "400", "300", "201"],
+					},
+					{
+						label: "C-LOOK",
+						answers: ["900", "1550", "201", "300", "400", "495"],
+					},
+				],
+			},
+		],
+		correctAnswer: [],
+	},
+	{
+		id: "2020-01_es_2",
+		examId: "2020-01",
+		topic: "entrada-salida",
+		type: "matching",
+		points: 0.5,
+		question: "Indica V/F (Verdadero/Falso) en las siguientes sentencias.",
+		correctAnswer: {
+			"El registro de datos de un controlador de dispositivo permite enviar comandos para indicar al dispositivo qué operación debe realizar.":
+				"F",
+			"El manejador de interrupciones es la capa del software de entrada/salida que comprueba si un bloque está en la caché de bloques.":
+				"F",
+			"Un controlador DMA configurado en modo de bus transparente tiene mayor prioridad de acceso al bus que si usase el modo por robo de ciclos.":
+				"F",
+			"Los major numbers de los dispositivos /dev/sda y /dev/sda1 son idénticos.":
+				"V",
+			"Determinar qué bloque de disco contiene un cierto offset de un fichero se realiza en la capa del subsistema de E/S denominada device driver.":
+				"F",
+		},
+	},
+	{
+		id: "2020-01_es_3",
+		examId: "2020-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.25,
+		question:
+			"Un disco con un plato de dos caras tiene 2048 cilindros y 512 sectores por pista. Cada sector contiene 512 bytes. ¿Cuántos bloques ve el sistema operativo si lo formateamos con bloques de 2048 bytes? Elige entre 1024, 2048, 4096 u otro valor. Si eliges otro, indícalo. Justifica la respuesta.",
+		fillStatements: [
+			{
+				text: "Número de bloques: {{blank}}",
+			},
+		],
+		development:
+			"Cada cilindro tiene dos pistas, una por cara. Cada bloque ocupa cuatro sectores. El total es 2048 × 2 × 512 / 4 = 2¹⁹ bloques (opción «Otro»).",
+		correctAnswer: ["524288"],
+	},
+	{
+		id: "2020-01_es_4",
+		examId: "2020-01",
+		topic: "entrada-salida",
+		type: "fill",
+		points: 0.25,
+		question:
+			"El fichero `fichero.txt` contiene `012345678901234546789\\n`. Indica el contenido de cada posición de `BUF` después de la línea 09. Supón que no se produce ningún error de ejecución.\n\n```c\n01  #include \"includes.h\"\n02  int main() {\n03    char BUF[5] = {'-', '-', '-', '-', '\\0'};\n04    int fd = open(\"fichero.txt\", O_RDONLY);\n05    int fd2 = dup(fd);\n06    lseek(fd2, 2, SEEK_SET);\n07    pread(fd, BUF, 1, 0);\n08    lseek(fd, 2, SEEK_CUR);\n09    pread(fd, BUF, 2, 3);\n10    read(fd, BUF, 1);\n11    read(fd, BUF + 3, 2);\n12    printf(\"%s\", BUF); close(fd);\n13  }\n```",
+		fillStatements: [
+			{
+				text: "BUF[0]: {{blank}}",
+			},
+			{
+				text: "BUF[1]: {{blank}}",
+			},
+			{
+				text: "BUF[2]: {{blank}}",
+			},
+			{
+				text: "BUF[3]: {{blank}}",
+			},
+			{
+				text: "BUF[4]: {{blank}}",
+			},
+		],
+		development:
+			"La línea 07 lee el carácter 0 en la posición 0 del fichero. La línea 09 lee 34 desde la posición 3 y sobrescribe las dos primeras posiciones de BUF. Las otras tres conservan sus valores iniciales, incluidos los dos guiones y el terminador \\0. Los desplazamientos de lseek no afectan a las lecturas con pread.",
+		correctAnswer: ["3", "4", "-", "-", "\\0"],
 	},
 ];

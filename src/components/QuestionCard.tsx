@@ -1036,11 +1036,15 @@ function TraceQuestion({
 }: QuestionCardProps) {
 	const t = useT();
 	const answers = readTraceAnswer(savedAnswer);
+	const tables =
+		question.type === "state-table"
+			? question.stateTables
+			: question.traceTables;
 	let cellIndex = 0;
 
 	return (
 		<div className="space-y-4">
-			{question.traceTables?.map((table) => (
+			{tables?.map((table) => (
 				<section
 					key={table.rowHeader}
 					className="border-border focus-visible:ring-accent overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:outline-none"
@@ -1319,6 +1323,7 @@ const answerComponents = {
 	fill: FillQuestion,
 	"table-fill": TableFillQuestion,
 	trace: TraceQuestion,
+	"state-table": TraceQuestion,
 	matching: MatchingQuestion,
 } satisfies Record<QuestionType, (props: QuestionCardProps) => React.ReactNode>;
 
