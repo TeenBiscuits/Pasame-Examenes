@@ -1,6 +1,12 @@
 import { play, start } from "@anaarsonist/ruido";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, type KeyboardEvent, useState } from "react";
+import {
+	type ChangeEvent,
+	type KeyboardEvent,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { Language, Text, VolumeDown, VolumeMute, VolumeUp } from "reicon-react";
 import type { Lang } from "../i18n/context";
 import { useLang, useT } from "../i18n/hooks";
@@ -73,6 +79,18 @@ export default function SettingsGeneralPanel() {
 		progress: number;
 	} | null>(null);
 
+	const mountedRef = useRef(false);
+	const loadingVoiceRef = useRef<ReturnType<typeof start> | null>(null);
+
+	useEffect(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+			loadingVoiceRef.current?.stop();
+			loadingVoiceRef.current = null;
+		};
+	}, []);
+
 	async function handleLanguageChange(event: ChangeEvent<HTMLSelectElement>) {
 		const nextLang = event.target.value as Lang;
 		if (nextLang === lang || isChangingLanguage) return;
@@ -85,11 +103,13 @@ export default function SettingsGeneralPanel() {
 				await languagePromise;
 			} catch {
 				setIsChangingLanguage(false);
-				play("error", { emphasis: "subtle" });
+				if (mountedRef.current) play("error", { emphasis: "subtle" });
 				return;
 			}
 		} else {
+			loadingVoiceRef.current?.stop();
 			const loading = start("loading", { emphasis: "subtle" });
+			loadingVoiceRef.current = loading;
 			setLanguageDownload({ lang: nextLang, progress: 0 });
 			const progressReady = new Promise<void>((resolve) => {
 				requestAnimationFrame(() => {
@@ -105,10 +125,10 @@ export default function SettingsGeneralPanel() {
 			} catch {
 				setLanguageDownload(null);
 				setIsChangingLanguage(false);
-				play("error", { emphasis: "subtle" });
+				if (mountedRef.current) play("error", { emphasis: "subtle" });
 				return;
 			} finally {
-				loading.release();
+				if (loadingVoiceRef.current === loading) loading.release();
 			}
 			await new Promise<void>((resolve) =>
 				window.setTimeout(resolve, LANGUAGE_PROGRESS_HOLD_MS),
@@ -118,7 +138,7 @@ export default function SettingsGeneralPanel() {
 				window.setTimeout(resolve, LANGUAGE_COMPLETION_DISPLAY_MS),
 			);
 			setLanguageDownload(null);
-			play("success", { emphasis: "subtle" });
+			if (mountedRef.current) play("success", { emphasis: "subtle" });
 		}
 		setIsChangingLanguage(false);
 		trackEvent("lang_toggle", { lang: nextLang, source: "settings" });
@@ -145,7 +165,7 @@ export default function SettingsGeneralPanel() {
 
 		const restoredVolume = getStoredLastAudibleVolume() || DEFAULT_SOUND_VOLUME;
 		setVolumeState(updateSoundVolume(restoredVolume));
-		if (await unlockSound()) play("toggle");
+		if ((await unlockSound()) && mountedRef.current) play("toggle");
 		trackEvent("sound_volume_change", {
 			volume: restoredVolume,
 			muted: false,
