@@ -88,7 +88,7 @@ export default function Hero({
 				})}
 			</div>
 			<div
-				className={`pointer-events-none relative z-10 mx-auto max-w-6xl px-4 text-center ${spacing}`}
+				className={`pointer-events-none relative z-10 mx-auto max-w-6xl px-4 text-center select-none ${spacing}`}
 			>
 				{children}
 			</div>

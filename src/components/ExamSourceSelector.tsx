@@ -4,7 +4,6 @@ import type { Exam, SubjectMeta } from "../data/types";
 import { useFormatPoints, useT } from "../i18n/hooks";
 import { closeDialog, useDialogDismiss } from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
-import { playSound } from "../lib/sound";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
 
 interface ExamSourceSelectorProps {
@@ -28,7 +27,7 @@ export default function ExamSourceSelector({
 	const selected = new Set(selectedExamIds);
 	const allSelected = selected.size === exams.length;
 
-	useDialogDismiss(dialogRef, () => playSound("close"));
+	useDialogDismiss(dialogRef);
 
 	function toggleExam(exam: Exam) {
 		const next = new Set(selected);
@@ -74,8 +73,9 @@ export default function ExamSourceSelector({
 								.replace("{total}", String(exams.length))}
 						</span>
 						<button
+							data-ruido="toggle"
+							data-ruido-emphasis="subtle"
 							type="button"
-							data-cuelume-toggle
 							className="text-accent-fg hover:text-accent-hover focus-visible:ring-accent inline-flex shrink-0 items-center gap-1 rounded-md px-1 py-1 text-[0.625rem] leading-4 font-medium whitespace-nowrap underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40 sm:gap-1.5 sm:px-2 sm:text-sm"
 							onClick={() => onChange(exams.map((exam) => exam.id))}
 							disabled={allSelected}
@@ -94,9 +94,10 @@ export default function ExamSourceSelector({
 								className="border-border hover:bg-surface-alt has-[:focus-visible]:ring-accent flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-2"
 							>
 								<input
+									data-ruido="toggle"
+									data-ruido-emphasis="subtle"
 									type="checkbox"
 									className="accent-accent mt-0.5 size-4 shrink-0"
-									data-cuelume-toggle
 									aria-label={exam.title}
 									checked={selected.has(exam.id)}
 									onChange={() => toggleExam(exam)}

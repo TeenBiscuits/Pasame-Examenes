@@ -71,8 +71,8 @@ export default function Disclaimer({
 			<p className="text-fg-muted text-xs leading-relaxed">
 				{t.disclaimer.text}{" "}
 				<a
-					data-cuelume-hover="whisper"
-					data-cuelume-navigate
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					href={buildDisclaimerReportUrl(
 						subjectId,
 						questionId,
@@ -103,8 +103,8 @@ export default function Disclaimer({
 						{" "}
 						{t.disclaimer.originalMaterialPrefix}{" "}
 						<a
-							data-cuelume-hover="whisper"
-							data-cuelume-navigate
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							href={originalMaterial.href}
 							target="_blank"
 							rel="noopener noreferrer"

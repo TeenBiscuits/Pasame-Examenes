@@ -2,7 +2,6 @@ import { type RefObject, useRef, useState } from "react";
 import { BranchUp, Envelope, PlusCircle2 } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import { closeDialog, useDialogClose, useDialogDismiss } from "../lib/dialog";
-import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import BlobatarCreator from "./BlobatarCreator";
 import ContributorAvatar from "./ContributorAvatar";
@@ -21,7 +20,7 @@ export default function ContributeModal({
 		setShowOptions(false);
 		setUsername("");
 	});
-	useDialogDismiss(dialogRef, () => playSound("close"));
+	useDialogDismiss(dialogRef);
 	return (
 		<dialog
 			ref={dialogRef}

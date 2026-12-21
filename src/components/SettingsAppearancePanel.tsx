@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Monitor, Moon, Palette, Sun } from "reicon-react";
 import { useT } from "../i18n/hooks";
-import { playSound } from "../lib/sound";
 import { track as trackEvent } from "../lib/umami";
 import { useTheme } from "../theme/hooks";
 import {
@@ -406,12 +405,10 @@ function ThemeChoice({
 	horizontal?: boolean;
 }) {
 	return (
-		<label
-			data-cuelume-hover="tick"
-			data-cuelume-tap
-			className="interactive-card relative block min-w-0 cursor-pointer rounded-lg hover:shadow-md"
-		>
+		<label className="interactive-card relative block min-w-0 cursor-pointer rounded-lg hover:shadow-md">
 			<input
+				data-ruido="toggle"
+				data-ruido-emphasis="subtle"
 				type="radio"
 				name={name}
 				value={value}
@@ -456,7 +453,6 @@ export default function SettingsAppearancePanel() {
 
 	function handleColorSchemeChange(nextScheme: ColorScheme) {
 		if (nextScheme === colorScheme) return;
-		playSound("toggle");
 		setColorScheme(nextScheme);
 		trackEvent("theme_toggle", { theme: nextScheme, source: "settings" });
 	}
@@ -469,7 +465,6 @@ export default function SettingsAppearancePanel() {
 		) {
 			return;
 		}
-		playSound("toggle");
 		if (appearance === "light") setLightTheme(nextTheme);
 		else setDarkTheme(nextTheme);
 		trackEvent("theme_toggle", {
@@ -563,11 +558,11 @@ export default function SettingsAppearancePanel() {
 										/>
 									))}
 								<a
+									data-ruido="tap"
+									data-ruido-emphasis="subtle"
 									href={GITHUB_REPOSITORY_URL}
 									target="_blank"
 									rel="noopener noreferrer"
-									data-cuelume-hover="tick"
-									data-cuelume-navigate
 									className="interactive-card border-border text-fg-muted hover:border-accent hover:bg-accent-light/30 hover:text-accent-fg focus-visible:ring-accent flex min-h-20 min-w-0 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 									onClick={() => trackEvent("add_theme_repository_open")}
 								>

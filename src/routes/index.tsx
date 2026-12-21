@@ -32,6 +32,8 @@ function RootFallback() {
 				<p lang="es">
 					Si no eres redirigido automáticamente, pulsa{" "}
 					<Link
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						to="/$lang"
 						params={{ lang: "es" }}
 						className="text-accent-fg underline underline-offset-4"
@@ -43,6 +45,8 @@ function RootFallback() {
 				<p lang="en">
 					If you are not redirected automatically, follow{" "}
 					<Link
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						to="/$lang"
 						params={{ lang: "en" }}
 						className="text-accent-fg underline underline-offset-4"
@@ -54,6 +58,8 @@ function RootFallback() {
 				<p lang="gl">
 					Se non es redirixido automaticamente, preme{" "}
 					<Link
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						to="/$lang"
 						params={{ lang: "gl" }}
 						className="text-accent-fg underline underline-offset-4"

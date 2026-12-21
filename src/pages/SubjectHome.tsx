@@ -51,7 +51,6 @@ import {
 	setRandomOrderEnabled,
 	subscribeToRandomOrder,
 } from "../lib/random-questions";
-import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { getSubject } from "../subjects";
 
@@ -231,7 +230,7 @@ function ResetTopicProgressDialog({
 }) {
 	const t = useT();
 
-	useDialogDismiss(dialogRef, () => playSound("close"));
+	useDialogDismiss(dialogRef);
 
 	return (
 		<dialog
@@ -257,16 +256,17 @@ function ResetTopicProgressDialog({
 			</p>
 			<div className="flex gap-3">
 				<button
+					data-ruido="close"
 					type="button"
-					data-cuelume-close
 					onClick={() => closeDialog(dialogRef.current)}
 					className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm transition-[background-color,border-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				>
 					{t.subjectHome.resetTopicProgressCancel}
 				</button>
 				<button
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					type="button"
-					data-cuelume-tap
 					onClick={onConfirm}
 					className="bg-danger text-on-danger hover:bg-danger-hover focus-visible:ring-danger-fg flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				>
@@ -287,8 +287,6 @@ function SubjectNotFound() {
 			</h1>
 			<Link
 				to="/"
-				data-cuelume-hover
-				data-cuelume-navigate
 				className="text-accent-fg hover:underline"
 				onClick={() => {
 					track("nav_click", { target: "home", reason: "subject_not_found" });
@@ -355,7 +353,7 @@ function TopicsSection({
 		() => isRandomOrderEnabled(subject.id),
 		() => false,
 	);
-	useDialogDismiss(randomOrderDialogRef, () => playSound("close"));
+	useDialogDismiss(randomOrderDialogRef);
 
 	const filterLabel = hasAuthorizedExamContent(subject)
 		? t.subjectHome.filterByExam
@@ -397,9 +395,8 @@ function TopicsSection({
 				</h2>
 				<div className="flex items-center gap-1">
 					<button
+						data-ruido="open"
 						type="button"
-						data-cuelume-hover="whisper"
-						data-cuelume-open
 						onClick={onOpenExamSources}
 						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent inline-flex items-center gap-1.5 rounded p-1 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
 					>
@@ -411,9 +408,8 @@ function TopicsSection({
 						{filterLabel}
 					</button>
 					<button
+						data-ruido="open"
 						type="button"
-						data-cuelume-hover="whisper"
-						data-cuelume-open
 						onClick={() => showDialog(randomOrderDialogRef.current)}
 						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 						aria-label={t.subjectHome.randomQuestions}
@@ -428,9 +424,8 @@ function TopicsSection({
 						/>
 					</button>
 					<button
+						data-ruido="warning"
 						type="button"
-						data-cuelume-hover="whisper"
-						data-cuelume-open
 						onClick={onResetProgress}
 						className="text-fg-muted hover:text-incorrect-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 						aria-label={t.subjectHome.resetTopicProgress}
@@ -467,16 +462,16 @@ function TopicsSection({
 				</p>
 				<div className="flex gap-3">
 					<button
+						data-ruido="close"
 						type="button"
-						data-cuelume-close
 						onClick={() => closeDialog(randomOrderDialogRef.current)}
 						className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
 					>
 						{t.subjectHome.resetTopicProgressCancel}
 					</button>
 					<button
+						data-ruido="close"
 						type="button"
-						data-cuelume-tap
 						onClick={() => {
 							setRandomOrderEnabled(subject.id, !randomOrderEnabled);
 							closeDialog(randomOrderDialogRef.current);
@@ -638,10 +633,9 @@ function ExamCard({
 
 	return (
 		<Link
+			sound="card"
 			to={`/${subject.id}/exam/${exam.id}`}
 			rel="nofollow"
-			data-cuelume-hover="tick"
-			data-cuelume-navigate
 			className="interactive-card group/exam focus-visible:ring-accent flex min-h-[122px] flex-col rounded-xl hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 			onClick={() => {
 				track("exam_card_click", {
@@ -708,9 +702,9 @@ function ExamActionButtons({
 	return (
 		<div className="grid grid-cols-2 gap-4">
 			<button
+				data-ruido="tap"
+				data-ruido-emphasis="subtle"
 				type="button"
-				data-cuelume-hover="tick"
-				data-cuelume-open
 				onClick={() => {
 					onAddExam();
 					track("add_exam_modal_open", { subjectId });
@@ -723,9 +717,9 @@ function ExamActionButtons({
 				</div>
 			</button>
 			<button
+				data-ruido="tap"
+				data-ruido-emphasis="subtle"
 				type="button"
-				data-cuelume-hover="tick"
-				data-cuelume-open
 				onClick={() => {
 					onReportCopyright();
 					track("copyright_report_modal_open", { subjectId });
@@ -772,9 +766,9 @@ function PdfLinksSection({
 		>
 			{pdfExams.map((exam) => (
 				<a
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					key={exam.id}
-					data-cuelume-hover="whisper"
-					data-cuelume-navigate
 					href={`/exams/${subject.id}/Exam-${exam.id}.pdf`}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -811,9 +805,9 @@ function OriginalContentLinksSection({ subject }: { subject: SubjectMeta }) {
 		>
 			{originalExams.map((exam) => (
 				<a
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					key={exam.id}
-					data-cuelume-hover="whisper"
-					data-cuelume-navigate
 					href={exam.originalUrl}
 					target="_blank"
 					rel="noopener noreferrer"
@@ -892,6 +886,8 @@ function ContentNotes({ subject }: { subject: SubjectMeta }) {
 						</h3>
 						<p>
 							<a
+								data-ruido="tap"
+								data-ruido-emphasis="subtle"
 								href={specificLicense.url}
 								target="_blank"
 								rel="noopener noreferrer"

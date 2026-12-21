@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "reicon-react";
 import { useT } from "../i18n/hooks";
@@ -70,6 +71,7 @@ export default function AppUpdateToast() {
 		enterTimeoutRef.current = window.setTimeout(() => {
 			enterTimeoutRef.current = undefined;
 			setToastState("visible");
+			play("notify", { emphasis: "strong" });
 		}, 0);
 		timeoutRef.current = window.setTimeout(() => {
 			hideToast();
@@ -129,9 +131,8 @@ export default function AppUpdateToast() {
 							{messageAfterVersion}
 						</span>
 						<button
+							data-ruido="close"
 							type="button"
-							data-cuelume-hover="whisper"
-							data-cuelume-tap
 							className="text-fg-muted hover:text-fg focus-visible:ring-accent inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 							onClick={hideToast}
 							aria-label={t.appUpdate.dismiss}

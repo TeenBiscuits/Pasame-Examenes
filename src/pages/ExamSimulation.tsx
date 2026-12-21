@@ -1,3 +1,4 @@
+import { play, start } from "@anaarsonist/ruido";
 import { getRouteApi, useNavigate, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -41,8 +42,8 @@ import {
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
 import { roundPoints } from "../lib/points";
-import { playError, playSound } from "../lib/sound";
 import { startExamTour } from "../lib/tour";
+import { playQuestionNavigation } from "../lib/sound";
 import { track } from "../lib/umami";
 import { useLangTo } from "../lib/useLangTo";
 import {
@@ -96,10 +97,9 @@ function ExamStartScreen({
 		<div className="animate-fade-in animate-duration-fast mx-auto max-w-2xl px-4 py-6 sm:py-16">
 			<div className="mb-3 sm:mb-4">
 				<Link
+					sound="back"
 					to={`/${subject.id}`}
 					activeOptions={{ exact: true }}
-					data-cuelume-hover
-					data-cuelume-navigate
 					className="text-accent-fg focus-visible:ring-accent inline-flex items-center gap-1.5 rounded-md text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
 					onClick={() =>
 						track("nav_click", {
@@ -171,6 +171,8 @@ function ExamStartScreen({
 					<div className="border-incorrect-border bg-incorrect-bg text-incorrect-fg flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
 						<p role="alert">{t.exam.loadError}</p>
 						<button
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							type="button"
 							className="border-incorrect-border bg-surface text-incorrect-fg hover:bg-incorrect-bg focus-visible:ring-incorrect-fg shrink-0 rounded-lg border px-3 py-2 font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 							onClick={onRetry}
@@ -181,7 +183,6 @@ function ExamStartScreen({
 				)}
 				<button
 					type="button"
-					data-cuelume-tap
 					className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent w-full rounded-lg py-3 font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
 					onClick={onStart}
 					disabled={loadError}
@@ -281,10 +282,9 @@ function ExamPlayerHeader({
 		<>
 			<div>
 				<Link
+					sound="back"
 					to={`/${subject.id}`}
 					activeOptions={{ exact: true }}
-					data-cuelume-hover
-					data-cuelume-navigate
 					onClick={(e) => {
 						if (!submitted) {
 							e.preventDefault();
@@ -410,7 +410,7 @@ function ExamExitDialog({
 }: ExamExitDialogProps) {
 	const t = useT();
 
-	useDialogDismiss(dialogRef, () => playSound("close"));
+	useDialogDismiss(dialogRef);
 
 	return (
 		<dialog
@@ -430,8 +430,8 @@ function ExamExitDialog({
 			<p className="text-fg-secondary mb-6 text-sm">{t.exam.exitConfirm}</p>
 			<div className="flex gap-3">
 				<button
+					data-ruido="close"
 					type="button"
-					data-cuelume-close
 					onClick={() => closeDialog(dialogRef.current)}
 					className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm transition-[background-color,border-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				>
@@ -439,7 +439,6 @@ function ExamExitDialog({
 				</button>
 				<Link
 					to={`/${subject.id}`}
-					data-cuelume-close
 					className="bg-danger text-on-danger hover:bg-danger-hover focus-visible:ring-danger-fg inline-flex flex-1 items-center justify-center rounded-lg px-4 py-2 text-center text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 					onClick={(event) => {
 						event.preventDefault();
@@ -587,6 +586,7 @@ function ExamControls({
 				? Math.max(0, currentIndex - 1)
 				: Math.min(questions.length - 1, currentIndex + 1);
 		if (nextIndex === currentIndex) return;
+		playQuestionNavigation(dir);
 		setDirection(dir);
 		track("exam_navigate", {
 			subjectId: subject.id,
@@ -605,6 +605,7 @@ function ExamControls({
 		const nextIndex = boundary === "first" ? 0 : questions.length - 1;
 		if (nextIndex === currentIndex) return;
 		const direction = nextIndex > currentIndex ? "next" : "prev";
+		playQuestionNavigation(direction);
 		setDirection(direction);
 		track("exam_navigate", {
 			subjectId: subject.id,
@@ -643,7 +644,6 @@ function ExamControls({
 				type="button"
 				ref={prevBtnRef}
 				aria-label={t.exam.previous}
-				data-cuelume-navigate
 				className="border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent order-1 flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 sm:px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2"
 				onPointerEnter={(event) => {
 					if (event.pointerType === "mouse") setHoverPrev(true);
@@ -666,7 +666,6 @@ function ExamControls({
 				type="button"
 				ref={nextBtnRef}
 				aria-label={t.exam.next}
-				data-cuelume-navigate
 				className="border-border text-fg-secondary enabled:hover:bg-surface focus-visible:ring-accent order-3 flex min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 sm:px-4 py-3 text-sm transition focus-visible:ring-2 focus-visible:outline-none active:scale-95 disabled:opacity-30 sm:py-2"
 				onPointerEnter={(event) => {
 					if (event.pointerType === "mouse") setHoverNext(true);
@@ -704,8 +703,8 @@ function ExamDialogs({
 }: ExamDialogsProps) {
 	const t = useT();
 
-	useDialogDismiss(submitDialogRef, () => playSound("close"));
-	useDialogDismiss(timeUpDialogRef, () => playSound("close"));
+	useDialogDismiss(submitDialogRef);
+	useDialogDismiss(timeUpDialogRef);
 	useDialogClose(timeUpDialogRef, () => {
 		if (!submitted) onSubmit();
 	});
@@ -731,16 +730,16 @@ function ExamDialogs({
 					</p>
 					<div className="flex gap-3">
 						<button
+							data-ruido="close"
 							type="button"
-							data-cuelume-close
 							onClick={() => closeDialog(submitDialogRef.current)}
 							className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm transition-[background-color,border-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 						>
 							{t.exam.submitModalCancel}
 						</button>
 						<button
+							data-ruido="close"
 							type="button"
-							data-cuelume-tap
 							onClick={() => {
 								closeDialog(submitDialogRef.current, onSubmit);
 							}}
@@ -770,8 +769,8 @@ function ExamDialogs({
 						{t.exam.timeUpModalBody}
 					</p>
 					<button
+						data-ruido="close"
 						type="button"
-						data-cuelume-tap
 						onClick={() => closeDialog(timeUpDialogRef.current)}
 						className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent w-full rounded-lg px-4 py-2 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 					>
@@ -1006,8 +1005,6 @@ function ExamEmptyState({ subject }: { subject: ExamSubject | undefined }) {
 			<p className="text-fg-muted">{t.exam.noQuestions}</p>
 			<Link
 				to={subject ? `/${subject.id}` : "/"}
-				data-cuelume-hover
-				data-cuelume-navigate
 				className="text-accent-fg mt-4 inline-block hover:underline"
 				onClick={() => {
 					track("nav_click", { target: "home", from: "exam_empty" });
@@ -1035,6 +1032,8 @@ function ExamLoadError({
 			</p>
 			<div className="mt-4 flex justify-center gap-3">
 				<button
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					type="button"
 					className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent rounded-lg px-4 py-2 font-medium transition focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 					onClick={onRetry}
@@ -1202,6 +1201,25 @@ function useExamStartFlow({
 		setRequestedRouteKey(routeKey);
 	}, [routeKey]);
 	const startRequested = requestedRouteKey === routeKey;
+
+	useEffect(() => {
+		if (!startRequested || started) return;
+		if (status === "error") {
+			play("error", { emphasis: "subtle" });
+			return;
+		}
+		if (status !== "loading") return;
+
+		// Avoid a loading cue for a question bank already about to resolve.
+		let loading: ReturnType<typeof start> | undefined;
+		const timer = window.setTimeout(() => {
+			loading = start("loading", { emphasis: "subtle" });
+		}, 250);
+		return () => {
+			window.clearTimeout(timer);
+			loading?.release();
+		};
+	}, [startRequested, started, status]);
 
 	useEffect(() => {
 		if (
@@ -1582,7 +1600,7 @@ export default function ExamSimulation() {
 	const passPoints = getExamPassPoints(examInfo, totalPoints);
 	const timeUpDialogRef = useRef<HTMLDialogElement>(null);
 	const showTimeUpDialog = useCallback(() => {
-		playError();
+		play("warning", { emphasis: "strong" });
 		showDialog(timeUpDialogRef.current);
 	}, []);
 

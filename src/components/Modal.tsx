@@ -42,12 +42,12 @@ export function ModalActionLink({
 }) {
 	return (
 		<a
+			data-ruido="tap"
+			data-ruido-emphasis="subtle"
 			href={href}
 			target={target}
 			rel={rel}
 			onClick={onClick}
-			data-cuelume-hover="tick"
-			data-cuelume-navigate
 			className={`${modalActionLinkClass} ${className}`}
 		>
 			<span className={`${modalActionIconClass} ${iconClassName}`}>{icon}</span>
@@ -82,8 +82,8 @@ export function ModalHeader({
 				{children}
 			</div>
 			<button
+				data-ruido="close"
 				type="button"
-				data-cuelume-close
 				onClick={onClose}
 				className={modalCloseButtonClass}
 				aria-label={closeLabel}

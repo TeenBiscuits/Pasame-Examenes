@@ -638,7 +638,6 @@ export const es: Translations = {
 		title: "Apoya Pásame Exámenes",
 		subtitle:
 			"Pásame Exámenes es gratuito y de código abierto. Una estrella en GitHub nos ayuda a darlo a conocer y a seguir mejorándolo.",
-		sparkleButton: "Haz brillar la estrella",
 		starButton: "Dar una estrella en GitHub",
 		dismiss: "Ahora no",
 	},

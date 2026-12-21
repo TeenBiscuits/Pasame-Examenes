@@ -92,6 +92,7 @@ export default function CatalogSearchResults({
 						const { title, courseCode } = first;
 						return (
 							<button
+								data-ruido="open"
 								key={first.path}
 								type="button"
 								id={`${listId}-${index}`}
@@ -192,6 +193,8 @@ export default function CatalogSearchResults({
 							{canAddExam && (
 								<div className="ms-5">
 									<button
+										data-ruido="select"
+										data-ruido-emphasis="subtle"
 										type="button"
 										id={`${listId}-${examOptionIndex}`}
 										role="option"
@@ -215,6 +218,8 @@ export default function CatalogSearchResults({
 				{hasQuery && (
 					<div className={groups.length ? "mt-4" : undefined}>
 						<button
+							data-ruido="select"
+							data-ruido-emphasis="subtle"
 							type="button"
 							id={`${listId}-${optionCount - 1}`}
 							role="option"

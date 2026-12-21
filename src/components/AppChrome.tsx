@@ -1,5 +1,4 @@
 import { useNavigate } from "@tanstack/react-router";
-import { bind as bindCuelume } from "cuelume";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useT } from "../i18n/hooks";
@@ -22,10 +21,7 @@ export default function AppChrome({ children }: { children: ReactNode }) {
 	const t = useT();
 	const awayTitle = t.tab.awayTitle;
 
-	useEffect(() => {
-		initializeSound();
-		return bindCuelume();
-	}, []);
+	useEffect(initializeSound, []);
 
 	useEffect(() => {
 		let pageTitle: string | undefined;
@@ -75,6 +71,8 @@ export default function AppChrome({ children }: { children: ReactNode }) {
 				<div className="bg-surface text-fg flex min-h-screen min-h-svh min-h-dvh flex-col font-sans">
 					<SessionTracker />
 					<a
+						data-ruido="tap"
+						data-ruido-emphasis="subtle"
 						href="#main-content"
 						className="focus-visible:ring-accent sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-accent-fg focus-visible:ring-2 focus-visible:outline-none"
 					>

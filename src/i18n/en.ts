@@ -634,7 +634,6 @@ export const en = {
 		title: "Support Pásame Exámenes",
 		subtitle:
 			"Pásame Exámenes is free and open source. A star on GitHub helps spread the word and supports continued development.",
-		sparkleButton: "Make the star sparkle",
 		starButton: "Star on GitHub",
 		dismiss: "Not now",
 	},

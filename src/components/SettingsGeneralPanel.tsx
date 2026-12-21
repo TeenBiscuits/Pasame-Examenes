@@ -1,5 +1,12 @@
+import { play, start } from "@anaarsonist/ruido";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, type KeyboardEvent, useState } from "react";
+import {
+	type ChangeEvent,
+	type KeyboardEvent,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { Language, Text, VolumeDown, VolumeMute, VolumeUp } from "reicon-react";
 import type { Lang } from "../i18n/context";
 import { useLang, useT } from "../i18n/hooks";
@@ -10,7 +17,6 @@ import {
 	DEFAULT_SOUND_VOLUME,
 	getStoredLastAudibleVolume,
 	getStoredSoundVolume,
-	playSound,
 	unlockSound,
 	updateSoundVolume,
 } from "../lib/sound";
@@ -43,7 +49,7 @@ function VolumeIcon({ volume }: { volume: number }) {
 }
 
 function commitVolume(nextVolume: number) {
-	if (nextVolume > 0) playSound("select");
+	if (nextVolume > 0) play("select");
 	trackEvent("sound_volume_change", {
 		volume: nextVolume,
 		muted: nextVolume === 0,
@@ -73,10 +79,22 @@ export default function SettingsGeneralPanel() {
 		progress: number;
 	} | null>(null);
 
+	const mountedRef = useRef(false);
+	const loadingVoiceRef = useRef<ReturnType<typeof start> | null>(null);
+
+	useEffect(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+			loadingVoiceRef.current?.stop();
+			loadingVoiceRef.current = null;
+		};
+	}, []);
+
 	async function handleLanguageChange(event: ChangeEvent<HTMLSelectElement>) {
 		const nextLang = event.target.value as Lang;
 		if (nextLang === lang || isChangingLanguage) return;
-		playSound("select");
+		play("select", { emphasis: "subtle" });
 		setIsChangingLanguage(true);
 		const languagePromise = setLang(nextLang);
 
@@ -85,9 +103,13 @@ export default function SettingsGeneralPanel() {
 				await languagePromise;
 			} catch {
 				setIsChangingLanguage(false);
+				if (mountedRef.current) play("error", { emphasis: "subtle" });
 				return;
 			}
 		} else {
+			loadingVoiceRef.current?.stop();
+			const loading = start("loading", { emphasis: "subtle" });
+			loadingVoiceRef.current = loading;
 			setLanguageDownload({ lang: nextLang, progress: 0 });
 			const progressReady = new Promise<void>((resolve) => {
 				requestAnimationFrame(() => {
@@ -103,7 +125,10 @@ export default function SettingsGeneralPanel() {
 			} catch {
 				setLanguageDownload(null);
 				setIsChangingLanguage(false);
+				if (mountedRef.current) play("error", { emphasis: "subtle" });
 				return;
+			} finally {
+				if (loadingVoiceRef.current === loading) loading.release();
 			}
 			await new Promise<void>((resolve) =>
 				window.setTimeout(resolve, LANGUAGE_PROGRESS_HOLD_MS),
@@ -113,6 +138,7 @@ export default function SettingsGeneralPanel() {
 				window.setTimeout(resolve, LANGUAGE_COMPLETION_DISPLAY_MS),
 			);
 			setLanguageDownload(null);
+			if (mountedRef.current) play("success", { emphasis: "subtle" });
 		}
 		setIsChangingLanguage(false);
 		trackEvent("lang_toggle", { lang: nextLang, source: "settings" });
@@ -139,7 +165,7 @@ export default function SettingsGeneralPanel() {
 
 		const restoredVolume = getStoredLastAudibleVolume() || DEFAULT_SOUND_VOLUME;
 		setVolumeState(updateSoundVolume(restoredVolume));
-		if (await unlockSound()) playSound("toggle");
+		if ((await unlockSound()) && mountedRef.current) play("toggle");
 		trackEvent("sound_volume_change", {
 			volume: restoredVolume,
 			muted: false,
@@ -271,6 +297,8 @@ export default function SettingsGeneralPanel() {
 				</div>
 				<input
 					id="settings-text-size"
+					data-ruido="select"
+					data-ruido-emphasis="subtle"
 					name="text-size"
 					type="range"
 					min={MIN_TEXT_SIZE}

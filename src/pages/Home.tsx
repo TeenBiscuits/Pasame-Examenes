@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { useRef, useSyncExternalStore } from "react";
 import { Book, Trash5 } from "reicon-react";
 import AddSubjectModal, {
@@ -67,6 +68,7 @@ export default function Home({
 		.filter((s): s is NonNullable<typeof s> => s != null);
 
 	function handleClearRecent() {
+		play("warning");
 		clearRecentSubjects();
 		track("clear_recent_subjects", { count: recentSubjects.length });
 	}
@@ -103,7 +105,6 @@ export default function Home({
 							</h2>
 							<button
 								type="button"
-								data-cuelume-tap
 								onClick={handleClearRecent}
 								className="text-fg-muted hover:text-incorrect-fg rounded p-1 transition-colors"
 								aria-label={t.home.clearRecent}
@@ -124,9 +125,8 @@ export default function Home({
 								>
 									{slot.type === "subject" ? (
 										<LangLink
+											sound="card"
 											to={`/${slot.subject.id}`}
-											data-cuelume-hover="tick"
-											data-cuelume-tap
 											onClick={() => {
 												recordSubjectClick(slot.subject.id);
 												track("subject_card_click", {
@@ -161,9 +161,8 @@ export default function Home({
 					))}
 					<div>
 						<button
+							data-ruido="open"
 							type="button"
-							data-cuelume-hover="tick"
-							data-cuelume-open
 							onClick={() => {
 								modalRef.current?.open();
 								track("add_subject_modal_open");

@@ -1,3 +1,4 @@
+import { play } from "@anaarsonist/ruido";
 import { type ReactNode, useRef, useState } from "react";
 import { Gear, Keyboard, Palette, Sliders, XSquare } from "reicon-react";
 import { useT } from "../i18n/hooks";
@@ -8,7 +9,6 @@ import {
 	useDialogDismiss,
 } from "../lib/dialog";
 import { useCommandHandlers } from "../lib/keyboard-commands";
-import { playSound } from "../lib/sound";
 import { track } from "../lib/umami";
 import { APP_VERSION } from "../lib/version";
 import KeyboardShortcutsSection from "./KeyboardShortcutsSection";
@@ -45,6 +45,7 @@ function TabButton({
 		const nextTab =
 			tabOrder[(currentIndex + offset + tabOrder.length) % tabOrder.length];
 		if (!nextTab) return;
+		play("select", { emphasis: "subtle" });
 		onSelect(nextTab);
 		requestAnimationFrame(() => {
 			document.getElementById(`settings-tab-${nextTab}-${placement}`)?.focus();
@@ -53,6 +54,8 @@ function TabButton({
 
 	return (
 		<button
+			data-ruido="select"
+			data-ruido-emphasis="subtle"
 			type="button"
 			id={`settings-tab-${tab}-${placement}`}
 			role="tab"
@@ -148,11 +151,11 @@ function SettingsSidebar({
 					{t.settings.version}
 				</p>
 				<a
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
 					href={GITHUB_REPOSITORY_URL}
 					target="_blank"
 					rel="noopener noreferrer"
-					data-cuelume-hover="whisper"
-					data-cuelume-navigate
 					className="bg-code text-fg-secondary hover:bg-surface hover:text-fg focus-visible:ring-accent inline-flex shrink-0 cursor-pointer items-center rounded-md px-2 py-1 font-mono text-xs transition-[background-color,color,scale] duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 					aria-label={`${t.settings.openRepository}: ${APP_VERSION}`}
 					title={t.settings.openRepository}
@@ -195,7 +198,6 @@ export default function SettingsMenu() {
 	useDialogDismiss(dialogRef, (method) => {
 		closeMethodRef.current = method;
 		setOpen(false);
-		playSound("close");
 	});
 	useDialogClose(dialogRef, () => {
 		setOpen(false);
@@ -229,9 +231,8 @@ export default function SettingsMenu() {
 	return (
 		<>
 			<button
+				data-ruido="open"
 				type="button"
-				data-cuelume-hover="whisper"
-				data-cuelume-open
 				className="border-border hover:bg-surface group focus-visible:ring-accent relative inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border transition-[background-color,scale] duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				onClick={openDialog}
 				aria-label={t.settings.open}
@@ -257,8 +258,8 @@ export default function SettingsMenu() {
 							{t.settings.title}
 						</div>
 						<button
+							data-ruido="close"
 							type="button"
-							data-cuelume-close
 							onClick={() => requestClose("x")}
 							className="text-fg-muted hover:bg-surface hover:text-fg focus-visible:ring-accent inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-[color,background-color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 							aria-label={t.settings.close}

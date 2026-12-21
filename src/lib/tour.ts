@@ -1,4 +1,4 @@
-import type { DriveStep, PopoverDOM } from "driver.js";
+import type { DriveStep } from "driver.js";
 
 const PRACTICE_TOUR_KEY = "has-seen-practice-tour";
 const EXAM_TOUR_KEY = "has-seen-exam-tour";
@@ -41,14 +41,6 @@ function prefersReducedMotion(): boolean {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function addTourSounds(popover: PopoverDOM, isLastStep: boolean) {
-	popover.previousButton.dataset.cuelumeNavigate = "navigate";
-	popover.nextButton.dataset.cuelumeNavigate = isLastStep
-		? "close"
-		: "navigate";
-	popover.closeButton.dataset.cuelumeClose = "close";
-}
-
 function removeDriverTargetAria(element: Element | undefined): void {
 	if (!element) return;
 	element.removeAttribute("aria-haspopup");
@@ -78,8 +70,11 @@ async function startTour(
 		doneBtnText: buttonTexts.done,
 		steps,
 		onHighlighted: cleanDriverTargetAria,
-		onPopoverRender: (popover, { driver: driverObj }) =>
-			addTourSounds(popover, driverObj.isLastStep()),
+		onPopoverRender: (popover, { driver: tour }) => {
+			popover.previousButton.dataset.ruido = "select";
+			popover.nextButton.dataset.ruido = tour.isLastStep() ? "close" : "select";
+			popover.closeButton.dataset.ruido = "close";
+		},
 		onDestroyed: () => markTourSeen(key),
 	});
 	driverObj.drive();

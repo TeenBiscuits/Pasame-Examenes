@@ -296,6 +296,7 @@ function QuoteAvatar({
 		>
 			<span className="home-quote-avatar__swim">
 				<button
+					data-ruido="open"
 					type="button"
 					className="group focus-visible:ring-accent block cursor-grab touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none active:cursor-grabbing"
 					aria-label={
@@ -340,6 +341,8 @@ function QuoteAvatar({
 						<span className="block px-3 py-2">{t.contributors.invite}</span>
 					) : (
 						<a
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
 							href={`https://github.com/${encodeURIComponent(username)}`}
 							target="_blank"
 							rel="noopener noreferrer"
