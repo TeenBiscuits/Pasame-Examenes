@@ -121,7 +121,7 @@ La gráfica y la lista se generan con `pnpm readme`.
 | 🗓️ Proceso Software | Grao en Enxeñaría informática | 2º | 1 (2026) |
 | 🕸️ Redes | Grao en Enxeñaría informática | 2º | 4 (2008 a 2026) |
 | 🧠 Sistemas Intelixentes | Grao en Enxeñaría informática | 2º | 5 (2023 a 2026) |
-| 💽 Sistemas Operativos | Grao en Enxeñaría informática | 2º | 4 (2023 a 2024) |
+| 💽 Sistemas Operativos | Grao en Enxeñaría informática | 2º | 9 (2020 a 2024) |
 | 🌐 Internet y Sistemas Distribuidos | Grao en Enxeñaría informática | 3º | 2 (2026) |
 | 🔐 Lexislación e Seguridade Informática | Grao en Enxeñaría informática | 3º | 2 (2025) |
 | 🔗 Programación Integrativa | Grao en Enxeñaría informática | 3º | 1 |

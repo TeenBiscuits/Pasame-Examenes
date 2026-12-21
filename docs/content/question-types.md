@@ -252,6 +252,41 @@ Usa `trace` para reconstruir una secuencia de estados o accesos en una o varias 
 
 Los valores de `answers` siguen el orden de las columnas. Un valor vacío u omitido al final deja esa celda vacía en la solución. Una fila sin `answers` sirve de separador visual y no puntúa. Las celdas vacías correctas no suman puntos. Rellenarlas por error reduce la proporción de aciertos de la tabla. Si hay varias tablas, sus proporciones se combinan con `weight`, cuyo valor predeterminado es 1. `correctAnswer` contiene la explicación que se muestra tras corregir.
 
+## Tabla de estados
+
+Usa `state-table` cuando el estudiante debe reconstruir los estados de un sistema paso a paso. Por ejemplo, qué página ocupa cada marco tras cada referencia, qué proceso está en CPU en cada intervalo o en qué orden se atienden las peticiones de disco.
+
+- `stateTables` contiene una o varias tablas. Usa `rowHeader` y `columns` para identificar los ejes. Si se repite una referencia, numera el paso en la etiqueta para distinguir las celdas, como `"1 · 2"` y `"2 · 2"`.
+- Cada fila tiene una etiqueta y un vector `answers` en el mismo orden que las columnas. Usa `""` cuando la celda deba quedarse vacía. Una columna con `options` muestra un selector.
+- Por defecto, la puntuación se reparte entre las tablas y se calcula según la proporción de celdas correctas de cada una. Usa `weight` para ponderar una tabla. Una celda que debe quedar vacía solo afecta a la puntuación si el estudiante la rellena.
+- Usa `stateTableScoring: "all-or-nothing"` si el baremo exige acertar todas las celdas de todas las tablas. Si también se pide un total, añádelo como segunda tabla para que se corrija junto a los estados.
+- `correctAnswer` admite una explicación Markdown que se revela al corregir. Usa `[]` si la cuadrícula resuelta basta.
+
+```ts
+{
+	id: "2024-01_memoria_ejemplo",
+	examId: "2024-01",
+	topic: "memoria",
+	type: "state-table",
+	points: 1,
+	question: "Un marco empieza vacío. Completa su estado tras las referencias 2, 2 y 3 e indica el total de fallos.",
+	stateTableScoring: "all-or-nothing",
+	stateTables: [
+		{
+			rowHeader: "Marco / referencia",
+			columns: [{ label: "1 · 2" }, { label: "2 · 2" }, { label: "3 · 3" }],
+			rows: [{ label: "Marco 1", answers: ["2", "2", "3"] }],
+		},
+		{
+			rowHeader: "Resultado",
+			columns: [{ label: "Cantidad" }],
+			rows: [{ label: "Fallos de página", answers: ["2"] }],
+		},
+	],
+	correctAnswer: "La primera y la tercera referencia producen un fallo. La segunda encuentra la página 2 en el marco.",
+}
+```
+
 ## Cuando ningún tipo encaja
 
 El catálogo de tipos puede crecer. Si una pregunta no se adapta bien a un tipo existente, crea un tipo nuevo en lugar de deformar otro.

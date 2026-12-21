@@ -2,7 +2,7 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "eseo",
-	lastmod: "2026-08-09",
+	lastmod: "2026-12-21",
 	name: "Sistemas Operativos",
 	translations: {
 		gl: "Sistemas Operativos",
@@ -92,6 +92,53 @@ export const meta: SubjectMeta = {
 				gl: "Xaneiro 2023",
 				es: "Enero 2023",
 				en: "January 2023",
+			},
+			durationMinutes: 165,
+			hasPdf: true,
+		},
+		{
+			id: "2022-07",
+			title: "Julio 2022",
+			translations: { gl: "Xullo 2022", es: "Julio 2022", en: "July 2022" },
+			durationMinutes: 165,
+			hasPdf: true,
+		},
+		{
+			id: "2022-01",
+			title: "Enero 2022",
+			translations: {
+				gl: "Xaneiro 2022",
+				es: "Enero 2022",
+				en: "January 2022",
+			},
+			durationMinutes: 165,
+			hasPdf: true,
+		},
+		{
+			id: "2021-07",
+			title: "Julio 2021",
+			translations: { gl: "Xullo 2021", es: "Julio 2021", en: "July 2021" },
+			durationMinutes: 165,
+			hasPdf: true,
+		},
+		{
+			id: "2021-01",
+			title: "Enero 2021",
+			translations: {
+				gl: "Xaneiro 2021",
+				es: "Enero 2021",
+				en: "January 2021",
+			},
+			durationMinutes: 165,
+			hasPdf: true,
+		},
+		{
+			id: "2020-01",
+			title: "Enero 2020",
+			translations: {
+				gl: "Xaneiro 2020",
+				es: "Enero 2020",
+				en: "January 2020",
 			},
 			durationMinutes: 165,
 			hasPdf: true,

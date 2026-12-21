@@ -151,6 +151,17 @@ export function getQuestionScore(
 	if (q.type === "mc") {
 		return trimmed === q.correctAnswer ? q.points : 0;
 	}
+	if (q.type === "state-table") {
+		const fraction = getTraceFraction(
+			q.stateTables ?? [],
+			readTraceAnswer(answer),
+		);
+		return (
+			(q.stateTableScoring === "all-or-nothing" && fraction < 1
+				? 0
+				: fraction) * q.points
+		);
+	}
 	if (q.type === "trace") {
 		return (
 			getTraceFraction(q.traceTables ?? [], readTraceAnswer(answer)) * q.points

@@ -530,6 +530,7 @@ export const es: Translations = {
 			fill: "Rellenar huecos (fill)",
 			"table-fill": "Rellenar tabla (table-fill)",
 			trace: "Traza (trace)",
+			"state-table": "Tabla de estados",
 		},
 		repeated: "Repetida",
 	},

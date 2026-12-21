@@ -20,6 +20,7 @@ import {
 } from "../lib/grading";
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { InlineMarkdown, Markdown } from "../lib/markdown";
+import { buildQuestionReportUrl } from "../lib/question-report";
 import { readTraceAnswer, traceCellMatches } from "../lib/trace";
 import { track } from "../lib/umami";
 
@@ -92,32 +93,6 @@ interface QuestionCardProps {
 	selfGrades?: Record<string, "correct" | "incorrect">;
 	onSelfGrade?: (questionId: string, grade: "correct" | "incorrect") => void;
 	direction?: "next" | "prev";
-}
-
-function getQuestionTypeLabel(
-	type: QuestionType,
-	labels: Record<QuestionType, string>,
-): string {
-	return labels[type];
-}
-
-function buildReportUrl(
-	question: Question,
-	subjectId: string,
-	reportTitle: string,
-	questionTypes: Record<QuestionType, string>,
-): string {
-	const base = "https://github.com/TeenBiscuits/Pasame-Examenes/issues/new";
-	const params = new URLSearchParams();
-	params.set("template", "report-question.yml");
-	params.set("title", `[${reportTitle}] ${question.id}`);
-	params.set("subject", subjectId);
-	params.set("question-id", question.id);
-	params.set(
-		"question-type",
-		getQuestionTypeLabel(question.type, questionTypes),
-	);
-	return `${base}?${params.toString()}`;
 }
 
 const solutionPanelClass =
@@ -1036,11 +1011,15 @@ function TraceQuestion({
 }: QuestionCardProps) {
 	const t = useT();
 	const answers = readTraceAnswer(savedAnswer);
+	const tables =
+		question.type === "state-table"
+			? question.stateTables
+			: question.traceTables;
 	let cellIndex = 0;
 
 	return (
 		<div className="space-y-4">
-			{question.traceTables?.map((table) => (
+			{tables?.map((table) => (
 				<section
 					key={table.rowHeader}
 					className="border-border focus-visible:ring-accent overflow-x-auto rounded-lg border focus-visible:ring-2 focus-visible:outline-none"
@@ -1319,6 +1298,7 @@ const answerComponents = {
 	fill: FillQuestion,
 	"table-fill": TableFillQuestion,
 	trace: TraceQuestion,
+	"state-table": TraceQuestion,
 	matching: MatchingQuestion,
 } satisfies Record<QuestionType, (props: QuestionCardProps) => React.ReactNode>;
 
@@ -1409,11 +1389,11 @@ export default function QuestionCard(questionProps: QuestionCardProps) {
 					data-ruido="tap"
 					data-ruido-emphasis="subtle"
 					data-tour="report-issue"
-					href={buildReportUrl(
-						question,
+					href={buildQuestionReportUrl(
 						questionProps.subjectId,
+						question.id,
+						question.type,
 						t.questionCard.reportIssueTitle,
-						t.questionCard.questionTypes,
 					)}
 					target="_blank"
 					rel="noopener noreferrer"

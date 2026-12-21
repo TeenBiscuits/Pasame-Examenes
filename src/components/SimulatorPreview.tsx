@@ -77,6 +77,7 @@ function AnswerPreview({
 			);
 		case "table-fill":
 		case "trace":
+		case "state-table":
 			return (
 				<div className="border-border overflow-hidden rounded-lg border">
 					<table className="w-full text-sm">

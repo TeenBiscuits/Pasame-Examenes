@@ -48,6 +48,7 @@ body:
         - Rellenar huecos (fill)
         - Rellenar tablas (table-fill)
         - Traza (trace)
+        - Tabla de estados (state-table)
     validations:
       required: false
 

@@ -1,34 +1,8 @@
 import { FilePdf, LinkSquare, TriangleWarning } from "reicon-react";
 import type { Exam, QuestionType } from "../data/types";
 import { useT } from "../i18n/hooks";
+import { buildQuestionReportUrl } from "../lib/question-report";
 import { track } from "../lib/umami";
-
-function getQuestionTypeLabel(
-	type: QuestionType,
-	labels: Record<QuestionType, string>,
-): string {
-	return labels[type];
-}
-
-function buildDisclaimerReportUrl(
-	subjectId: string,
-	questionId: string,
-	questionType: QuestionType,
-	reportTitle: string,
-	questionTypes: Record<QuestionType, string>,
-): string {
-	const base = "https://github.com/TeenBiscuits/Pasame-Examenes/issues/new";
-	const params = new URLSearchParams();
-	params.set("template", "report-question.yml");
-	params.set("subject", subjectId);
-	params.set("question-id", questionId);
-	params.set("title", `[${reportTitle}] ${questionId}`);
-	params.set(
-		"question-type",
-		getQuestionTypeLabel(questionType, questionTypes),
-	);
-	return `${base}?${params.toString()}`;
-}
 
 function getOriginalMaterial(
 	exam: Exam | undefined,
@@ -73,12 +47,11 @@ export default function Disclaimer({
 				<a
 					data-ruido="tap"
 					data-ruido-emphasis="subtle"
-					href={buildDisclaimerReportUrl(
+					href={buildQuestionReportUrl(
 						subjectId,
 						questionId,
 						questionType,
 						t.questionCard.reportIssueTitle,
-						t.questionCard.questionTypes,
 					)}
 					target="_blank"
 					rel="noopener noreferrer"
