@@ -13,7 +13,7 @@ const SOUND_ENABLED_KEY = "sound-enabled";
 const SOUND_VOLUME_KEY = "sound-volume";
 const LAST_AUDIBLE_VOLUME_KEY = "sound-last-audible-volume";
 
-export const DEFAULT_SOUND_VOLUME = 50;
+export const DEFAULT_SOUND_VOLUME = 100;
 
 function clampVolume(volume: number): number {
 	if (!Number.isFinite(volume)) return DEFAULT_SOUND_VOLUME;

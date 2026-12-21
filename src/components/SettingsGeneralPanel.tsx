@@ -245,7 +245,12 @@ export default function SettingsGeneralPanel() {
 							htmlFor="settings-volume"
 							className="bg-code text-fg-secondary shrink-0 rounded-md px-1.5 py-1 text-center font-mono text-xs tabular-nums"
 						>
-							{volume}%
+							<AnimatedNumber
+								value={String(volume)}
+								reserve="100"
+								suffix="%"
+								animation="checked"
+							/>
 						</output>
 					</div>
 					<div className="flex items-center gap-2 sm:gap-3">
@@ -264,9 +269,10 @@ export default function SettingsGeneralPanel() {
 							type="range"
 							min="0"
 							max="100"
-							step="10"
+							step="1"
 							value={volume}
 							aria-label={t.settings.volume}
+							aria-valuetext={`${volume}%`}
 							onChange={handleVolumeChange}
 							onPointerUp={(event) =>
 								commitVolume(Number(event.currentTarget.value))
@@ -292,7 +298,12 @@ export default function SettingsGeneralPanel() {
 						aria-hidden="true"
 						className="bg-code text-fg-secondary min-w-12 rounded-md px-2 py-1 text-center font-mono text-xs tabular-nums"
 					>
-						{textSize}%
+						<AnimatedNumber
+							value={String(textSize)}
+							reserve={String(MAX_TEXT_SIZE)}
+							suffix="%"
+							animation="checked"
+						/>
 					</output>
 				</div>
 				<input
