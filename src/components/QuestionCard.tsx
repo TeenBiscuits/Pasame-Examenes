@@ -20,6 +20,7 @@ import {
 } from "../lib/grading";
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { InlineMarkdown, Markdown } from "../lib/markdown";
+import { buildQuestionReportUrl } from "../lib/question-report";
 import { readTraceAnswer, traceCellMatches } from "../lib/trace";
 import { track } from "../lib/umami";
 
@@ -92,32 +93,6 @@ interface QuestionCardProps {
 	selfGrades?: Record<string, "correct" | "incorrect">;
 	onSelfGrade?: (questionId: string, grade: "correct" | "incorrect") => void;
 	direction?: "next" | "prev";
-}
-
-function getQuestionTypeLabel(
-	type: QuestionType,
-	labels: Record<QuestionType, string>,
-): string {
-	return labels[type];
-}
-
-function buildReportUrl(
-	question: Question,
-	subjectId: string,
-	reportTitle: string,
-	questionTypes: Record<QuestionType, string>,
-): string {
-	const base = "https://github.com/TeenBiscuits/Pasame-Examenes/issues/new";
-	const params = new URLSearchParams();
-	params.set("template", "report-question.yml");
-	params.set("title", `[${reportTitle}] ${question.id}`);
-	params.set("subject", subjectId);
-	params.set("question-id", question.id);
-	params.set(
-		"question-type",
-		getQuestionTypeLabel(question.type, questionTypes),
-	);
-	return `${base}?${params.toString()}`;
 }
 
 const solutionPanelClass =
@@ -1414,11 +1389,11 @@ export default function QuestionCard(questionProps: QuestionCardProps) {
 					data-ruido="tap"
 					data-ruido-emphasis="subtle"
 					data-tour="report-issue"
-					href={buildReportUrl(
-						question,
+					href={buildQuestionReportUrl(
 						questionProps.subjectId,
+						question.id,
+						question.type,
 						t.questionCard.reportIssueTitle,
-						t.questionCard.questionTypes,
 					)}
 					target="_blank"
 					rel="noopener noreferrer"
