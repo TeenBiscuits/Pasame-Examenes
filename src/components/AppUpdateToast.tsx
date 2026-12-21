@@ -68,10 +68,10 @@ export default function AppUpdateToast() {
 		}
 
 		setToastState("entering");
-		play("notify", { emphasis: "subtle" });
 		enterTimeoutRef.current = window.setTimeout(() => {
 			enterTimeoutRef.current = undefined;
 			setToastState("visible");
+			play("notify", { emphasis: "strong" });
 		}, 0);
 		timeoutRef.current = window.setTimeout(() => {
 			hideToast();

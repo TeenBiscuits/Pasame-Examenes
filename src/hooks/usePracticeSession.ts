@@ -74,6 +74,7 @@ export function usePracticeSession(
 	});
 
 	const attemptIdRef = useRef("");
+	const correctStreakRef = useRef(0);
 
 	useEffect(() => {
 		dispatch({
@@ -173,22 +174,42 @@ export function usePracticeSession(
 
 	const handleCheckQuestion = useCallback(
 		(questionId: string) => {
+			if (state.submitted || state.checkedQuestions[questionId]) return;
 			const question = questions.find((q) => q.id === questionId);
-			if (question && !isSelfGradedQuestion(question)) {
+			if (!question) return;
+
+			if (!isSelfGradedQuestion(question)) {
 				const correct =
 					getQuestionScore(question, state.answers[questionId]) ===
 					question.points;
-				play(correct ? "success" : "error", { emphasis: "subtle" });
+				if (correct) {
+					const streak = ++correctStreakRef.current;
+					play("success", {
+						emphasis:
+							streak >= 3 ? "strong" : streak === 2 ? "normal" : "subtle",
+						pitch: Math.min(streak - 1, 5),
+					});
+				} else {
+					correctStreakRef.current = 0;
+					play("error", { emphasis: "subtle" });
+				}
 			} else {
 				play("open", { emphasis: "subtle" });
 			}
 			track("practice_check_question", { subjectId, topic, questionId });
 			dispatch({ type: "CHECK_QUESTION", questionId });
-			if (question && state.answers[questionId]?.trim()) {
+			if (state.answers[questionId]?.trim()) {
 				recordStarPopupQuestions(subjectId, [questionId]);
 			}
 		},
-		[subjectId, topic, questions, state.answers],
+		[
+			subjectId,
+			topic,
+			questions,
+			state.answers,
+			state.checkedQuestions,
+			state.submitted,
+		],
 	);
 
 	return {
