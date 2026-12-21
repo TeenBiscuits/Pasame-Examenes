@@ -161,7 +161,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"En memoria se almacenan los bordes activos tal que:\nYactual>Ymax",
+			"La tabla de aristas activas contiene las aristas que cruzan la línea de barrido actual. Al aumentar y, una arista está activa mientras ymin ≤ y < ymax.",
 	},
 	{
 		id: "daypo-cgv-1_13",
@@ -679,7 +679,7 @@ export const questions: Question[] = [
 			"B. Cuanto más L",
 			"C. Solo se puede reducir modificando su valor, no depende de los otros dos",
 		],
-		correctAnswer: "b",
+		correctAnswer: "c",
 	},
 	{
 		id: "daypo-cgv-1_49",
@@ -818,7 +818,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"La diferencia principal radica en cómo se calculan las posiciones de las líneas. En el dibujo vectorial, se calculan las posiciones más próximas a la línea ideal, lo que permite un brillo constante, mayor rapidez y minimiza el efecto escalera. Mientras tanto, el bitmap se basa en una rejilla rígida de píxeles donde la imagen ya está predefinida; al intentar dibujar o escalar elementos, no se recalculan posiciones ideales, lo que suele acentuar el aliasing o efecto escalera al no haber cambios de iluminación suaves entre píxeles",
+			"La diferencia principal radica en cómo se calculan las posiciones de las líneas. En el dibujo vectorial, se calculan las posiciones más próximas a la línea ideal, lo que permite un brillo constante, mayor rapidez y minimiza el efecto escalera.",
 	},
 	{
 		id: "daypo-cgv-2_002",
@@ -890,7 +890,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"El supersampling se utiliza para aumentar la resolución de los píxeles al dividirlos, lo que permite realizar cálculos más precisos y mejorar la calidad visual al difuminar los bordes. Al multiplicar la resolución por 4 y los cálculos por 16, se logra un",
+			"El supersampling se utiliza para aumentar la resolución de los píxeles al dividirlos, lo que permite realizar cálculos más precisos y mejorar la calidad visual al difuminar los bordes.",
 	},
 	{
 		id: "daypo-cgv-2_006",
@@ -925,7 +925,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"En el muestreo de área con ponderación, si la línea pasa exactamente por el píxel, este no tendrá la máxima intensidad. Esto se debe a que el área de influencia abarca más superficie que el píxel, lo que permite que el píxel se intensifique incluso si no",
+			"En el muestreo de área con ponderación, si la línea pasa exactamente por el píxel, este no tendrá la máxima intensidad.",
 	},
 	{
 		id: "daypo-cgv-2_008",
@@ -943,7 +943,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"El primer paso en el método de barrido es comenzar en ymin, que es el valor mínimo en el eje y. Desde allí, se hace una lista de bordes inicial y se procede a aumentar y para determinar las intersecciones y el estado de la línea de barrido con respecto al",
+			"El primer paso en el método de barrido es comenzar en ymin, que es el valor mínimo en el eje y.",
 	},
 	{
 		id: "daypo-cgv-2_009",
@@ -951,8 +951,7 @@ export const questions: Question[] = [
 		topic: "dibujo",
 		type: "mc",
 		points: 1,
-		question:
-			"¿Cuál es el primer paso en el método de inundación según el texto?",
+		question: "¿Cuál es el primer paso en el método de inundación?",
 		options: [
 			"A. Identificar el punto de inicio (semilla)",
 			"B. Decidir el color del fondo",
@@ -961,7 +960,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"El primer paso en el método de inundación es identificar el punto de inicio, también conocido como la semilla. Este paso es crucial porque establece el punto desde el cual se comenzará a propagar el color elegido. Sin un punto de inicio, el proceso de inu",
+			"El primer paso en el método de inundación es identificar el punto de inicio, también conocido como la semilla. Este paso es crucial porque establece el punto desde el cual se comenzará a propagar el color elegido.",
 	},
 	{
 		id: "daypo-cgv-2_010",
@@ -979,7 +978,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"La vecindad de ocho conectada es más rápida en el proceso de inundación. Esto se debe a que considera más píxeles como vecinos, lo que permite que el color se propague más rápidamente. Sin embargo, esta rapidez puede llevar a que la inundación se salga de",
+			"La vecindad de ocho conectada es más rápida en el proceso de inundación. Esto se debe a que considera más píxeles como vecinos, lo que permite que el color se propague más rápidamente.",
 	},
 	{
 		id: "daypo-cgv-2_011",
@@ -996,7 +995,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Una desventaja del algoritmo de inundación recursiva es que el número de procesos crece exponencialmente a medida que se propaga el color, lo que puede saturar el sistema. Esto significa que, aunque es un algoritmo simple, puede volverse ineficiente y con",
+			"Una desventaja del algoritmo de inundación recursiva es que el número de procesos crece exponencialmente a medida que se propaga el color, lo que puede saturar el sistema.",
 	},
 	{
 		id: "daypo-cgv-2_012",
@@ -1014,7 +1013,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"En la inundación por barrido, se utilizan líneas de barrido y una pila para recorrer los píxeles. Este método permite rellenar los píxeles que cumplen las condiciones de propagación, utilizando los valores de la pila como nuevas semillas. Esto hace que el",
+			"En la inundación por barrido, se utilizan líneas de barrido y una pila para recorrer los píxeles. Este método permite rellenar los píxeles que cumplen las condiciones de propagación, utilizando los valores de la pila como nuevas semillas.",
 	},
 	{
 		id: "daypo-cgv-2_013",
@@ -1022,8 +1021,7 @@ export const questions: Question[] = [
 		topic: "dibujo",
 		type: "mc",
 		points: 1,
-		question:
-			"¿Cuál es la principal diferencia entre los gráficos 3D y 2D según el texto?",
+		question: "¿Cuál es la principal diferencia entre los gráficos 3D y 2D?",
 		options: [
 			"A. Los gráficos 2D son más realistas que los 3D.",
 			"B. Los gráficos 3D no requieren proyecciones.",
@@ -1044,12 +1042,12 @@ export const questions: Question[] = [
 		options: [
 			"A. Es el proceso de transformar puntos de un sistema de coordenadas de n dimensiones a otro de menos de n dimensiones.",
 			"B. Es un tipo de cálculo que se realiza en gráficos 2D.",
-			"C. Es la creación de un modelo 2D a partir de un objeto 3D",
+			"C. Es la reconstrucción de un modelo 3D a partir de una imagen 2D",
 			"D. Es un método para aumentar la complejidad de los gráficos 2D.",
 		],
 		correctAnswer: "a",
 		explanation:
-			"Una proyección es el proceso de transformar puntos de un sistema de coordenadas de n dimensiones a otro de menos de n dimensiones. En el modelado 3D, esto implica generar una vista 3D a partir de un modelo 2D, utilizando elementos como el objeto a proyect",
+			"La proyección transforma puntos del espacio tridimensional en puntos del plano de la imagen. Así se obtiene una vista 2D a partir de un modelo 3D.",
 	},
 	{
 		id: "daypo-cgv-2_015",
@@ -1067,7 +1065,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"La proyección perspectiva se caracteriza por tener el centro de proyección a una distancia finita, lo que la hace visualmente más realista. Sin embargo, no se pueden calcular distancias ni ángulos a menos que sean ángulos en objetos paralelos al plano de",
+			"La proyección perspectiva se caracteriza por tener el centro de proyección a una distancia finita, lo que la hace visualmente más realista.",
 	},
 	{
 		id: "daypo-cgv-2_016",
@@ -1133,7 +1131,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"El volumen de vista en una proyección en perspectiva tiene la forma de una pirámide, con el ápice en el PRP (Projection Reference Point) y los bordes que son proyectores que pasan por las esquinas de la ventana de proyección. Esto contrasta con la proyecc",
+			"El volumen de vista en una proyección en perspectiva tiene la forma de una pirámide, con el ápice en el PRP (Projection Reference Point) y los bordes que son proyectores que pasan por las esquinas de la ventana de proyección.",
 	},
 	{
 		id: "daypo-cgv-2_020",
@@ -1151,7 +1149,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Las coordenadas homogéneas son un sistema que añade una componente adicional a las coordenadas cartesianas, permitiendo representar puntos en 3D de manera más flexible. En 3D, se representan como (x, y, z, W), donde W es una componente que ayuda en la pro",
+			"Las coordenadas homogéneas son un sistema que añade una componente adicional a las coordenadas cartesianas, permitiendo representar puntos en 3D de manera más flexible.",
 	},
 	{
 		id: "daypo-cgv-2_021",
@@ -1169,7 +1167,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"Definir el COP (Centro de Proyección) en el origen de coordenadas permite simplificar el cálculo de la proyección de un punto en el espacio tridimensional a un plano bidimensional. Esto se debe a que al tener el COP en el origen, se pueden aplicar directa",
+			"Definir el COP (Centro de Proyección) en el origen de coordenadas permite simplificar el cálculo de la proyección de un punto en el espacio tridimensional a un plano bidimensional.",
 	},
 	{
 		id: "daypo-cgv-2_022",
@@ -1187,7 +1185,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"En la visión estereoscópica se utilizan dos COP: LCOP (Left Center of Projection) y RCOP (Right Center of Projection). Estos representan los dos ojos humanos, lo que permite crear una percepción de profundidad y volumen en la imagen visualizada, imitando",
+			"En la visión estereoscópica se utilizan dos COP: LCOP (Left Center of Projection) y RCOP (Right Center of Projection).",
 	},
 	{
 		id: "daypo-cgv-2_023",
@@ -1205,7 +1203,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"El 'Field of View' (FOV) se refiere al ángulo de visión que se puede observar a través de un sistema óptico. En el contexto de la proyección, especialmente en la visión estereoscópica, un mayor FOV permite una experiencia visual más inmersiva y natural, y",
+			"El 'Field of View' (FOV) se refiere al ángulo de visión que se puede observar a través de un sistema óptico.",
 	},
 	{
 		id: "daypo-cgv-2_024",
@@ -1223,7 +1221,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"La principal diferencia entre una proyección perspectiva y una proyección paralela radica en cómo se representan los objetos en el espacio tridimensional. En la proyección perspectiva, los objetos se ven más pequeños a medida que se alejan del observador,",
+			"La principal diferencia entre una proyección perspectiva y una proyección paralela radica en cómo se representan los objetos en el espacio tridimensional.",
 	},
 	{
 		id: "daypo-cgv-2_025",
@@ -1259,7 +1257,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"Para determinar la iluminación de una superficie en el modelado 3D, se calcula la normal, que es un vector perpendicular al plano de la superficie. Esta normal es esencial para calcular cómo la luz interactúa con la superficie, afectando su apariencia vis",
+			"Para determinar la iluminación de una superficie en el modelado 3D, se calcula la normal, que es un vector perpendicular al plano de la superficie.",
 	},
 	{
 		id: "daypo-cgv-2_027",
@@ -1295,7 +1293,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"En la geometría sólida constructiva, los objetos se representan como un árbol, donde las hojas son las primitivas y los nodos son operadores. Esta estructura jerárquica permite realizar operaciones complejas sobre los objetos de manera ordenada y no conmu",
+			"En la geometría sólida constructiva, los objetos se representan como un árbol, donde las hojas son las primitivas y los nodos son operadores.",
 	},
 	{
 		id: "daypo-cgv-2_029",
@@ -1313,7 +1311,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"El fractal de Mandelbrot define el conjunto de Mandelbrot utilizando la sucesión de Mandelbrot, que se expresa como zn = c. Esto significa que cada punto en el plano complejo se evalúa para determinar si pertenece al conjunto, basándose en la iteración de",
+			"El fractal de Mandelbrot define el conjunto de Mandelbrot utilizando la sucesión de Mandelbrot, que se expresa como zn = c.",
 	},
 	{
 		id: "daypo-cgv-2_030",
@@ -1322,7 +1320,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué ocurre si un píxel no alcanza un módulo de 2 en 512 iteraciones?",
+			"Al representar el conjunto de Mandelbrot, ¿qué ocurre si el módulo de la órbita no supera 2 tras 512 iteraciones y el interior se representa en negro o con el color del fondo?",
 		options: [
 			"A. Se pinta de azul",
 			"B. Se ignora y no se pinta",
@@ -1331,7 +1329,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Si un píxel no alcanza un módulo de 2 en 512 iteraciones, se considera que probablemente nunca alcanzará ese valor. Por lo tanto, se pinta de negro o del color del fondo, indicando que ese punto no pertenece al conjunto de Mandelbrot.",
+			"Un punto pertenece al conjunto de Mandelbrot si su órbita se mantiene acotada. Si su módulo no supera 2 en 512 iteraciones, el algoritmo lo trata provisionalmente como interior y usa el color asignado al interior.",
 	},
 	{
 		id: "daypo-cgv-2_031",
@@ -1339,8 +1337,7 @@ export const questions: Question[] = [
 		topic: "modelado",
 		type: "mc",
 		points: 1,
-		question:
-			"¿Cuál es una de las aplicaciones de los fractales mencionadas en el texto?",
+		question: "¿Cuál es una de las aplicaciones de los fractales?",
 		options: [
 			"A. Desarrollo de software",
 			"B. Creación de música",
@@ -1349,7 +1346,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Los fractales se utilizan en la generación de paisajes, así como en la creación de objetos frontera como ríos y lagos, y en estructuras biológicas como hojas y árboles. Esto se debe a su capacidad para modelar formas complejas y naturales que se encuentra",
+			"Los fractales se utilizan en la generación de paisajes, así como en la creación de objetos frontera como ríos y lagos, y en estructuras biológicas como hojas y árboles.",
 	},
 	{
 		id: "daypo-cgv-2_032",
@@ -1358,7 +1355,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué tipo de polinomios se utilizan para construir curvas paramétricas según el texto?",
+			"¿Qué tipo de polinomio permite interpolar dos puntos de una curva de Hermite especificando también sus dos tangentes?",
 		options: [
 			"A. Polinomios de orden superior",
 			"B. Polinomios cúbicos",
@@ -1367,7 +1364,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"Se utilizan polinomios cúbicos para construir curvas paramétricas, ya que ofrecen la flexibilidad necesaria para generar las formas deseadas. Los polinomios de orden inferior no son lo suficientemente flexibles, mientras que los de orden superior requiere",
+			"Se utilizan polinomios cúbicos para construir curvas paramétricas, ya que ofrecen la flexibilidad necesaria para generar las formas deseadas.",
 	},
 	{
 		id: "daypo-cgv-2_033",
@@ -1385,7 +1382,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"La representación paramétrica se utiliza porque resuelve los problemas que presentan las funciones explícitas e implícitas, como la falta de invariancia a la rotación y la dificultad para conocer las tangentes en los extremos. Esto permite un manejo más e",
+			"La representación paramétrica se utiliza porque resuelve los problemas que presentan las funciones explícitas e implícitas, como la falta de invariancia a la rotación y la dificultad para conocer las tangentes en los extremos.",
 	},
 	{
 		id: "daypo-cgv-2_034",
@@ -1421,7 +1418,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"La continuidad paramétrica (C) proporciona mayor suavidad que la continuidad geométrica (G) al unir segmentos de curvas. Esto se debe a que en la continuidad C, tanto las direcciones como las magnitudes de los vectores tangentes son iguales en el punto de",
+			"La continuidad paramétrica (C) proporciona mayor suavidad que la continuidad geométrica (G) al unir segmentos de curvas.",
 	},
 	{
 		id: "daypo-cgv-2_036",
@@ -1438,7 +1435,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Las curvas de Hermite se definen por cuatro parámetros de control: P1 (punto inicial), P4 (punto final), R1 (vector tangente a la curva en el punto inicial) y R4 (vector tangente a la curva en el punto final). Estos parámetros son esenciales para determin",
+			"Las curvas de Hermite se definen por cuatro parámetros de control: P1 (punto inicial), P4 (punto final), R1 (vector tangente a la curva en el punto inicial) y R4 (vector tangente a la curva en el punto final).",
 	},
 	{
 		id: "daypo-cgv-2_037",
@@ -1473,7 +1470,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Una desventaja de los splines naturales cúbicos es que la matriz de coeficientes depende de los n puntos de control, lo que puede complicar el cálculo y la manipulación de la curva. Además, mover un punto de control afecta a toda la curva, lo que puede se",
+			"Una desventaja de los splines naturales cúbicos es que la matriz de coeficientes depende de los n puntos de control, lo que puede complicar el cálculo y la manipulación de la curva.",
 	},
 	{
 		id: "daypo-cgv-2_039",
@@ -1491,7 +1488,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Los splines racionales (NURBS) son invariantes ante operaciones de rotación, traslación, etc., lo que significa que su forma no cambia con estas transformaciones. En contraste, las curvas no racionales no son invariantes a cambios de perspectiva, lo que p",
+			"Los splines racionales (NURBS) son invariantes ante operaciones de rotación, traslación, etc., lo que significa que su forma no cambia con estas transformaciones.",
 	},
 	{
 		id: "daypo-cgv-2_040",
@@ -1509,7 +1506,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"Los segmentos de un spline uniforme tienen la propiedad de que cada segmento comparte tres puntos de control con los vecinos, lo que permite una continuidad C2. Sin embargo, esto también puede llevar a una falta de control sobre los puntos que interpola,",
+			"Los segmentos de un spline uniforme tienen la propiedad de que cada segmento comparte tres puntos de control con los vecinos, lo que permite una continuidad C2.",
 	},
 	{
 		id: "daypo-cgv-2_041",
@@ -1527,7 +1524,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Para modificar un fragmento concreto de una curva, se puede aumentar el grado de la curva, lo que genera más puntos de control que se pueden manipular. Sin embargo, esto también aumenta el nivel de cálculo necesario, lo que puede ser un factor a considera",
+			"Para modificar un fragmento concreto de una curva, se puede aumentar el grado de la curva, lo que genera más puntos de control que se pueden manipular.",
 	},
 	{
 		id: "daypo-cgv-2_042",
@@ -1562,7 +1559,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"El modelado basado en físicas es esencial para replicar comportamientos del mundo real en sistemas de partículas. Esto permite que las partículas evolucionen de manera realista a través de reglas probabilísticas, lo que es fundamental en la animación y si",
+			"El modelado basado en físicas es esencial para replicar comportamientos del mundo real en sistemas de partículas.",
 	},
 	{
 		id: "daypo-cgv-2_044",
@@ -1580,7 +1577,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"La técnica híbrida combina métodos geométricos y físicos para lograr un equilibrio entre realismo visual y eficiencia computacional. Esto permite simular arrugas y pliegues de manera efectiva sin un alto costo computacional, lo que es crucial en la animac",
+			"La técnica híbrida combina métodos geométricos y físicos para lograr un equilibrio entre realismo visual y eficiencia computacional.",
 	},
 	{
 		id: "daypo-cgv-2_045",
@@ -1616,7 +1613,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Los niveles de detalle (LOD) se utilizan para optimizar el rendimiento gráfico al reducir la complejidad de los modelos a medida que se alejan del observador. Esto permite que se mantenga un alto rendimiento en el cálculo y se minimicen problemas como la",
+			"Los niveles de detalle (LOD) se utilizan para optimizar el rendimiento gráfico al reducir la complejidad de los modelos a medida que se alejan del observador.",
 	},
 	{
 		id: "daypo-cgv-2_047",
@@ -1625,7 +1622,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué método se menciona como una forma directa de obtener la geometría del terreno?",
+			"¿Cuál de estos métodos obtiene directamente la geometría del terreno?",
 		options: [
 			"A. Restitución fotogramétrica.",
 			"B. Digitalización de planos.",
@@ -1652,7 +1649,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"Al trabajar con ortofotos, es crucial corregir la distorsión perspectiva, la distorsión de la lente y las zonas ocultas. Estas correcciones aseguran que las imágenes representen con precisión la realidad del terreno, lo que es esencial para la creación de",
+			"Al trabajar con ortofotos, es crucial corregir la distorsión perspectiva, la distorsión de la lente y las zonas ocultas.",
 	},
 	{
 		id: "daypo-cgv-2_049",
@@ -1661,7 +1658,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál de los siguientes métodos se considera indirecto para la obtención de la geometría del terreno?",
+			"¿Cuál de estos métodos obtiene indirectamente la geometría del terreno?",
 		options: [
 			"A. Restitución fotogramétrica.",
 			"B. Digitalización de planos.",
@@ -1670,7 +1667,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"La restitución fotogramétrica es un método indirecto que utiliza imágenes del mismo terreno desde diferentes ángulos para reconstruir la geometría del terreno. Este método es útil cuando no se puede acceder directamente al terreno o cuando se requiere una",
+			"La restitución fotogramétrica es un método indirecto que utiliza imágenes del mismo terreno desde diferentes ángulos para reconstruir la geometría del terreno.",
 	},
 	{
 		id: "daypo-cgv-2_050",
@@ -1687,7 +1684,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"El recorte es un proceso que consiste en seleccionar los objetos o partes de objetos que se encuentran dentro de un área de visualización específica, conocida como rectángulo de recorte. Este proceso busca mejorar la eficiencia al evitar el procesamiento",
+			"El recorte es un proceso que consiste en seleccionar los objetos o partes de objetos que se encuentran dentro de un área de visualización específica, conocida como rectángulo de recorte.",
 	},
 	{
 		id: "daypo-cgv-2_051",
@@ -1705,7 +1702,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Un punto (x, y) se considera que está dentro del rectángulo de recorte si sus coordenadas cumplen con las condiciones xmin < x < xmax y ymin < y < ymax. Esto significa que el punto debe estar dentro de los límites definidos por las coordenadas del rectáng",
+			"Un punto (x, y) se considera que está dentro del rectángulo de recorte si sus coordenadas cumplen con las condiciones xmin < x < xmax y ymin < y < ymax.",
 	},
 	{
 		id: "daypo-cgv-2_052",
@@ -1714,16 +1711,16 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué sucede si ambos vértices de una línea están fuera del rectángulo de recorte?",
+			"En Cohen-Sutherland, ¿qué sucede si ambos extremos del segmento están fuera del rectángulo de recorte?",
 		options: [
 			"A. Se pinta solo la parte que está fuera del rectángulo.",
 			"B. Siempre se pinta la línea completa.",
-			"C. Podría no pintarse nada.",
+			"C. Puede cruzar el rectángulo o quedar completamente fuera.",
 			"D. Se ignora la línea completamente.",
 		],
 		correctAnswer: "c",
 		explanation:
-			"Si ambos vértices de una línea están fuera del rectángulo de recorte, puede que no se pinte nada, ya que no hay intersección con el área visible. Sin embargo, es posible que se necesite evaluar si hay alguna parte de la línea que intersecte el rectángulo,",
+			"Si ambos vértices de una línea están fuera del rectángulo de recorte, puede que no se pinte nada, ya que no hay intersección con el área visible.",
 	},
 	{
 		id: "daypo-cgv-2_053",
@@ -1732,7 +1729,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué método se utiliza para etiquetar los vértices en el proceso de recorte?",
+			"¿Cómo codifica Cohen-Sutherland la posición de cada extremo de un segmento respecto al rectángulo de recorte?",
 		options: [
 			"A. Se utiliza un código de 4 bits para etiquetar los vértices.",
 			"B. No se etiquetan los vértices en absoluto.",
@@ -1741,7 +1738,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"En el proceso de recorte, se etiquetan los vértices de la zona de recorte utilizando un código de 4 bits. Esto permite identificar en qué zona se encuentra cada vértice en relación con los bordes del rectángulo de recorte, facilitando el proceso de determ",
+			"En el proceso de recorte, se etiquetan los vértices de la zona de recorte utilizando un código de 4 bits.",
 	},
 	{
 		id: "daypo-cgv-2_054",
@@ -1750,7 +1747,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué indica que la operación AND de los vértices es distinta de 0?",
+			"En Cohen-Sutherland, ¿qué indica que el AND de los códigos de ambos extremos del segmento es distinto de cero?",
 		options: [
 			"A. La operación AND no tiene relevancia en este contexto.",
 			"B. La línea no necesita ser recortada.",
@@ -1759,7 +1756,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Cuando la operación AND de los vértices es distinta de 0, significa que ambos vértices están ubicados en el mismo lado de uno de los bordes del rectángulo de recorte. Esto es crucial para determinar cómo se recortará la línea, ya que si ambos vértices est",
+			"Cuando la operación AND de los vértices es distinta de 0, significa que ambos vértices están ubicados en el mismo lado de uno de los bordes del rectángulo de recorte.",
 	},
 	{
 		id: "daypo-cgv-2_055",
@@ -1768,16 +1765,16 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué se necesita para calcular el valor de t en la intersección entre la línea y el borde?",
+			"Para un segmento P(t) = P₀ + t(P₁ − P₀), ¿qué se necesita para calcular t en la intersección con el borde de recorte?",
 		options: [
 			"A. El área del rectángulo de recorte.",
 			"B. Solo el punto P0 de la línea.",
-			"C. El vector normal al borde y la línea definida por P0 y P1.",
+			"C. Un punto del borde, su vector normal y los extremos del segmento.",
 			"D. Los ángulos de los vértices del polígono.",
 		],
 		correctAnswer: "c",
 		explanation:
-			"Para calcular el valor de t, se necesita el vector normal al borde del rectángulo de recorte (Ni) y la línea que se quiere recortar, que está definida por los puntos P0 y P1. El valor de t se obtiene al despejarlo en la ecuación que relaciona estos elemen",
+			"Para un punto B del borde y una normal N, se despeja t de N · (P(t) − B) = 0 si el segmento no es paralelo al borde.",
 	},
 	{
 		id: "daypo-cgv-2_056",
@@ -1794,7 +1791,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"Si P(t) está dentro del rectángulo de recorte, el producto escalar de los vectores Ni y P(t) - PEi es negativo. Esto indica que el punto P(t) se encuentra en el semiplano interior del borde, lo que es importante para determinar cómo se recortará la línea",
+			"Si P(t) está dentro del rectángulo de recorte, el producto escalar de los vectores Ni y P(t) - PEi es negativo.",
 	},
 	{
 		id: "daypo-cgv-2_057",
@@ -1803,7 +1800,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál es el propósito del algoritmo mencionado para el recorte de polígonos?",
+			"¿Cómo aplica Sutherland-Hodgman los bordes de la ventana al recortar un polígono?",
 		options: [
 			"A. Calcular el área total del polígono.",
 			"B. Determinar la cantidad de vértices en el polígono original.",
@@ -1812,7 +1809,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"El algoritmo mencionado utiliza la técnica de divide y vencerás para recortar un polígono con un borde en cada paso. Su propósito es examinar cada arista del polígono y determinar cómo se intersecta con el borde de recorte, añadiendo los vértices necesari",
+			"El algoritmo mencionado utiliza la técnica de divide y vencerás para recortar un polígono con un borde en cada paso.",
 	},
 	{
 		id: "daypo-cgv-2_058",
@@ -1820,16 +1817,17 @@ export const questions: Question[] = [
 		topic: "recorte",
 		type: "mc",
 		points: 1,
-		question: "¿Qué ocurre en el Caso 1 del proceso de recorte mencionado?",
+		question:
+			"En Sutherland-Hodgman, ¿qué se hace con el segundo vértice de una arista si ambos extremos están dentro del semiplano del borde de recorte?",
 		options: [
 			"A. Se calcula la intersección con otros elementos.",
 			"B. Se eliminan del modelo.",
 			"C. Se ignoran completamente.",
-			"D. Se añaden a una lista.",
+			"D. Se añade a la lista de salida.",
 		],
 		correctAnswer: "d",
 		explanation:
-			"En el Caso 1, si ambos elementos están dentro del volumen de vista, se añaden a una lista. Esto es un paso básico en el proceso de recorte, donde se considera que los elementos que están completamente dentro son relevantes y deben ser procesados.",
+			"Si ambos vértices están dentro del semiplano del borde de recorte, se añade el segundo vértice a la lista de salida.",
 	},
 	{
 		id: "daypo-cgv-2_059",
@@ -1847,7 +1845,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"La principal diferencia es que en el recorte 3D, el volumen de vista no tiene que tener ecuaciones sencillas, ya que se puede observar el modelo desde cualquier punto. Esto complica las ecuaciones del volumen de vista y aumenta el coste de calcular las in",
+			"La principal diferencia es que en el recorte 3D, el volumen de vista no tiene que tener ecuaciones sencillas, ya que se puede observar el modelo desde cualquier punto.",
 	},
 	{
 		id: "daypo-cgv-2_060",
@@ -1865,7 +1863,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Para normalizar el volumen de la vista en el recorte 3D, se utiliza una matriz de normalización. Dependiendo del tipo de proyección, se emplea Npar para proyección paralela y Nper para proyección perspectiva. Esta normalización es crucial para simplificar",
+			"Para normalizar el volumen de la vista en el recorte 3D, se utiliza una matriz de normalización. Dependiendo del tipo de proyección, se emplea Npar para proyección paralela y Nper para proyección perspectiva.",
 	},
 	{
 		id: "daypo-cgv-2_061",
@@ -1896,7 +1894,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"El objetivo principal de la detección de superficie visible es determinar qué líneas o superficies de un objeto son visibles desde un volumen de vista, buscando un equilibrio entre realismo y eficiencia. Esto es crucial en gráficos por computadora para re",
+			"El objetivo principal de la detección de superficie visible es determinar qué líneas o superficies de un objeto son visibles desde un volumen de vista, buscando un equilibrio entre realismo y eficiencia.",
 	},
 	{
 		id: "daypo-cgv-2_063",
@@ -1914,7 +1912,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"La técnica utilizada para eliminar la posibilidad de solapamiento entre objetos es el uso de Extents y Bounding Volumes. Esta técnica implica rodear objetos complejos con un objeto simple y estudiar el solapamiento, lo que permite evitar comprobaciones in",
+			"La técnica utilizada para eliminar la posibilidad de solapamiento entre objetos es el uso de Extents y Bounding Volumes.",
 	},
 	{
 		id: "daypo-cgv-2_064",
@@ -1931,7 +1929,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"En el proceso de Culling se asume que los objetos son poliedros sólidos, lo que significa que no están huecos. Esto permite eliminar las caras que quedan ocultas detrás de otros objetos, optimizando el proceso de renderizado al reducir el número de superf",
+			"En el proceso de Culling se asume que los objetos son poliedros sólidos, lo que significa que no están huecos.",
 	},
 	{
 		id: "daypo-cgv-2_065",
@@ -1940,16 +1938,16 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué optimización se puede hacer si el punto de vista está en el eje z mirando al origen?",
+			"Al descartar caras traseras en una proyección ortográfica con dirección de vista paralela al eje z, ¿qué comprobación basta?",
 		options: [
-			"A. Comprobar solo el signo de la componente x del vector normal",
+			"A. Comprobar solo el signo de la componente z del vector normal",
 			"B. Eliminar todas las caras sin comprobaciones",
 			"C. Comprobar todas las componentes del vector normal",
 			"D. Asumir que todas las caras son visibles",
 		],
 		correctAnswer: "a",
 		explanation:
-			"Si el punto de vista está en el eje z mirando al origen, se puede optimizar el proceso de Culling comprobando solo el signo de la componente x del vector normal. Esto simplifica las comprobaciones necesarias, ya que permite determinar rápidamente si una c",
+			"En proyección ortográfica, la dirección de vista es constante. Si es paralela al eje z, el signo del producto escalar con la normal depende únicamente de su componente z y del sentido de la vista.",
 	},
 	{
 		id: "daypo-cgv-2_066",
@@ -1966,7 +1964,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"El algoritmo del pintor tiene como objetivo pintar los objetos en una escena 3D desde el más alejado al más cercano a la cámara. Esto es crucial para evitar problemas de solapamiento de polígonos y asegurar que los objetos más cercanos se dibujen correcta",
+			"El algoritmo del pintor tiene como objetivo pintar los objetos en una escena 3D desde el más alejado al más cercano a la cámara.",
 	},
 	{
 		id: "daypo-cgv-2_067",
@@ -1983,7 +1981,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "a",
 		explanation:
-			"El algoritmo del pintor enfrenta el problema del solapamiento de polígonos, donde es necesario determinar cuál objeto es más alejado y cómo resolver ambigüedades causadas por polígonos que se superponen. Esto es fundamental para garantizar que la represen",
+			"El algoritmo del pintor enfrenta el problema del solapamiento de polígonos, donde es necesario determinar cuál objeto es más alejado y cómo resolver ambigüedades causadas por polígonos que se superponen.",
 	},
 	{
 		id: "daypo-cgv-2_068",
@@ -2001,7 +1999,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Para determinar qué objeto es visible en cada píxel, se utilizan dos buffers: el buffer de color, que almacena el color de cada píxel, y el buffer de profundidad, que almacena la posición z del objeto más cercano. Esto permite realizar comparaciones y dec",
+			"Para determinar qué objeto es visible en cada píxel, se utilizan dos buffers: el buffer de color, que almacena el color de cada píxel, y el buffer de profundidad, que almacena la posición z del objeto más cercano.",
 	},
 	{
 		id: "daypo-cgv-2_069",
@@ -2019,7 +2017,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Si se detecta que el polígono P oscurece a Q, se cambian los roles de los polígonos y se repite el proceso de prueba para determinar si realmente hay un solapamiento. Esto es parte del proceso de resolución de ambigüedades en el algoritmo de ordenación en",
+			"Si se detecta que el polígono P oscurece a Q, se cambian los roles de los polígonos y se repite el proceso de prueba para determinar si realmente hay un solapamiento.",
 	},
 	{
 		id: "daypo-cgv-2_070",
@@ -2028,7 +2026,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál es una de las ventajas del algoritmo mencionado en el texto?",
+			"¿Qué ventaja tiene el búfer de profundidad (z-buffer) respecto a la geometría que puede procesar?",
 		options: [
 			"A. No provoca aliasing.",
 			"B. Permite realizar efectos de superficies transparentes.",
@@ -2037,7 +2035,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"El algoritmo mencionado tiene la ventaja de que no requiere que los objetos sean polígonos, lo que permite una mayor flexibilidad en la representación de diferentes formas y estructuras en el espacio 3D. Esto significa que se pueden incluir objetos comple",
+			"El z-buffer compara profundidades por píxel. Puede procesar cualquier primitiva que proporcione una profundidad para cada fragmento que genera.",
 	},
 	{
 		id: "daypo-cgv-2_071",
@@ -2055,7 +2053,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"Cuando se tiene el valor z de los vértices, se utiliza la interpolación para calcular el valor z de cada píxel. La interpolación permite estimar valores intermedios basándose en los valores conocidos de los vértices, lo que es fundamental en el proceso de",
+			"Cuando se tiene el valor z de los vértices, se utiliza la interpolación para calcular el valor z de cada píxel.",
 	},
 	{
 		id: "daypo-cgv-2_072",
@@ -2063,7 +2061,8 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Cuál es una desventaja del algoritmo mencionado en el texto?",
+		question:
+			"¿Qué coste de memoria añade el z-buffer si cada valor de profundidad ocupa lo mismo que cada valor de color?",
 		options: [
 			"A. No es eficiente para grupos estáticos de objetos.",
 			"B. No permite la subdivisión de objetos.",
@@ -2072,7 +2071,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Una de las desventajas del algoritmo es que requiere el doble de memoria de buffer. Esto significa que, aunque el algoritmo puede ofrecer ventajas en términos de calidad de renderizado y flexibilidad, también implica un mayor consumo de recursos, lo que p",
+			"El z-buffer almacena un valor de profundidad por píxel además del color. Si ambos valores tienen el mismo tamaño, se duplica la memoria total de los dos búferes respecto a almacenar solo el color.",
 	},
 	{
 		id: "daypo-cgv-2_073",
@@ -2081,7 +2080,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué estructura se utiliza para determinar el orden de visibilidad en el algoritmo?",
+			"En el método BSP, ¿qué estructura permite determinar el orden de visibilidad?",
 		options: [
 			"A. Lista enlazada de datos de superficies.",
 			"B. Árbol de división binaria del espacio.",
@@ -2090,7 +2089,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"El algoritmo utiliza una estructura en forma de árbol, específicamente un árbol de división binaria del espacio, para determinar el orden de visibilidad. Esta estructura permite organizar los objetos de manera que se pueda calcular la visibilidad de un gr",
+			"El algoritmo utiliza una estructura en forma de árbol, específicamente un árbol de división binaria del espacio, para determinar el orden de visibilidad.",
 	},
 	{
 		id: "daypo-cgv-2_074",
@@ -2099,7 +2098,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál es el primer paso para equilibrar el árbol en el proceso de dibujado de objetos?",
+			"Al dibujar de atrás hacia delante con un árbol BSP ya construido, ¿qué dato permite decidir qué subárbol se recorre primero?",
 		options: [
 			"A. Pintar el objeto del nodo",
 			"B. Generar la tabla de aristas",
@@ -2117,7 +2116,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué se utiliza para determinar qué lado se está mirando al procesar los nodos del árbol?",
+			"Al recorrer un árbol BSP, ¿cómo se determina en qué lado del plano de un nodo está el observador?",
 		options: [
 			"A. La suma de vectores",
 			"B. El producto escalar",
@@ -2152,7 +2151,8 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Qué se necesita antes de ejecutar el algoritmo de barrido?",
+		question:
+			"¿Qué se necesita antes de ejecutar el algoritmo de detección de superficies visibles por líneas de barrido?",
 		options: [
 			"A. Tabla de sombras y tabla de reflejos",
 			"B. Tabla de texturas y tabla de luces",
@@ -2169,7 +2169,8 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Qué se modifica en cada línea de barrido durante el proceso?",
+		question:
+			"En la detección de superficies visibles por barrido, ¿qué tabla se actualiza al avanzar a la siguiente línea?",
 		options: [
 			"A. La tabla de colores",
 			"B. La tabla de aristas activas",
@@ -2187,7 +2188,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál es el principal problema que enfrenta el algoritmo mencionado cuando las superficies se solapan?",
+			"En la detección de superficies visibles por líneas de barrido, ¿qué configuración dificulta decidir la visibilidad por tramos?",
 		options: [
 			"A. Las superficies entran unas dentro de otras o se solapan cíclicamente.",
 			"B. Los objetos son siempre de un solo color.",
@@ -2231,7 +2232,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "b",
 		explanation:
-			"La subdivisión se detiene cuando se cumple uno de los cinco criterios establecidos, como cuando hay un solo polígono en un área o cuando el área tiene el tamaño de un píxel. Esto asegura que el proceso sea eficiente y que no se realicen subdivisiones inne",
+			"La subdivisión se detiene cuando se cumple uno de los cinco criterios establecidos, como cuando hay un solo polígono en un área o cuando el área tiene el tamaño de un píxel.",
 	},
 	{
 		id: "daypo-cgv-2_082",
@@ -2257,7 +2258,7 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Qué son los octrees en el contexto del algoritmo descrito?",
+		question: "¿Cómo subdivide el espacio tridimensional un octree?",
 		options: [
 			"A. Un algoritmo que solo funciona en 2D.",
 			"B. Un método para pintar objetos sin subdividir el espacio.",
@@ -2266,7 +2267,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"Los octrees son una estructura de datos que divide el espacio 3D de manera regular y recursiva en 8 cajas. Esto permite organizar y almacenar objetos de manera eficiente, facilitando el proceso de renderizado al ordenar los octantes por profundidad de vis",
+			"Los octrees son una estructura de datos que divide el espacio 3D de manera regular y recursiva en 8 cajas.",
 	},
 	{
 		id: "daypo-cgv-2_084",
@@ -2274,7 +2275,8 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Qué representan los nodos del árbol en el contexto descrito?",
+		question:
+			"¿Qué representan los nodos de un octree que describe la ocupación de un objeto?",
 		options: [
 			"A. Celdas que no tienen relación con el objeto.",
 			"B. Celdas que pueden estar dentro, fuera o parcialmente dentro del objeto.",
@@ -2291,7 +2293,8 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Qué sucede cuando un nodo está parcialmente dentro del objeto?",
+		question:
+			"En un octree de ocupación, ¿qué sucede si una celda está parcialmente dentro del objeto?",
 		options: [
 			"A. ¿Qué sucede cuando un nodo está parcialmente dentro del objeto?",
 			"B. Se ignora y no se procesa.",
@@ -2300,7 +2303,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Cuando un nodo está parcialmente dentro del objeto, se subdivide recursivamente. Esto permite un análisis más detallado del espacio y ayuda a determinar el porcentaje de ocupación de cada celda, lo que es crucial para la representación y manipulación de d",
+			"Cuando un nodo está parcialmente dentro del objeto, se subdivide recursivamente.",
 	},
 	{
 		id: "daypo-cgv-2_086",
@@ -2309,7 +2312,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Cuál es el propósito de registrar el porcentaje de ocupación en cada nodo?",
+			"En un octree de ocupación, ¿para qué se registra el porcentaje ocupado de cada celda?",
 		options: [
 			"A. Determinar el color de cada celda en el espacio de imagen.",
 			"B. Asignar un valor aleatorio a cada celda.",
@@ -2318,7 +2321,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "c",
 		explanation:
-			"Registrar el porcentaje de ocupación en cada nodo permite evaluar cuán lleno está cada espacio en relación con el objeto que se está modelando. Esta información es esencial para optimizar el procesamiento y la representación gráfica, ya que ayuda a decidi",
+			"Registrar el porcentaje de ocupación en cada nodo permite evaluar cuán lleno está cada espacio en relación con el objeto que se está modelando.",
 	},
 	{
 		id: "daypo-cgv-2_087",
@@ -2326,7 +2329,8 @@ export const questions: Question[] = [
 		topic: "superficie-visible",
 		type: "mc",
 		points: 1,
-		question: "¿Qué métodos se mencionan en el espacio de imagen?",
+		question:
+			"En detección de superficies visibles, ¿qué métodos operan en el espacio de imagen?",
 		options: [
 			"A. Solo líneas de barrido.",
 			"B. Detección y octrees.",
@@ -2335,7 +2339,7 @@ export const questions: Question[] = [
 		],
 		correctAnswer: "d",
 		explanation:
-			"En el espacio de imagen, se utilizan métodos como líneas de barrido y subdivisión de áreas. Estos métodos son fundamentales para el procesamiento de imágenes y permiten una representación eficiente de los datos visuales, facilitando tareas como la detecci",
+			"En el espacio de imagen, se utilizan métodos como líneas de barrido y subdivisión de áreas.",
 	},
 	{
 		id: "daypo-cgv-2_088",
