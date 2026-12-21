@@ -1,7 +1,7 @@
 import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
-	id: "cgv",
+	id: "ceguve",
 	lastmod: "2026-12-21",
 	name: "Computación Gráfica e Visualización",
 	translations: {
