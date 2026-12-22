@@ -4,14 +4,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { GraduationCap, Users3 } from "reicon-react";
 import {
   readFileSync,
-  writeFileSync,
   readdirSync,
   existsSync,
-  mkdirSync,
+  rmSync,
 } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { cachedAsset, fingerprint, rendererFingerprint, writeIfChanged } from "./generated-asset-cache";
 import { isHomepageSubject } from "../src/subjects/visibility";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,13 +44,19 @@ type ContentPolicy = "authorized-exams" | "community-practice";
 
 const require = createRequire(import.meta.url);
 const alloPath = require.resolve("allo-font/fonts/webfonts/AlloVariable.woff2");
-if (!GlobalFonts.registerFromPath(alloPath, "Allo")) {
-  throw new Error(`Could not register Allo: ${alloPath}`);
+const emojiFont = resolve(fontsDir, "NotoColorEmoji-Regular.ttf");
+
+async function loadGraphics() {
+  if (!GlobalFonts.registerFromPath(alloPath, "Allo")) {
+    throw new Error(`Could not register Allo: ${alloPath}`);
+  }
+  GlobalFonts.registerFromPath(emojiFont, "Noto Color Emoji");
+  return Promise.all([
+    loadImage(readFileSync(faviconPath)),
+    loadImage(renderPolicyIconSvg(true)),
+    loadImage(renderPolicyIconSvg(false)),
+  ]);
 }
-GlobalFonts.registerFromPath(
-  resolve(fontsDir, "NotoColorEmoji-Regular.ttf"),
-  "Noto Color Emoji",
-);
 
 function countQuestions(questionsPath: string): number {
   try {
@@ -241,13 +247,11 @@ async function generateOgImage(
 }
 
 async function main() {
-  mkdirSync(ogOutputDir, { recursive: true });
-
-  const [favicon, authorizedIcon, communityIcon] = await Promise.all([
-    loadImage(readFileSync(faviconPath)),
-    loadImage(renderPolicyIconSvg(true)),
-    loadImage(renderPolicyIconSvg(false)),
+  const renderer = await rendererFingerprint([
+    "scripts/generate-og-images.ts", "scripts/generated-asset-cache.ts",
+    faviconPath, alloPath, emojiFont,
   ]);
+  let graphics: ReturnType<typeof loadGraphics> | undefined;
 
   const entries = readdirSync(subjectsDir, { withFileTypes: true });
   const subjectDirs = entries
@@ -292,21 +296,14 @@ async function main() {
 
         const questionCount = countQuestions(questionsPath);
         const contentPolicy = meta.contentPolicy ?? "community-practice";
-        const png = await generateOgImage(
-          meta.icon,
-          meta.name,
-          questionCount,
-          meta.topics.length,
-          meta.exams.length,
-          contentPolicy,
-          favicon,
-          authorizedIcon,
-          communityIcon,
-        );
-
+        const inputs = [
+          meta.icon, meta.name, questionCount, meta.topics.length,
+          meta.exams.length, contentPolicy,
+        ] as const;
         const outPath = resolve(ogOutputDir, `${subjectId}.png`);
-        writeFileSync(outPath, png);
-        console.log(`  ✓ ${subjectId}.png (${meta.name})`);
+        const rendered = await cachedAsset(outPath, fingerprint([renderer, inputs]), async () =>
+          generateOgImage(...inputs, ...await (graphics ??= loadGraphics())),
+        );
 
         const entry: SubjectMetaEntry = {
           name: meta.name,
@@ -319,7 +316,7 @@ async function main() {
           course: meta.course,
           courseCode: meta.courseCode,
         };
-        return { ok: true as const, subjectId, entry };
+        return { ok: true as const, subjectId, entry, rendered };
       } catch (err) {
         const msg = `${subjectId}: ${err instanceof Error ? err.message : String(err)}`;
         console.error(`  ✗ ${msg}`);
@@ -336,25 +333,27 @@ async function main() {
     if (!result) continue;
     if (result.ok) {
       subjectsMeta[result.subjectId] = result.entry;
-      generated++;
+      if (result.rendered) generated++;
     } else {
       failures.push(result.msg);
     }
   }
 
-  const metaOutPath = resolve(root, "public", "subjects-meta.json");
-  writeFileSync(metaOutPath, JSON.stringify(subjectsMeta, null, 2));
-  console.log(
-    `\n  ✓ subjects-meta.json (${Object.keys(subjectsMeta).length} subjects)`,
-  );
-
-  console.log(`\nGenerated ${generated} OG images → ${ogOutputDir}`);
 
   if (failures.length > 0) {
     throw new Error(
       `Failed to generate ${failures.length} OG image(s):\n  - ${failures.join("\n  - ")}`,
     );
   }
+  const metaOutPath = resolve(root, "public", "subjects-meta.json");
+  await writeIfChanged(metaOutPath, Buffer.from(JSON.stringify(subjectsMeta, null, 2)));
+  for (const entry of readdirSync(ogOutputDir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name.endsWith(".png") && !Object.hasOwn(subjectsMeta, entry.name.slice(0, -4))) {
+      rmSync(resolve(ogOutputDir, entry.name), { force: true });
+    }
+  }
+  console.log(`OG: ${generated} generadas, ${Object.keys(subjectsMeta).length - generated} reutilizadas.`);
+
 }
 
 main().catch((err) => {

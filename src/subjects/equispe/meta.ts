@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "equispe",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/gestion-de-procesos-de-negocio/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=3&documentId=14712525&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-07-25",
 	name: "Xestión de Proxectos",
 	translations: {

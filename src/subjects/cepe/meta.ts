@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "cepe",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/concurrencia-y-paralelismo/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=2&documentId=14712360&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-08-09",
 	name: "Concorrencia e Paralelismo",
 	translations: {

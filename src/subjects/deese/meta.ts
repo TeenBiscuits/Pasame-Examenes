@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "deese",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/diseno-software/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=2&documentId=14712338&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-07-25",
 	name: "Deseño de Software",
 	translations: {

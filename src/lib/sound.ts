@@ -81,6 +81,12 @@ export function updateSoundVolume(volume: number): number {
 	return nextVolume;
 }
 
+export function playCardHover(pointerType: string) {
+	if (pointerType === "mouse") {
+		play("select", { emphasis: "subtle", volume: 0.45 });
+	}
+}
+
 export function playQuestionNavigation(direction: "prev" | "next") {
 	play("select", {
 		emphasis: "subtle",

@@ -1,6 +1,20 @@
 import type { Translations } from "./en";
 
 export const gl: Translations = {
+	topicPdf: {
+		downloadAsPdf: "Descargar en PDF",
+		individualDownloads: "Outras descargas",
+		wuolahDownloadAll: "Descargar todos os PDF",
+		wuolahDownload: "Descargar en Wuolah",
+		wuolahSponsored: "Descarga patrocinada",
+		wuolahSupport: "Apoia o proxecto",
+		solutionsAtEnd: "As solucións están ao final de cada PDF.",
+		single: "PDF do tema",
+		multiple: "PDF por tema",
+		view: "Ver",
+		download: "Descargar",
+		close: "Pechar",
+	},
 	search: {
 		open: "Buscar",
 		placeholder: "Buscar materias, temas, recompilacións e exames",
@@ -92,6 +106,7 @@ export const gl: Translations = {
 		communityDescription:
 			"Practica {count} preguntas{repeated} de {exams} recompilacións con solucións modelo para revisar as túas respostas.",
 		questionSources: "Fontes das preguntas",
+		filterShort: "Filtrar",
 		filterByExam: "Filtrar por Exame",
 		excludedFromPractice: "Preguntas ocultas nos temas",
 		filterByCompilation: "Filtrar por Recompilación",
@@ -114,7 +129,7 @@ export const gl: Translations = {
 		practiceSimulations: "Recompilacións",
 		originalExams: "Documentos orixinais de exame",
 		examDocsDescription:
-			"Descarga ou visualiza os PDFs orixinais nos que se basean estas preguntas e simulacións.",
+			"Descarga ou visualiza os PDF orixinais nos que se basean estas preguntas e simulacións.",
 		sourceMaterials: "Materiais fonte",
 		sourceMaterialsDescription:
 			"Abre os materiais autorizados ou públicos usados como fonte para estas preguntas de práctica.",

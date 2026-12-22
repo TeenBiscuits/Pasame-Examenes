@@ -3,6 +3,7 @@ import type { ActiveOptions } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import type { AnchorHTMLAttributes } from "react";
 import { useLang } from "../i18n/hooks";
+import { playCardHover } from "./sound";
 
 type LangLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
 	to: string;
@@ -27,9 +28,7 @@ export function LangLink({
 			data-ruido-emphasis="subtle"
 			{...props}
 			onPointerEnter={(event) => {
-				if (sound === "card" && event.pointerType === "mouse") {
-					play("select", { emphasis: "subtle", volume: 0.45 });
-				}
+				if (sound === "card") playCardHover(event.pointerType);
 				onPointerEnter?.(event);
 			}}
 			onClick={(event) => {

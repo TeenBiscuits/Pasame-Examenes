@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "pei",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/programacion-integrativa/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=3&documentId=14712441&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-07-25",
 	name: "Programación Integrativa",
 	translations: {

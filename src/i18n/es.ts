@@ -1,6 +1,20 @@
 import type { Translations } from "./en";
 
 export const es: Translations = {
+	topicPdf: {
+		downloadAsPdf: "Descargar en PDF",
+		individualDownloads: "Otras descargas",
+		wuolahDownloadAll: "Descargar todos los PDF",
+		wuolahDownload: "Descargar en Wuolah",
+		wuolahSponsored: "Descarga patrocinada",
+		wuolahSupport: "Apoya al proyecto",
+		solutionsAtEnd: "Las soluciones están al final de cada PDF.",
+		single: "PDF del tema",
+		multiple: "PDF por tema",
+		view: "Ver",
+		download: "Descargar",
+		close: "Cerrar",
+	},
 	search: {
 		open: "Buscar",
 		placeholder: "Buscar asignaturas, temas, recopilatorios y exámenes",
@@ -91,6 +105,7 @@ export const es: Translations = {
 		communityDescription:
 			"Practica {count} preguntas{repeated} de {exams} recopilatorios con soluciones modelo para revisar tus respuestas.",
 		questionSources: "Fuentes de las preguntas",
+		filterShort: "Filtrar",
 		filterByExam: "Filtrar por Examen",
 		excludedFromPractice: "Preguntas ocultadas en temas",
 		filterByCompilation: "Filtrar por Recopilatorio",
@@ -113,7 +128,7 @@ export const es: Translations = {
 		practiceSimulations: "Recopilatorios",
 		originalExams: "Documentos originales de examen",
 		examDocsDescription:
-			"Descarga o visualiza los PDFs originales en los que se basan estas preguntas y simulaciones.",
+			"Descarga o visualiza los PDF originales en los que se basan estas preguntas y simulaciones.",
 		sourceMaterials: "Materiales fuente",
 		sourceMaterialsDescription:
 			"Abre los materiales autorizados o públicos usados como fuente para estas preguntas de práctica.",

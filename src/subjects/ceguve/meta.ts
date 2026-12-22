@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "ceguve",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/computacion-grafica-y-visualizacion/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=4&documentId=14712295&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-12-21",
 	name: "Computación Gráfica e Visualización",
 	translations: {

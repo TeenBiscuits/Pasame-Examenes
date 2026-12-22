@@ -1,4 +1,18 @@
 export const en = {
+	topicPdf: {
+		downloadAsPdf: "Download as PDF",
+		individualDownloads: "Other downloads",
+		wuolahDownloadAll: "Download all PDFs",
+		wuolahDownload: "Download on Wuolah",
+		wuolahSponsored: "Sponsored download",
+		wuolahSupport: "Support the project",
+		solutionsAtEnd: "The solutions are at the end of each PDF.",
+		single: "Topic PDF",
+		multiple: "Topic PDFs",
+		view: "View",
+		download: "Download",
+		close: "Close",
+	},
 	search: {
 		open: "Search",
 		placeholder: "Search subjects, topics, compilations, and exams",
@@ -89,6 +103,7 @@ export const en = {
 		communityDescription:
 			"Practice {count} questions{repeated} from {exams} compilations with model answers to review your responses.",
 		questionSources: "Question sources",
+		filterShort: "Filter",
 		filterByExam: "Filter by Exam",
 		excludedFromPractice: "Questions hidden in topics",
 		filterByCompilation: "Filter by Compilation",

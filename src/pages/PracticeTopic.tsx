@@ -29,7 +29,8 @@ import QuestionCard from "../components/QuestionCard";
 import QuestionNavChips from "../components/QuestionNavChips";
 import ScoreProgress from "../components/ScoreProgress";
 import SimulatorLayout from "../components/SimulatorLayout";
-import type { Question } from "../data/types";
+import TopicPdfButton from "../components/TopicPdfButton";
+import type { Question, Topic } from "../data/types";
 import { useCompactScore } from "../hooks/useCompactScore";
 import {
 	filterQuestionsByExamSelection,
@@ -76,7 +77,7 @@ interface PracticePlayerProps {
 	topic: string;
 	questions: Question[];
 	megatopicLabel: string | undefined;
-	topicInfo: { icon: string; label: string } | undefined;
+	topicInfo: Topic | undefined;
 	currentIndex: number;
 	setCurrentIndex: (i: number) => void;
 	answers: Record<string, string>;
@@ -195,25 +196,30 @@ function PracticePlayerHeader({
 						{questions.length} {t.subjectCard.questions} &middot;{" "}
 						{formatPoints(totalPoints)} {t.practice.pointsTotal}
 					</p>
-					<button
-						data-ruido="toggle"
-						data-ruido-emphasis="subtle"
-						type="button"
-						aria-pressed={randomOrderEnabled}
-						onClick={() =>
-							setRandomOrderEnabled(subject.id, !randomOrderEnabled)
-						}
-						className={`ml-auto inline-flex items-center gap-1.5 rounded px-1 py-1 text-sm hover:text-accent-fg focus-visible:ring-accent focus-visible:ring-2 focus-visible:outline-none ${randomOrderEnabled ? "text-accent-fg" : "text-fg-muted"}`}
-					>
-						<Shuffle
-							className="size-4 shrink-0"
-							weight={randomOrderEnabled ? "Filled" : "Outline"}
-							aria-hidden="true"
-						/>
-						{randomOrderEnabled
-							? t.practice.questionsShuffled
-							: t.practice.shuffleQuestions}
-					</button>
+					<div className="ml-auto flex flex-wrap items-center gap-1">
+						<button
+							data-ruido="toggle"
+							data-ruido-emphasis="subtle"
+							type="button"
+							aria-pressed={randomOrderEnabled}
+							onClick={() =>
+								setRandomOrderEnabled(subject.id, !randomOrderEnabled)
+							}
+							className={`inline-flex items-center gap-1.5 rounded px-1 py-1 text-sm hover:text-accent-fg focus-visible:ring-accent focus-visible:ring-2 focus-visible:outline-none ${randomOrderEnabled ? "text-accent-fg" : "text-fg-muted"}`}
+						>
+							<Shuffle
+								className="size-4 shrink-0"
+								weight={randomOrderEnabled ? "Filled" : "Outline"}
+								aria-hidden="true"
+							/>
+							{randomOrderEnabled
+								? t.practice.questionsShuffled
+								: t.practice.shuffleQuestions}
+						</button>
+						{topicInfo && (
+							<TopicPdfButton subjectId={subject.id} topics={[topicInfo]} />
+						)}
+					</div>
 				</div>
 				{scoreSummary && <div className="mt-3">{scoreSummary}</div>}
 				<QuestionNavChips

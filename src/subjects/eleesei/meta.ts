@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "eleesei",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/legislacion-y-seguridad-informatica/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=3&documentId=14712409&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-12-10",
 	name: "Lexislación e Seguridade Informática",
 	translations: {

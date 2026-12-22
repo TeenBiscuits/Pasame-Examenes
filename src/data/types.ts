@@ -92,6 +92,8 @@ export interface Topic {
 	label: string;
 	translations: TitleTranslations;
 	icon: string;
+	/** Public Wuolah listing for the sponsored download of this topic PDF. */
+	wuolahUrl?: string;
 }
 
 export interface MegaTopic {
@@ -129,6 +131,8 @@ export interface Exam {
 }
 
 export interface SubjectMeta {
+	/** Public Wuolah listing for a sponsored download of all topic PDFs. */
+	wuolahUrl?: string;
 	id: string;
 	/** ISO date used by the sitemap for this subject and its child pages. */
 	lastmod: string;
