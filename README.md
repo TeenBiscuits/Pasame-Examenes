@@ -78,6 +78,16 @@ La aplicación queda disponible en [http://localhost:3000](http://localhost:3000
 | `pnpm run doctor` | Ejecuta React Doctor sin sustituir a Biome.                                         |
 | `pnpm readme`     | Actualiza la gráfica de cobertura y la tabla de asignaturas de este README.                                   |
 
+### PDFs para Wuolah
+
+```sh
+pnpm run pdf
+pnpm run pdf --subject LSI
+pnpm run pdf --subject LSI --topic fundamentos
+```
+
+El comando genera un PDF por tema en `public/pdfs/<id-asignatura>/`. Se ejecuta manualmente y los PDFs están excluidos de Git.
+
 ## Contenido
 
 Las asignaturas viven en `src/subjects`. Cada una tiene un `meta.ts` con sus temas y exámenes y un `questions.ts` con las preguntas. Las preguntas usan objetos TypeScript y pueden incluir Markdown, fórmulas y referencias a imágenes en la carpeta `assets` de la asignatura.

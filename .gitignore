@@ -24,3 +24,5 @@ src/subjects/questionSummaries.generated.ts
 public/og
 public/subjects-meta.json
 .env*
+
+/public/pdfs/
