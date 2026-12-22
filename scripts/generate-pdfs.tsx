@@ -1,14 +1,14 @@
-import { mkdir, readFile, readdir, rename, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { readFile, readdir, rm } from "node:fs/promises";
+import { isAbsolute, join, relative } from "node:path";
 import { parseArgs } from "node:util";
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
-import { renderToFile } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import { createServer } from "vite";
 import type { Question, SubjectMeta } from "../src/data/types";
 import { isIndexableSubject } from "../src/subjects/visibility";
-import { createTopicPdf, type TrackingLink } from "./topic-pdf";
+import type { TrackingLink } from "./topic-pdf";
+import { cachedAsset, fingerprint, rendererFingerprint } from "./generated-asset-cache";
 
 const root = join(import.meta.dirname, "..");
 const output = join(root, "public/pdfs");
@@ -27,6 +27,40 @@ function emojiImage(emoji: string) {
 	ctx.textBaseline = "middle";
 	ctx.fillText(emoji, 64, 64);
 	return canvas.toDataURL("image/png");
+}
+
+const imageFingerprints = new Map<string, Promise<string>>();
+async function questionFingerprint(questions: Question[]) {
+	const images = new Set<string>();
+	const content = JSON.stringify(questions, (_key, value: unknown) => {
+		if (typeof value !== "string" || !isAbsolute(value) || !value.startsWith(join(root, "src/subjects") + "/")) {
+			return value;
+		}
+		images.add(value);
+		return relative(root, value);
+	});
+	const hashes = await Promise.all([...images].map((image) => {
+		let hash = imageFingerprints.get(image);
+		if (!hash) {
+			hash = readFile(image).then((bytes) => createHash("sha256").update(bytes).digest("hex"));
+			imageFingerprints.set(image, hash);
+		}
+		return hash;
+	}));
+	return fingerprint([content, hashes]);
+}
+
+async function prunePdfs(expected: Set<string>) {
+	const folders = await readdir(output, { withFileTypes: true });
+	for (const folder of folders.filter((entry) => entry.isDirectory())) {
+		const directory = join(output, folder.name);
+		for (const entry of await readdir(directory, { withFileTypes: true })) {
+			const path = join(directory, entry.name);
+			if (entry.isFile() && entry.name.endsWith(".pdf") && !expected.has(path)) {
+				await rm(path, { force: true });
+			}
+		}
+	}
 }
 
 async function generate() {
@@ -85,9 +119,16 @@ async function generate() {
 		const icons = [...footer.split("function CreativeCommonsIcons()")[1]
 			.split("</span>")[0].matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
 		const favicon = join(root, "public/favicon-96x96.png");
-		if (!GlobalFonts.registerFromPath(join(root, "scripts/assets/fonts/NotoColorEmoji-Regular.ttf"), "Noto Color Emoji")) {
-			throw new Error("No se pudo cargar la fuente de emojis.");
-		}
+		const emojiFont = "scripts/assets/fonts/NotoColorEmoji-Regular.ttf";
+		const renderer = await rendererFingerprint([
+			"scripts/generate-pdfs.tsx", "scripts/topic-pdf.tsx", "scripts/pdf-math.tsx",
+			"scripts/generated-asset-cache.ts", "src/lib/image.ts", "public/favicon-96x96.png",
+			emojiFont, ...["Regular", "Bold", "Oblique"].map((style) =>
+				`scripts/assets/fonts/allo/Allo-${style}.woff`),
+		]);
+		const expected = new Set<string>();
+		const emojis = new Map<string, string>();
+		let rendered = 0;
 
 		for (const { meta, topic } of selected) {
 			const { questions } = await vite.ssrLoadModule(`/src/subjects/${meta.id}/questions.ts`) as { questions: Question[] };
@@ -103,25 +144,36 @@ async function generate() {
 				return url.href;
 			};
 			const qrUrl = track(site, "qr")!;
-			const qr = await QRCode.toDataURL(qrUrl, { width: 256, margin: 4 });
-			const folder = join(output, meta.id);
-			await mkdir(folder, { recursive: true });
-			const filename = join(folder, `${pdfId}.pdf`);
-			const temporary = join(folder, `.${basename(filename)}.${randomUUID()}.tmp`);
-			try {
-				const document = await createTopicPdf({
-					title: `${acronym(meta)} - ${topic.translations.es}`,
-					emoji: emojiImage(meta.icon), favicon, icons, track, qr, qrUrl,
+			const filename = join(output, meta.id, `${pdfId}.pdf`);
+			const topicQuestions = questions.filter((question) => question.topic === topic.key);
+			const title = `${acronym(meta)} - ${topic.translations.es}`;
+			const key = fingerprint([
+				renderer, title, meta.icon, icons, qrUrl, meta.contentLicense, meta.acknowledgments,
+				await questionFingerprint(topicQuestions),
+			]);
+			expected.add(filename);
+			if (await cachedAsset(filename, key, async () => {
+				const [{ createTopicPdf }, { renderToBuffer }] = await Promise.all([
+					import("./topic-pdf"), import("@react-pdf/renderer"),
+				]);
+				if (!emojis.size && !GlobalFonts.registerFromPath(join(root, emojiFont), "Noto Color Emoji")) {
+					throw new Error("No se pudo cargar la fuente de emojis.");
+				}
+				let emoji = emojis.get(meta.icon);
+				if (!emoji) {
+					emoji = emojiImage(meta.icon);
+					emojis.set(meta.icon, emoji);
+				}
+				const qr = await QRCode.toDataURL(qrUrl, { width: 256, margin: 4 });
+				return renderToBuffer(await createTopicPdf({
+					title, emoji, favicon, icons, track, qr, qrUrl,
 					license: meta.contentLicense, acknowledgments: meta.acknowledgments,
-					questions: questions.filter((question) => question.topic === topic.key),
-				});
-				await renderToFile(document, temporary);
-				await rename(temporary, filename);
-				console.log(filename);
-			} finally {
-				await rm(temporary, { force: true });
-			}
+					questions: topicQuestions,
+				}));
+			})) rendered++;
 		}
+		if (!values.subject && !values.topic) await prunePdfs(expected);
+		console.log(`PDFs: ${rendered} generados, ${expected.size - rendered} reutilizados.`);
 	} finally {
 		await vite.close();
 	}

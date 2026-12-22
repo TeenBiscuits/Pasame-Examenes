@@ -86,7 +86,7 @@ pnpm run pdf --subject LSI
 pnpm run pdf --subject LSI --topic fundamentos
 ```
 
-El comando genera un PDF por tema en `public/pdfs/<id-asignatura>/`. Se ejecuta manualmente y los PDFs están excluidos de Git.
+El comando genera un PDF por tema en `public/pdfs/<id-asignatura>/`. El build también genera todos los PDFs públicos y los excluye de Git. Los PDF y las imágenes OG reutilizan los archivos vigentes desde `.vercel/cache/pasame-examenes`. Un build con la caché vacía los genera de nuevo.
 
 ## Contenido
 
