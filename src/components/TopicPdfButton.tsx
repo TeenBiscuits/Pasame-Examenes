@@ -3,6 +3,7 @@ import { AngleRight, Eye, FileDownload, FileText } from "reicon-react";
 import type { Topic } from "../data/types";
 import { useT } from "../i18n/hooks";
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
+import { playCardHover } from "../lib/sound";
 import { isIndexableSubject } from "../subjects/visibility";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
 
@@ -160,7 +161,8 @@ export default function TopicPdfButton({
 							rel="sponsored noopener"
 							data-ruido="tap"
 							data-ruido-emphasis="subtle"
-							className="group border-accent/20 bg-accent/5 hover:border-accent/40 hover:bg-accent/10 focus-visible:ring-accent block overflow-hidden rounded-xl border transition-colors focus-visible:ring-2 focus-visible:outline-none"
+							onPointerEnter={(event) => playCardHover(event.pointerType)}
+							className="interactive-card group border-accent/20 bg-accent/5 hover:border-accent/40 hover:bg-accent/10 focus-visible:ring-accent block overflow-hidden rounded-xl border hover:shadow-md focus-visible:ring-2 focus-visible:outline-none"
 						>
 							<img
 								src={`/pdf-previews/${subjectId}.webp`}
