@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "iesede",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/internet-y-sistemas-distribuidos/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=3&documentId=14712399&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-10-17",
 	name: "Internet y Sistemas Distribuidos",
 	translations: {

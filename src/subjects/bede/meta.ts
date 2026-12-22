@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "bede",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/bases-de-datos/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=2&documentId=14712260&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-07-25",
 	name: "Bases de Datos",
 	translations: { gl: "Bases de Datos", es: "Bases de Datos", en: "Databases" },
@@ -16,6 +18,8 @@ export const meta: SubjectMeta = {
 	topics: [
 		{
 			key: "modelado-normalizacion",
+			wuolahUrl:
+				"https://wuolah.com/apuntes/bases-de-datos/preguntas-resueltas-examenes-preguntas-modelado-normalizacion-resueltas-solucio-14712261",
 			label: "Modelado y Normalización",
 			translations: {
 				gl: "Modelado e normalización",
@@ -26,6 +30,8 @@ export const meta: SubjectMeta = {
 		},
 		{
 			key: "recuperacion-concurrencia",
+			wuolahUrl:
+				"https://wuolah.com/apuntes/bases-de-datos/preguntas-resueltas-examenes-preguntas-recuperacion-concurrencia-resueltas-solu-14712262",
 			label: "Recuperación y Concurrencia",
 			translations: {
 				gl: "Recuperación e concorrencia",
@@ -36,6 +42,8 @@ export const meta: SubjectMeta = {
 		},
 		{
 			key: "ficheros",
+			wuolahUrl:
+				"https://wuolah.com/apuntes/bases-de-datos/preguntas-resueltas-examenes-preguntas-ficheros-resueltas-soluciones-final-pdf-14712260",
 			label: "Ficheros",
 			translations: { gl: "Ficheiros", es: "Ficheros", en: "Files" },
 			icon: "📁",

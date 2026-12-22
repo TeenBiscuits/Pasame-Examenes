@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "eseo",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/sistemas-operativos/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=2&documentId=14712515&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-12-21",
 	name: "Sistemas Operativos",
 	translations: {

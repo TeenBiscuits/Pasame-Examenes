@@ -2,6 +2,8 @@ import type { SubjectMeta } from "../../data/types";
 
 export const meta: SubjectMeta = {
 	id: "calculo",
+	wuolahUrl:
+		"https://wuolah.com/apuntes/calculo/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=1&documentId=14712348&utm_campaign=share-copy&utm_term=modal-share-copy",
 	lastmod: "2026-08-10",
 	name: "Cálculo",
 	translations: { gl: "Cálculo", es: "Cálculo", en: "Calculus" },
