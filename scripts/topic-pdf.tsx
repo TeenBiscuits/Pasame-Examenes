@@ -254,6 +254,9 @@ function QuestionDetails({ question: q, solved, track }: {
 			</View>)}
 		</View>)}
 		{q.type === "text" && <RichText style={styles.option} value={solved ? answers.join("\n") || "—" : "______________________________"} track={track} />}
+		{solved && (q.type === "trace" || q.type === "state-table") &&
+			typeof q.correctAnswer === "string" && q.correctAnswer.trim() &&
+			<RichText style={styles.option} value={q.correctAnswer} track={track} />}
 		{solved && q.explanation && <RichText style={styles.option} value={q.explanation} track={track} />}
 		{solved && q.development && <RichText style={styles.option} value={q.development} track={track} />}
 		{solved && figures(q.explanationImage)}
