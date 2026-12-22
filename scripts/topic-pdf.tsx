@@ -69,32 +69,43 @@ const styles = StyleSheet.create({
 	cell: { flex: 1, padding: 2, borderBottomWidth: 0.35, borderBottomColor: "#d1d5db" },
 });
 
+// Markdown and answer data may contain identical siblings (including blank code lines).
+function keyed<T>(items: readonly T[], identity: (item: T) => string) {
+	const occurrences = new Map<string, number>();
+	return items.map((item) => {
+		const value = identity(item);
+		const count = (occurrences.get(value) ?? 0) + 1;
+		occurrences.set(value, count);
+		return { item, key: JSON.stringify([value, count]) };
+	});
+}
+
 function inline(tokens: Token[], track: TrackingLink): ReactNode {
-	return tokens.map((token, index) => {
+	return keyed(tokens, (token) => token.raw).map(({ item: token, key }) => {
 		switch (token.type) {
 			case "pdf-math":
-				return equationText(token as Parameters<typeof equationText>[0], index);
+				return equationText(token as Parameters<typeof equationText>[0], key);
 			case "link": {
 				const link = token as Tokens.Link;
 				const src = track(link.href);
 				const label = inline(link.tokens, track);
-				return src ? <Link key={index} src={src} style={styles.link}>{label}</Link> : label;
+				return src ? <Link key={key} src={src} style={styles.link}>{label}</Link> : label;
 			}
 			case "strong":
-				return <Text key={index} style={styles.statement}>{inline(token.tokens ?? [], track)}</Text>;
+				return <Text key={key} style={styles.statement}>{inline(token.tokens ?? [], track)}</Text>;
 			case "em":
-				return <Text key={index} style={{ fontStyle: "italic" }}>{inline(token.tokens ?? [], track)}</Text>;
+				return <Text key={key} style={{ fontStyle: "italic" }}>{inline(token.tokens ?? [], track)}</Text>;
 			case "codespan":
 			case "code":
-				return <Text key={index} style={{ fontFamily: "Courier" }}>{token.text}</Text>;
+				return <Text key={key} style={{ fontFamily: "Courier" }}>{token.text}</Text>;
 			case "list":
-				return (token as Tokens.List).items.map((item, i) => <Text key={i}>
+				return keyed((token as Tokens.List).items, (item) => item.raw).map(({ item, key }, i) => <Text key={key}>
 					{i > 0 ? "\n" : ""}{token.ordered ? `${Number(token.start) + i}. ` : "• "}{inline(item.tokens, track)}
 				</Text>);
 			case "table": {
 				const table = token as Tokens.Table;
-				return [table.header, ...table.rows].map((row, i) => <Text key={i}>
-					{i > 0 ? "\n" : ""}{row.map((cell, j) => <Text key={j}>
+				return keyed([table.header, ...table.rows], (row) => JSON.stringify(row.map((cell) => cell.text))).map(({ item: row, key }, i) => <Text key={key}>
+					{i > 0 ? "\n" : ""}{keyed(row, (cell) => cell.text).map(({ item: cell, key }, j) => <Text key={key}>
 						{j > 0 ? "  |  " : ""}{inline(cell.tokens, track)}
 					</Text>)}
 				</Text>);
@@ -149,24 +160,27 @@ function RichText({ value, track, prefix, style, minPresenceAhead }: {
 
 	const blocks: ReactNode[] = [];
 	let prose: Token[] = [];
+	let proseKey: string | undefined;
 	let label = prefix;
 	function flushProse() {
 		while (prose[0]?.type === "space") prose.shift();
 		while (prose.at(-1)?.type === "space") prose.pop();
 		if (prose.length || label) {
-			blocks.push(<Text key={blocks.length} minPresenceAhead={minPresenceAhead}>{label}{inline(prose, track)}</Text>);
+			blocks.push(<Text key={`prose:${proseKey ?? "label"}`} minPresenceAhead={minPresenceAhead}>{label}{inline(prose, track)}</Text>);
 		}
 		prose = [];
+		proseKey = undefined;
 		label = undefined;
 	}
-	for (const token of tokens) {
+	for (const { item: token, key } of keyed(tokens, (token) => token.raw)) {
 		if (token.type !== "code") {
+			proseKey ??= key;
 			prose.push(token);
 			continue;
 		}
 		flushProse();
-		blocks.push(<View key={blocks.length} style={styles.codeBlock}>
-			{codeLines(token.text).map((line, index) => <Text key={index} wrap={false} style={styles.codeLine}>
+		blocks.push(<View key={key} style={styles.codeBlock}>
+			{keyed(codeLines(token.text), (line) => line).map(({ item: line, key }) => <Text key={key} wrap={false} style={styles.codeLine}>
 				{line ? line.replace(/ /g, "\u00a0") : "\u00a0"}
 			</Text>)}
 		</View>);
@@ -176,8 +190,10 @@ function RichText({ value, track, prefix, style, minPresenceAhead }: {
 }
 
 function figures(images: Question["image"]) {
-	return (Array.isArray(images) ? images : images ? [images] : []).map((image, index) =>
-		<Image key={index} src={typeof image === "string" ? image : image.img.src} style={styles.figure} />,
+	const sources = (Array.isArray(images) ? images : images ? [images] : [])
+		.map((image) => typeof image === "string" ? image : image.img.src);
+	return keyed(sources, (src) => src).map(({ item: src, key }) =>
+		<Image key={key} src={src} style={styles.figure} />,
 	);
 }
 
@@ -215,26 +231,26 @@ function QuestionDetails({ question: q, solved, track }: {
 
 	return <>
 		{!solved && figures(q.image)}
-		{q.type === "mc" && q.options?.map((option, index) =>
-			(!solved || index === correctOption) && <RichText key={index}
+		{q.type === "mc" && keyed(q.options ?? [], (option) => option).map(({ item: option, key }, index) =>
+			(!solved || index === correctOption) && <RichText key={key}
 				style={styles.option} value={optionLabel(option, index)} track={track} />)}
 		{q.type === "mc" && solved && !q.options?.[correctOption] && <RichText value={answers[0] ?? "—"} track={track} />}
 		{q.type === "matching" && <>
 			{!solved && <Text>{[...new Set(pairs.map(([, answer]) => answer))].sort().join(" / ")}</Text>}
-			{pairs.map(([label, answer], index) => <Text key={index} style={styles.option}>
+			{pairs.map(([label, answer]) => <Text key={label} style={styles.option}>
 				{rich(`${label}  —  ${solved ? answer : "________"}`, track)}
 			</Text>)}
 		</>}
-		{q.fillStatements?.map(({ label, text }, index) => <Text key={index} style={styles.option}>
+		{keyed(q.fillStatements ?? [], ({ label, text }) => JSON.stringify([label, text])).map(({ item: { label, text }, key }) => <Text key={key} style={styles.option}>
 			{rich(`${label ? `${label} ` : ""}${fill(text)}`, track)}
 		</Text>)}
-		{q.textParts?.map((part, index) => <View key={index} style={styles.option}>
+		{keyed(q.textParts ?? [], ({ label, text }) => JSON.stringify([label, text])).map(({ item: part, key }, index) => <View key={key} style={styles.option}>
 			<RichText prefix={`${part.label ?? `${String.fromCharCode(97 + index)})`} `} value={solved ? answers[index] || part.text : part.text} track={track} />
 			{solved && figures(part.explanationImage)}
 		</View>)}
-		{tables.map(({ headers, rows }, index) => <View key={index}>
-			{[headers, ...rows].map((row, rowIndex) => <View key={rowIndex} style={styles.row} wrap={false}>
-				{row.map((cell, column) => <Text key={column} style={styles.cell}>{rich(cell, track)}</Text>)}
+		{keyed(tables, ({ headers }) => JSON.stringify(headers)).map(({ item: { headers, rows }, key }) => <View key={key}>
+			{keyed([headers, ...rows], (row) => JSON.stringify(row)).map(({ item: row, key }) => <View key={key} style={styles.row} wrap={false}>
+				{keyed(row, (cell) => cell).map(({ item: cell, key }) => <Text key={key} style={styles.cell}>{rich(cell, track)}</Text>)}
 			</View>)}
 		</View>)}
 		{q.type === "text" && <RichText style={styles.option} value={solved ? answers.join("\n") || "—" : "______________________________"} track={track} />}
@@ -262,11 +278,11 @@ interface LayoutData {
 }
 
 interface ContentPage {
-	columns: ReactNode[][];
+	columns: React.ReactElement[][];
 	wide?: boolean;
 }
 
-async function paginate(blocks: ReactNode[]): Promise<ContentPage[]> {
+async function paginate(blocks: React.ReactElement[]): Promise<ContentPage[]> {
 	if (!blocks.length) return [{ columns: [[]] }];
 
 	// React PDF measures the actual font, images and wrapping at the final column width.
@@ -274,8 +290,8 @@ async function paginate(blocks: ReactNode[]): Promise<ContentPage[]> {
 	await pdf(<Document onRender={(result) => {
 		layout = (result as { _INTERNAL__LAYOUT__DATA_?: LayoutData })._INTERNAL__LAYOUT__DATA_;
 	}}>
-		{blocks.map((block, index) => <Page
-			key={index}
+		{blocks.map((block) => <Page
+			key={block.key}
 			size={[pageWidth, pageHeight]}
 			style={styles.page}
 			wrap={false}
@@ -288,7 +304,7 @@ async function paginate(blocks: ReactNode[]): Promise<ContentPage[]> {
 	}
 
 	const pages: ContentPage[] = [];
-	let columns: ReactNode[][] = [[]];
+	let columns: React.ReactElement[][] = [[]];
 	let heights: number[] = [];
 	let used = 0;
 	function flush() {
@@ -337,7 +353,7 @@ export async function createTopicPdf({
 	await prepareMath([questions, acknowledgments], bodyFontSize, columnWidth - 16);
 	const sections = [];
 	for (const solved of [false, true]) {
-		const blocks: ReactNode[] = questions.map((question, index) => <View key={question.id} style={styles.item}>
+		const blocks = questions.map((question, index) => <View key={question.id} style={styles.item}>
 			<RichText style={styles.statement} minPresenceAhead={14} prefix={`${index + 1}. `}
 				value={solved && question.type === "mc" ? "Respuesta" : question.question} track={track} />
 			<QuestionDetails question={question} solved={solved} track={track} />
@@ -368,7 +384,7 @@ export async function createTopicPdf({
 							El contenido está licenciado bajo {license?.name ?? "CC BY-SA 4.0"}
 						</Text>
 						{(!license || license.spdxId === "CC-BY-SA-4.0") && <View style={styles.licenseIcons}>
-							{icons.map((path, i) => <Svg key={i} width={8} height={8} viewBox="0 0 30 30">
+							{icons.map((path) => <Svg key={path} width={8} height={8} viewBox="0 0 30 30">
 								<Path d={path} fill="#374151" />
 							</Svg>)}
 						</View>}
@@ -379,7 +395,7 @@ export async function createTopicPdf({
 			</View>
 			<Text fixed style={styles.section}>{section.title}</Text>
 			{wide ? columns[0] : <View style={styles.columns} wrap={false}>
-				{columns.map((column, i) => <View key={i} style={styles.column}>{column}</View>)}
+				{columns.map((column) => <View key={column[0]?.key ?? "empty"} style={styles.column}>{column}</View>)}
 			</View>}
 		</Page>))}
 	</Document>;

@@ -108,11 +108,11 @@ export async function prepareMath(value: unknown, fontSize: number, maxWidth: nu
 	}
 }
 
-export function equationText(token: MathToken, index: number) {
+export function equationText(token: MathToken, reactKey: string) {
 	const image = cache.get(key(token));
 	if (!image) return token.raw;
 	const { src, width, height } = image;
-	return <React.Fragment key={index}>
+	return <React.Fragment key={reactKey}>
 		{token.display && "\n"}
 		<Text style={{ lineHeight: `${Math.max(12, height + 4)}pt` }}>
 			<Image src={src} style={{ width, height }} />
