@@ -29,7 +29,6 @@ import QuestionCard from "../components/QuestionCard";
 import QuestionNavChips from "../components/QuestionNavChips";
 import ScoreProgress from "../components/ScoreProgress";
 import SimulatorLayout from "../components/SimulatorLayout";
-import TopicPdfButton from "../components/TopicPdfButton";
 import type { Question, Topic } from "../data/types";
 import { useCompactScore } from "../hooks/useCompactScore";
 import {
@@ -212,13 +211,17 @@ function PracticePlayerHeader({
 								weight={randomOrderEnabled ? "Filled" : "Outline"}
 								aria-hidden="true"
 							/>
-							{randomOrderEnabled
-								? t.practice.questionsShuffled
-								: t.practice.shuffleQuestions}
+							<span className="sm:hidden">
+								{randomOrderEnabled
+									? t.practice.questionsShuffledShort
+									: t.practice.shuffleQuestionsShort}
+							</span>
+							<span className="hidden sm:inline">
+								{randomOrderEnabled
+									? t.practice.questionsShuffled
+									: t.practice.shuffleQuestions}
+							</span>
 						</button>
-						{topicInfo && (
-							<TopicPdfButton subjectId={subject.id} topics={[topicInfo]} />
-						)}
 					</div>
 				</div>
 				{scoreSummary && <div className="mt-3">{scoreSummary}</div>}

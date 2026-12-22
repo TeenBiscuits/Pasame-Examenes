@@ -442,6 +442,8 @@ export const gl: Translations = {
 		pointsTotal: "puntos en total",
 		shuffleQuestions: "Desordenar as preguntas?",
 		questionsShuffled: "Preguntas desordenadas!",
+		shuffleQuestionsShort: "Desordenar?",
+		questionsShuffledShort: "Desordenadas!",
 		allCorrect:
 			"Revisa as túas respostas. Verde = correctas. As preguntas de test, emparellar e traza autocorríxense; as de texto e encher ocos autoavalíanse.",
 		previous: "Anterior",

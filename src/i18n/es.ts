@@ -441,6 +441,8 @@ export const es: Translations = {
 		pointsTotal: "puntos en total",
 		shuffleQuestions: "¿Desordenar preguntas?",
 		questionsShuffled: "¡Preguntas Desordenadas!",
+		shuffleQuestionsShort: "¿Desordenar?",
+		questionsShuffledShort: "¡Desordenadas!",
 		allCorrect:
 			"Revisa tus respuestas. Verde = correctas. Las preguntas de test, emparejar y traza se autocorrigen; las de texto y rellenar huecos se autoevalúan.",
 		previous: "Anterior",
