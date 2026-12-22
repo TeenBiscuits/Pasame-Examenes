@@ -1,7 +1,10 @@
 export const en = {
 	topicPdf: {
+		individualDownloads: "Downloads by topic",
+		wuolahDownloadAll: "Download all PDFs on Wuolah",
 		wuolahDownload: "Download on Wuolah",
-		wuolahSupport: "Support the project with a sponsored download.",
+		wuolahSponsored: "Sponsored download",
+		wuolahSupport: "Support the project",
 		solutionsAtEnd: "The solutions are at the end of each PDF.",
 		single: "Topic PDF",
 		multiple: "Topic PDFs",

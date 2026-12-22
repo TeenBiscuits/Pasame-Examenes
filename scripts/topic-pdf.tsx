@@ -265,6 +265,7 @@ function QuestionDetails({ question: q, solved, track }: {
 
 interface TopicPdfProps {
 	title: string;
+	documentTitle: string;
 	emoji: string;
 	favicon: string;
 	icons: string[];
@@ -350,7 +351,7 @@ async function paginate(blocks: React.ReactElement[]): Promise<ContentPage[]> {
 }
 
 export async function createTopicPdf({
-	title, emoji, favicon, icons, track, qr, qrUrl, license, acknowledgments, questions,
+	title, documentTitle, emoji, favicon, icons, track, qr, qrUrl, license, acknowledgments, questions,
 }: TopicPdfProps) {
 	const home = track("https://pe.pablopl.dev/")!;
 	await prepareMath([questions, acknowledgments], bodyFontSize, columnWidth - 16);
@@ -367,7 +368,7 @@ export async function createTopicPdf({
 		sections.push({ title: solved ? "Respuestas" : "Preguntas", pages: await paginate(blocks) });
 	}
 
-	return <Document title={title} author="Pablo Portas López" language="es">
+	return <Document title={documentTitle} author="Pablo Portas López" language="es">
 		{sections.flatMap((section) => section.pages.map(({ columns, wide }, index) => <Page
 			key={`${section.title}-${index}`}
 			size={[pageWidth, pageHeight]}

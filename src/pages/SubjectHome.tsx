@@ -408,7 +408,11 @@ function TopicsSection({
 						/>
 						{filterLabel}
 					</button>
-					<TopicPdfButton subjectId={subject.id} topics={subject.topics} />
+					<TopicPdfButton
+						subjectId={subject.id}
+						topics={subject.topics}
+						wuolahUrl={subject.wuolahUrl}
+					/>
 					<button
 						data-ruido="open"
 						type="button"

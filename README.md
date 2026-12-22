@@ -78,7 +78,7 @@ La aplicación queda disponible en [http://localhost:3000](http://localhost:3000
 | `pnpm run doctor` | Ejecuta React Doctor sin sustituir a Biome.                                         |
 | `pnpm readme`     | Actualiza la gráfica de cobertura y la tabla de asignaturas de este README.                                   |
 
-### PDFs para Wuolah
+### PDFs de temas
 
 ```sh
 pnpm run pdf
@@ -86,7 +86,14 @@ pnpm run pdf --subject LSI
 pnpm run pdf --subject LSI --topic fundamentos
 ```
 
-El comando genera un PDF por tema en `public/pdfs/<id-asignatura>/`. El build también genera todos los PDFs públicos y los excluye de Git. Los PDF y las imágenes OG reutilizan los archivos vigentes desde `.vercel/cache/pasame-examenes`. Un build con la caché vacía los genera de nuevo.
+Por defecto, el comando genera los PDF de la web en `public/pdfs/<id-asignatura>/` con `utm_source=web`. El build ejecuta esta modalidad.
+
+```sh
+pnpm run pdf --wuolah
+pnpm run pdf --wuolah --subject LSI --topic fundamentos
+```
+
+La opción `--wuolah` guarda una copia por tema con `utm_source=wuolah` en `wuolah/<siglas>/`. Ambas modalidades distinguen clics (`utm_medium=pdf`) y escaneos (`utm_medium=qr`) y guardan el tema en `utm_content`. Las carpetas de salida están excluidas de Git. Los PDF y las imágenes OG reutilizan los archivos vigentes desde `.vercel/cache/pasame-examenes`.
 
 ## Contenido
 

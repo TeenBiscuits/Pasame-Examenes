@@ -11,7 +11,6 @@ import type { TrackingLink } from "./topic-pdf";
 import { cachedAsset, fingerprint, rendererFingerprint } from "./generated-asset-cache";
 
 const root = join(import.meta.dirname, "..");
-const output = join(root, "public/pdfs");
 const site = "https://pe.pablopl.dev/";
 
 function acronym(meta: SubjectMeta) {
@@ -50,7 +49,7 @@ async function questionFingerprint(questions: Question[]) {
 	return fingerprint([content, hashes]);
 }
 
-async function prunePdfs(expected: Set<string>) {
+async function prunePdfs(output: string, expected: Set<string>) {
 	const folders = await readdir(output, { withFileTypes: true });
 	for (const folder of folders.filter((entry) => entry.isDirectory())) {
 		const directory = join(output, folder.name);
@@ -68,14 +67,17 @@ async function generate() {
 		options: {
 			subject: { type: "string", short: "s" },
 			topic: { type: "string", short: "t" },
+			wuolah: { type: "boolean" },
 			help: { type: "boolean", short: "h" },
 		},
 	});
 	if (values.help) {
-		console.log("pnpm run pdf [--subject <siglas o id>] [--topic <clave>]");
+		console.log("pnpm run pdf [--wuolah] [--subject <siglas o id>] [--topic <clave>]");
 		return;
 	}
 
+	const source = values.wuolah ? "wuolah" : "web";
+	const output = join(root, values.wuolah ? "wuolah" : "public/pdfs");
 	const ids = (await readdir(join(root, "src/subjects"), { withFileTypes: true }))
 		.filter((entry) => entry.isDirectory() && isIndexableSubject(entry.name))
 		.map((entry) => entry.name).sort();
@@ -137,18 +139,25 @@ async function generate() {
 				if (!URL.canParse(href, site)) return undefined;
 				const url = new URL(href, site);
 				if (!["https:", "http:"].includes(url.protocol)) return undefined;
-				url.searchParams.set("utm_source", "wuolah");
+				url.searchParams.set("utm_source", source);
 				url.searchParams.set("utm_medium", medium);
 				url.searchParams.set("utm_campaign", "pasame-examenes");
 				url.searchParams.set("utm_content", pdfId);
 				return url.href;
 			};
 			const qrUrl = track(site, "qr")!;
-			const filename = join(output, meta.id, `${pdfId}.pdf`);
+			const topicName = topic.translations.es;
+			const subjectAcronym = acronym(meta);
+			const title = `${subjectAcronym} - ${topicName}`;
+			const documentTitle = values.wuolah
+				? `Preguntas ${topicName} resueltas - soluciones al final`
+				: title;
+			const filename = values.wuolah
+				? join(output, subjectAcronym, `${documentTitle.replace(/[<>:"/\\|?*]/g, "-")}.pdf`)
+				: join(output, meta.id, `${pdfId}.pdf`);
 			const topicQuestions = questions.filter((question) => question.topic === topic.key);
-			const title = `${acronym(meta)} - ${topic.translations.es}`;
 			const key = fingerprint([
-				renderer, title, meta.icon, icons, qrUrl, meta.contentLicense, meta.acknowledgments,
+				renderer, title, documentTitle, meta.icon, icons, qrUrl, meta.contentLicense, meta.acknowledgments,
 				await questionFingerprint(topicQuestions),
 			]);
 			expected.add(filename);
@@ -166,14 +175,14 @@ async function generate() {
 				}
 				const qr = await QRCode.toDataURL(qrUrl, { width: 256, margin: 4 });
 				return renderToBuffer(await createTopicPdf({
-					title, emoji, favicon, icons, track, qr, qrUrl,
+					title, documentTitle, emoji, favicon, icons, track, qr, qrUrl,
 					license: meta.contentLicense, acknowledgments: meta.acknowledgments,
 					questions: topicQuestions,
 				}));
 			})) rendered++;
 		}
-		if (!values.subject && !values.topic) await prunePdfs(expected);
-		console.log(`PDFs: ${rendered} generados, ${expected.size - rendered} reutilizados.`);
+		if (!values.wuolah && !values.subject && !values.topic) await prunePdfs(output, expected);
+		console.log(`PDFs (${source}): ${rendered} generados, ${expected.size - rendered} reutilizados.`);
 	} finally {
 		await vite.close();
 	}
