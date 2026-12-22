@@ -1,5 +1,5 @@
 import { type ReactNode, useId, useRef } from "react";
-import { Eye, FileDownload, FileText } from "reicon-react";
+import { AngleRight, Eye, FileDownload, FileText } from "reicon-react";
 import type { Topic } from "../data/types";
 import { useT } from "../i18n/hooks";
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
@@ -43,22 +43,25 @@ export default function TopicPdfButton({
 	subjectId,
 	topics,
 	wuolahUrl,
+	showDesktopLabel = false,
 }: {
 	subjectId: string;
 	wuolahUrl?: string;
+	showDesktopLabel?: boolean;
 	topics: readonly Pick<Topic, "key" | "label" | "icon" | "wuolahUrl">[];
 }) {
 	const t = useT().topicPdf;
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const titleId = useId();
 	const descriptionId = useId();
+	const downloadsId = useId();
 	useDialogDismiss(dialogRef);
 
 	if (!isIndexableSubject(subjectId) || !topics.length) return null;
 
 	const support = (
 		<>
-			{t.wuolahSponsored} · <strong>{t.wuolahSupport}</strong>
+			<strong>{t.wuolahSupport}</strong> · {t.wuolahSponsored}
 		</>
 	);
 	const title = topics.length === 1 ? t.single : t.multiple;
@@ -120,12 +123,19 @@ export default function TopicPdfButton({
 				data-ruido-emphasis="subtle"
 				type="button"
 				className={actionClass}
-				aria-label={title}
+				aria-label={showDesktopLabel ? undefined : title}
 				aria-haspopup="dialog"
 				onClick={() => showDialog(dialogRef.current)}
 			>
 				<FileText className="size-4 shrink-0" aria-hidden="true" />
-				{topics.length === 1 ? "PDF" : "PDFs"}
+				{showDesktopLabel ? (
+					<>
+						<span className="md:hidden">PDF</span>
+						<span className="hidden md:inline">{t.downloadAsPdf}</span>
+					</>
+				) : (
+					"PDF"
+				)}
 			</button>
 			<dialog
 				ref={dialogRef}
@@ -142,25 +152,71 @@ export default function TopicPdfButton({
 					<FileText className="size-5 shrink-0" aria-hidden="true" />
 					{title}
 				</ModalHeader>
-				<p id={descriptionId} className="text-fg-secondary mb-3 text-sm">
-					{t.solutionsAtEnd}
-				</p>
-				{wuolahUrl && (
-					<WuolahDownload
-						href={wuolahUrl}
-						label={t.wuolahDownloadAll}
-						description={support}
-					/>
-				)}
 				{wuolahUrl ? (
-					<details className="mt-3">
-						<summary className="text-fg-secondary hover:text-accent-fg focus-visible:ring-accent cursor-pointer rounded py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none">
-							{t.individualDownloads}
-						</summary>
-						{topicList}
-					</details>
+					<>
+						<a
+							href={wuolahUrl}
+							target="_blank"
+							rel="sponsored noopener"
+							data-ruido="tap"
+							data-ruido-emphasis="subtle"
+							className="group border-accent/20 bg-accent/5 hover:border-accent/40 hover:bg-accent/10 focus-visible:ring-accent block overflow-hidden rounded-xl border transition-colors focus-visible:ring-2 focus-visible:outline-none"
+						>
+							<img
+								src={`/pdf-previews/${subjectId}.webp`}
+								alt=""
+								width={960}
+								height={312}
+								loading="lazy"
+								decoding="async"
+								className="block h-auto w-full"
+							/>
+							<div className="border-accent/15 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-3 py-2.5 text-sm sm:flex-nowrap">
+								<span className="text-fg-secondary">{support}</span>
+								<span className="text-accent-fg inline-flex items-center gap-1.5 font-semibold group-hover:underline sm:shrink-0">
+									<FileDownload
+										className="size-4 shrink-0"
+										aria-hidden="true"
+									/>
+									{t.wuolahDownloadAll}
+								</span>
+							</div>
+						</a>
+						<details className="group mt-3">
+							<summary
+								aria-labelledby={downloadsId}
+								className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent flex cursor-pointer list-none items-center gap-x-3 rounded py-2 text-sm focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+							>
+								<span
+									id={downloadsId}
+									className="inline-flex items-center gap-1.5 font-medium"
+								>
+									<AngleRight
+										className="size-4 shrink-0 group-open:rotate-90 motion-safe:transition-transform"
+										aria-hidden="true"
+									/>
+									{t.individualDownloads}
+								</span>
+								<span
+									id={descriptionId}
+									className="text-fg-muted ml-auto text-right text-xs"
+								>
+									{t.solutionsAtEnd}
+								</span>
+							</summary>
+							{topicList}
+						</details>
+					</>
 				) : (
-					topicList
+					<>
+						{topicList}
+						<p
+							id={descriptionId}
+							className="text-fg-muted mt-3 text-right text-xs"
+						>
+							{t.solutionsAtEnd}
+						</p>
+					</>
 				)}
 			</dialog>
 		</>

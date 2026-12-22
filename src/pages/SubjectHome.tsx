@@ -406,9 +406,11 @@ function TopicsSection({
 							weight={allExamSourcesSelected ? "Outline" : "Filled"}
 							aria-hidden="true"
 						/>
-						{filterLabel}
+						<span className="md:hidden">{t.subjectHome.filterShort}</span>
+						<span className="hidden md:inline">{filterLabel}</span>
 					</button>
 					<TopicPdfButton
+						showDesktopLabel
 						subjectId={subject.id}
 						topics={subject.topics}
 						wuolahUrl={subject.wuolahUrl}

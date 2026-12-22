@@ -1,7 +1,8 @@
 export const en = {
 	topicPdf: {
-		individualDownloads: "Downloads by topic",
-		wuolahDownloadAll: "Download all PDFs on Wuolah",
+		downloadAsPdf: "Download as PDF",
+		individualDownloads: "Other downloads",
+		wuolahDownloadAll: "Download all PDFs",
 		wuolahDownload: "Download on Wuolah",
 		wuolahSponsored: "Sponsored download",
 		wuolahSupport: "Support the project",
@@ -102,6 +103,7 @@ export const en = {
 		communityDescription:
 			"Practice {count} questions{repeated} from {exams} compilations with model answers to review your responses.",
 		questionSources: "Question sources",
+		filterShort: "Filter",
 		filterByExam: "Filter by Exam",
 		excludedFromPractice: "Questions hidden in topics",
 		filterByCompilation: "Filter by Compilation",
