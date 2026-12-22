@@ -1,6 +1,16 @@
 import type { Translations } from "./en";
 
 export const gl: Translations = {
+	topicPdf: {
+		wuolahDownload: "Descargar en Wuolah",
+		wuolahSupport: "Apoia o proxecto cunha descarga patrocinada.",
+		solutionsAtEnd: "As solucións están ao final de cada PDF.",
+		single: "PDF do tema",
+		multiple: "PDFs por tema",
+		view: "Ver",
+		download: "Descargar",
+		close: "Pechar",
+	},
 	search: {
 		open: "Buscar",
 		placeholder: "Buscar materias, temas, recompilacións e exames",

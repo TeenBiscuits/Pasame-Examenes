@@ -20,6 +20,7 @@ export const meta: SubjectMeta = {
 	topics: [
 		{
 			key: "jdbc",
+			wuolahUrl: "https://wuolah.com/apuntes/bases-de-datos/link-14709143",
 			label: "JDBC",
 			translations: { gl: "JDBC", es: "JDBC", en: "JDBC" },
 			icon: "🗄️",

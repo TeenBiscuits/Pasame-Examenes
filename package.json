@@ -14,7 +14,7 @@
     "generate-content-stats": "tsx scripts/generate-question-summary-map.ts",
     "generate-og-images": "tsx scripts/generate-og-images.ts",
     "generate-build-assets": "pnpm run '/^generate-(content-stats|og-images)$/' && pnpm run pdf",
-    "predev": "pnpm run '/^generate-(content-stats|og-images)$/'",
+    "predev": "pnpm run generate-build-assets",
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate",
     "prebuild": "pnpm run generate-build-assets",

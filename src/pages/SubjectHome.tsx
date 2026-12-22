@@ -33,6 +33,7 @@ import { examIcons } from "../components/exam-icons";
 import Hero from "../components/Hero";
 import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import TopicCard from "../components/TopicCard";
+import TopicPdfButton from "../components/TopicPdfButton";
 import { clearTopicProgress, getTopicProgress } from "../data/store";
 import type { SubjectMeta, Topic } from "../data/types";
 import { useExamSelection } from "../hooks/useExamSelection";
@@ -407,6 +408,7 @@ function TopicsSection({
 						/>
 						{filterLabel}
 					</button>
+					<TopicPdfButton subjectId={subject.id} topics={subject.topics} />
 					<button
 						data-ruido="open"
 						type="button"

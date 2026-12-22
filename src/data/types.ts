@@ -92,6 +92,8 @@ export interface Topic {
 	label: string;
 	translations: TitleTranslations;
 	icon: string;
+	/** Public Wuolah listing for the sponsored download of this topic PDF. */
+	wuolahUrl?: string;
 }
 
 export interface MegaTopic {

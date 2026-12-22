@@ -1,4 +1,14 @@
 export const en = {
+	topicPdf: {
+		wuolahDownload: "Download on Wuolah",
+		wuolahSupport: "Support the project with a sponsored download.",
+		solutionsAtEnd: "The solutions are at the end of each PDF.",
+		single: "Topic PDF",
+		multiple: "Topic PDFs",
+		view: "View",
+		download: "Download",
+		close: "Close",
+	},
 	search: {
 		open: "Search",
 		placeholder: "Search subjects, topics, compilations, and exams",
