@@ -171,7 +171,7 @@ export default function TopicPdfButton({
 								height={312}
 								loading="lazy"
 								decoding="async"
-								className="block h-auto w-full"
+								className="block aspect-[2/1] w-full object-cover object-top sm:aspect-auto sm:h-auto"
 							/>
 							<div className="border-accent/15 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t px-3 py-2.5 text-sm sm:flex-nowrap">
 								<span className="text-fg-secondary">{support}</span>
