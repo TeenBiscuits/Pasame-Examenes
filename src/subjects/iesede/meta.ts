@@ -4,7 +4,7 @@ export const meta: SubjectMeta = {
 	id: "iesede",
 	wuolahUrl:
 		"https://wuolah.com/apuntes/internet-y-sistemas-distribuidos/explorar/creadores/pablopl?utm_source=wuolah&utm_medium=referral&utm_content=upload&communityId=10587&f_course=3&documentId=14712399&utm_campaign=share-copy&utm_term=modal-share-copy",
-	lastmod: "2026-10-17",
+	lastmod: "2026-12-23",
 	name: "Internet y Sistemas Distribuidos",
 	translations: {
 		gl: "Internet e Sistemas Distribuídos",
@@ -91,6 +91,17 @@ export const meta: SubjectMeta = {
 				en: "January 2026",
 			},
 			durationMinutes: 120,
+			hasPdf: false,
+		},
+		{
+			id: "preguntas-tipo-examen",
+			title: "Preguntas Tipo Examen",
+			translations: {
+				gl: "Preguntas Tipo Exame",
+				es: "Preguntas Tipo Examen",
+				en: "Exam-Style Questions",
+			},
+			durationMinutes: 20,
 			hasPdf: false,
 		},
 	],
