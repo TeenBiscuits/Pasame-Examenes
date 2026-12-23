@@ -1,7 +1,12 @@
 import { readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Expression, type PropertyName, SyntaxKind } from "typescript/ast";
+import {
+  type Expression,
+  type PropertyName,
+  type SourceFile,
+  SyntaxKind,
+} from "typescript/ast";
 import * as ast from "typescript/ast/is";
 import { API } from "typescript/sync";
 import type { QuestionSummary } from "../src/data/types";
@@ -96,27 +101,56 @@ function parseQuestion(
   };
 }
 
-function parseQuestions(sourcePath: string): QuestionSummary[] {
-  using parsed = api.createSourceFileFromFile(sourcePath);
-  const source = parsed.sourceFile;
-
+function findQuestionArray(source: SourceFile, name: string) {
   for (const statement of source.statements) {
     if (!ast.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
       if (
         ast.isIdentifier(declaration.name) &&
-        declaration.name.text === "questions" &&
+        declaration.name.text === name &&
         declaration.initializer &&
         ast.isArrayLiteralExpression(declaration.initializer)
       ) {
-        return declaration.initializer.elements.map((element) =>
-          parseQuestion(element, sourcePath),
-        );
+        return declaration.initializer;
       }
     }
   }
 
-  throw new Error(`Could not find the questions array in ${sourcePath}`);
+}
+
+function parseQuestions(sourcePath: string, name = "questions"): QuestionSummary[] {
+  using parsed = api.createSourceFileFromFile(sourcePath);
+  const source = parsed.sourceFile;
+  const array = findQuestionArray(source, name);
+  if (!array) throw new Error(`Could not find ${name} in ${sourcePath}`);
+
+  const imports = new Map<string, { path: string; name: string }>();
+  for (const statement of source.statements) {
+    if (!ast.isImportDeclaration(statement)) continue;
+    const modulePath = stringValue(statement.moduleSpecifier);
+    const bindings = statement.importClause?.namedBindings;
+    if (!modulePath?.startsWith("./") || !bindings || !ast.isNamedImports(bindings)) {
+      continue;
+    }
+
+    for (const binding of bindings.elements) {
+      imports.set(binding.name.text, {
+        path: resolve(dirname(sourcePath), `${modulePath}.ts`),
+        name: binding.propertyName?.text ?? binding.name.text,
+      });
+    }
+  }
+
+  return array.elements.flatMap((element) => {
+    if (!ast.isSpreadElement(element)) return [parseQuestion(element, sourcePath)];
+    const imported = ast.isIdentifier(element.expression)
+      ? imports.get(element.expression.text)
+      : undefined;
+    if (!imported || name !== "questions") {
+      throw new Error(`Expected an imported question array in ${sourcePath}`);
+    }
+    return parseQuestions(imported.path, imported.name);
+  });
 }
 
 function addPoints(
