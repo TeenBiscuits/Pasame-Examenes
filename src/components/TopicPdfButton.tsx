@@ -4,6 +4,7 @@ import type { Topic } from "../data/types";
 import { useT } from "../i18n/hooks";
 import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import { playCardHover } from "../lib/sound";
+import { track } from "../lib/umami";
 import { isIndexableSubject } from "../subjects/visibility";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
 
@@ -12,11 +13,15 @@ const actionClass =
 
 function WuolahDownload({
 	href,
+	subjectId,
+	topic,
 	label,
 	description,
 	topicLabel,
 }: {
 	href: string;
+	subjectId: string;
+	topic: string;
 	label: string;
 	description: ReactNode;
 	topicLabel?: string;
@@ -28,6 +33,9 @@ function WuolahDownload({
 				href={href}
 				target="_blank"
 				rel="sponsored noopener"
+				onClick={() =>
+					track("wuolah_click", { subjectId, scope: "topic", topic })
+				}
 				className="text-accent-fg hover:underline focus-visible:ring-accent inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none sm:shrink-0 sm:whitespace-nowrap"
 				aria-label={topicLabel ? `${label}: ${topicLabel}` : undefined}
 				data-ruido="tap"
@@ -84,6 +92,9 @@ export default function TopicPdfButton({
 								href={href}
 								target="_blank"
 								rel="noopener"
+								onClick={() =>
+									track("pdf_view", { subjectId, topic: topic.key })
+								}
 								className={actionClass}
 								aria-label={`${t.view}: ${topic.label}`}
 								data-ruido="tap"
@@ -95,6 +106,9 @@ export default function TopicPdfButton({
 							<a
 								href={href}
 								download={filename}
+								onClick={() =>
+									track("pdf_download", { subjectId, topic: topic.key })
+								}
 								className={actionClass}
 								aria-label={`${t.download}: ${topic.label}`}
 								data-ruido="tap"
@@ -107,6 +121,8 @@ export default function TopicPdfButton({
 						{topic.wuolahUrl && (
 							<WuolahDownload
 								href={topic.wuolahUrl}
+								subjectId={subjectId}
+								topic={topic.key}
 								label={t.wuolahDownload}
 								description={support}
 								topicLabel={topic.label}
@@ -159,6 +175,9 @@ export default function TopicPdfButton({
 							href={wuolahUrl}
 							target="_blank"
 							rel="sponsored noopener"
+							onClick={() =>
+								track("wuolah_click", { subjectId, scope: "subject" })
+							}
 							data-ruido="tap"
 							data-ruido-emphasis="subtle"
 							onPointerEnter={(event) => playCardHover(event.pointerType)}

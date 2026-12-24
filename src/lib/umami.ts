@@ -93,9 +93,9 @@ export function setSessionData(data: UmamiData): void {
 const UMAMI_UID_KEY = "umami_uid";
 
 export function getDistinctId(): string {
-	if (typeof localStorage === "undefined") return "";
 	let id: string;
 	try {
+		if (typeof localStorage === "undefined") return "";
 		id = localStorage.getItem(UMAMI_UID_KEY) || "";
 	} catch {
 		return "";

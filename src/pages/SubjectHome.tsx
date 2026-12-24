@@ -782,7 +782,7 @@ function PdfLinksSection({
 					rel="noopener noreferrer"
 					className="text-accent-fg bg-accent-light border-accent-border hover:bg-accent-light focus-visible:ring-accent inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-95"
 					onClick={() => {
-						track("file_download", {
+						track("pdf_view", {
 							file: `Exam-${exam.id}.pdf`,
 							subjectId: subject.id,
 							examId: exam.id,

@@ -51,14 +51,15 @@ export default function SessionTracker() {
 	);
 
 	useEffect(() => {
-		const id = getDistinctId();
-		if (!id) return;
-
-		const identifySession = () => identify({ id, ...sessionData });
-		identifySession();
+		const identifySession = () =>
+			identify({ id: getDistinctId(), ...sessionData });
+		if (window.umami) {
+			identifySession();
+			return;
+		}
 
 		const trackerScript = document.getElementById(UMAMI_SCRIPT_ID);
-		trackerScript?.addEventListener("load", identifySession);
+		trackerScript?.addEventListener("load", identifySession, { once: true });
 		return () => trackerScript?.removeEventListener("load", identifySession);
 	}, [sessionData]);
 
