@@ -203,10 +203,18 @@ export default function TopicPdfButton({
 								</span>
 							</div>
 						</a>
-						<details className="group mt-3">
+						<iframe
+							src="https://github.com/sponsors/TeenBiscuits/card"
+							title="GitHub Sponsors · TeenBiscuits"
+							width={600}
+							height={225}
+							loading="lazy"
+							className="mx-auto mt-4 mb-4 block w-full max-w-[600px] border-0 min-[375px]:max-sm:mb-1 min-[375px]:max-sm:h-48 sm:h-28 md:mb-1 md:h-20"
+						/>
+						<details className="group">
 							<summary
 								aria-labelledby={downloadsId}
-								className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent flex cursor-pointer list-none items-center gap-x-3 rounded py-2 text-sm focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+								className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent flex cursor-pointer list-none items-center gap-x-3 rounded pb-2 text-sm focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
 							>
 								<span
 									id={downloadsId}
