@@ -79,7 +79,7 @@ export default function SubjectHome({
 	const subject = subjectId ? getSubject(subjectId) : undefined;
 	const { selectedExamIds, setSelectedExamIds } = useExamSelection(subject);
 	const questionsLoaded = !!subject;
-	const [, setProgressRevision] = useState(0);
+	const [progressRevision, setProgressRevision] = useState(0);
 	const storageReady = useSyncExternalStore(
 		subscribeToHydration,
 		() => true,
@@ -103,19 +103,24 @@ export default function SubjectHome({
 				: getSelectedSubjectBuildStats(buildStats, selectedExamIds),
 		[allExamSourcesSelected, buildStats, selectedExamIds],
 	);
-	const progress = useMemo(
-		() =>
-			subject && questionsLoaded && storageReady
-				? getTopicProgress(
-						subject.id,
-						Object.entries(selectedStats.topicStats).map(([topic, stats]) => ({
-							topic,
-							points: stats.points,
-						})),
-					)
-				: {},
-		[subject, questionsLoaded, storageReady, selectedStats.topicStats],
-	);
+	const progress = useMemo(() => {
+		if (progressRevision < 0 || !subject || !questionsLoaded || !storageReady) {
+			return {};
+		}
+		return getTopicProgress(
+			subject.id,
+			Object.entries(selectedStats.topicStats).map(([topic, stats]) => ({
+				topic,
+				points: stats.points,
+			})),
+		);
+	}, [
+		progressRevision,
+		subject,
+		questionsLoaded,
+		storageReady,
+		selectedStats.topicStats,
+	]);
 	if (!subject) {
 		return <SubjectNotFound />;
 	}

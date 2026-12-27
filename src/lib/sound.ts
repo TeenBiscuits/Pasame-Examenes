@@ -16,6 +16,28 @@ const LAST_AUDIBLE_VOLUME_KEY = "sound-last-audible-volume";
 export const DEFAULT_SOUND_VOLUME = 100;
 
 let cachedSoundVolume: number | null = null;
+let storageListenerBound = false;
+let soundInitialized = false;
+
+function ensureSoundStorageListener() {
+	if (storageListenerBound || typeof window === "undefined") return;
+	storageListenerBound = true;
+	window.addEventListener("storage", (event) => {
+		if (event.storageArea && event.storageArea !== window.localStorage) {
+			return;
+		}
+		if (
+			event.key === null ||
+			event.key === SOUND_VOLUME_KEY ||
+			event.key === SOUND_ENABLED_KEY
+		) {
+			cachedSoundVolume = null;
+			if (soundInitialized) {
+				applySoundVolume(getStoredSoundVolume());
+			}
+		}
+	});
+}
 
 function clampVolume(volume: number): number {
 	if (!Number.isFinite(volume)) return DEFAULT_SOUND_VOLUME;
@@ -28,6 +50,8 @@ function applySoundVolume(volume: number) {
 }
 
 export function getStoredSoundVolume(): number {
+	if (typeof window === "undefined") return DEFAULT_SOUND_VOLUME;
+	ensureSoundStorageListener();
 	if (cachedSoundVolume !== null) return cachedSoundVolume;
 	try {
 		const storedValue = localStorage.getItem(SOUND_VOLUME_KEY);
@@ -63,15 +87,18 @@ export { unlock as unlockSound };
 
 export function initializeSound() {
 	setTheme(wood);
+	soundInitialized = true;
 	applySoundVolume(getStoredSoundVolume());
 	const unbind = bind();
 	return () => {
+		soundInitialized = false;
 		unbind();
 		stopAll();
 	};
 }
 
 export function updateSoundVolume(volume: number): number {
+	ensureSoundStorageListener();
 	const nextVolume = clampVolume(volume);
 	const enabled = nextVolume > 0;
 	cachedSoundVolume = nextVolume;
