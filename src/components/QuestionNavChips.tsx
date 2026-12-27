@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { memo, type Ref } from "react";
 import { Send } from "reicon-react";
 import type { Question } from "../data/types";
 import type { QuestionResult } from "../lib/grading";
@@ -28,7 +28,7 @@ interface QuestionNavChipsProps {
 	submit: { label: string; disabled: boolean; onClick: () => void };
 }
 
-export default function QuestionNavChips({
+const QuestionNavChips = memo(function QuestionNavChips({
 	questions,
 	answers,
 	currentIndex,
@@ -134,4 +134,6 @@ export default function QuestionNavChips({
 			</div>
 		</div>
 	);
-}
+});
+
+export default QuestionNavChips;

@@ -1,9 +1,39 @@
 import type { ExamAttempt } from "./types";
 
+const attemptsCache = new Map<
+	string,
+	{ raw: string | null; attempts: ExamAttempt[] }
+>();
+const seenScoreCache = new Map<string, number | undefined>();
+let storageListenerBound = false;
+
+function ensureStorageListener() {
+	if (storageListenerBound || typeof window === "undefined") return;
+	storageListenerBound = true;
+	window.addEventListener("storage", (event) => {
+		if (event.key === null) {
+			attemptsCache.clear();
+			seenScoreCache.clear();
+			return;
+		}
+		if (event.key.startsWith("exam-attempts:")) {
+			attemptsCache.delete(event.key.slice("exam-attempts:".length));
+		} else if (event.key.startsWith("topic-progress-seen:")) {
+			seenScoreCache.delete(event.key);
+		}
+	});
+}
+
 function getAttempts(subjectId: string): ExamAttempt[] {
+	ensureStorageListener();
 	try {
-		const data = localStorage.getItem(`exam-attempts:${subjectId}`);
-		return data ? JSON.parse(data) : [];
+		const raw = localStorage.getItem(`exam-attempts:${subjectId}`);
+		const cached = attemptsCache.get(subjectId);
+		if (cached && cached.raw === raw) return cached.attempts;
+		const parsed: unknown = raw ? JSON.parse(raw) : [];
+		const attempts = Array.isArray(parsed) ? (parsed as ExamAttempt[]) : [];
+		attemptsCache.set(subjectId, { raw, attempts });
+		return attempts;
 	} catch {
 		return [];
 	}
@@ -14,11 +44,20 @@ function seenScoreKey(subjectId: string, topic: string) {
 }
 
 function getSeenScore(subjectId: string, topic: string, fallback: number) {
+	ensureStorageListener();
+	const key = seenScoreKey(subjectId, topic);
+	if (seenScoreCache.has(key)) {
+		const cached = seenScoreCache.get(key);
+		return cached === undefined ? fallback : cached;
+	}
 	try {
-		const value = localStorage.getItem(seenScoreKey(subjectId, topic));
-		return value === null || !Number.isFinite(Number(value))
-			? fallback
-			: Number(value);
+		const value = localStorage.getItem(key);
+		const parsed =
+			value === null || !Number.isFinite(Number(value))
+				? undefined
+				: Number(value);
+		seenScoreCache.set(key, parsed);
+		return parsed === undefined ? fallback : parsed;
 	} catch {
 		return fallback;
 	}
@@ -32,7 +71,9 @@ export function markTopicProgressSeen(
 	try {
 		const seen = getSeenScore(subjectId, topic, -Infinity);
 		if (score > seen) {
-			localStorage.setItem(seenScoreKey(subjectId, topic), String(score));
+			const key = seenScoreKey(subjectId, topic);
+			localStorage.setItem(key, String(score));
+			seenScoreCache.set(key, score);
 		}
 	} catch {
 		/* Progress can still be displayed when browser storage is unavailable. */
@@ -41,7 +82,7 @@ export function markTopicProgressSeen(
 
 export function saveAttempt(subjectId: string, attempt: ExamAttempt) {
 	try {
-		const attempts = getAttempts(subjectId);
+		const attempts = [...getAttempts(subjectId)];
 		if (attempt.mode === "practice" && attempt.topic) {
 			const topic = attempt.topic;
 			const previousBest = attempts.reduce(
@@ -59,10 +100,9 @@ export function saveAttempt(subjectId: string, attempt: ExamAttempt) {
 			}
 		}
 		attempts.push(attempt);
-		localStorage.setItem(
-			`exam-attempts:${subjectId}`,
-			JSON.stringify(attempts),
-		);
+		const raw = JSON.stringify(attempts);
+		localStorage.setItem(`exam-attempts:${subjectId}`, raw);
+		attemptsCache.set(subjectId, { raw, attempts });
 	} catch (e) {
 		console.error("Failed to save attempt", e);
 	}
@@ -83,16 +123,20 @@ export function clearTopicProgress(subjectId: string): number {
 			(attempt) => attempt.mode !== "practice",
 		);
 		if (remainingAttempts.length > 0) {
-			localStorage.setItem(
-				`exam-attempts:${subjectId}`,
-				JSON.stringify(remainingAttempts),
-			);
+			const raw = JSON.stringify(remainingAttempts);
+			localStorage.setItem(`exam-attempts:${subjectId}`, raw);
+			attemptsCache.set(subjectId, { raw, attempts: remainingAttempts });
 		} else {
 			localStorage.removeItem(`exam-attempts:${subjectId}`);
+			attemptsCache.set(subjectId, { raw: null, attempts: [] });
 		}
 
 		for (const { topic } of practiceAttempts) {
-			if (topic) localStorage.removeItem(seenScoreKey(subjectId, topic));
+			if (topic) {
+				const key = seenScoreKey(subjectId, topic);
+				localStorage.removeItem(key);
+				seenScoreCache.delete(key);
+			}
 		}
 
 		return practiceAttempts.length;

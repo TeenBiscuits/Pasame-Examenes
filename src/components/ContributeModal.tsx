@@ -1,24 +1,42 @@
-import { type RefObject, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BranchUp, Envelope, PlusCircle2 } from "reicon-react";
 import { useT } from "../i18n/hooks";
-import { closeDialog, useDialogClose, useDialogDismiss } from "../lib/dialog";
+import {
+	closeDialog,
+	showDialog,
+	useDialogClose,
+	useDialogDismiss,
+} from "../lib/dialog";
 import { track } from "../lib/umami";
 import BlobatarCreator from "./BlobatarCreator";
 import ContributorAvatar from "./ContributorAvatar";
 import { compactModalDialogClass, ModalActionLink, ModalHeader } from "./Modal";
 
 export default function ContributeModal({
-	dialogRef,
+	openRequest,
+	onCloseComplete,
 }: {
-	dialogRef: RefObject<HTMLDialogElement | null>;
+	openRequest: number;
+	onCloseComplete: () => void;
 }) {
 	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [username, setUsername] = useState("");
 	const [showOptions, setShowOptions] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 	const optionsRef = useRef<HTMLParagraphElement>(null);
+
+	useEffect(() => {
+		if (openRequest <= 0) return;
+		setIsOpen(true);
+		showDialog(dialogRef.current);
+	}, [openRequest]);
+
 	useDialogClose(dialogRef, () => {
+		setIsOpen(false);
 		setShowOptions(false);
 		setUsername("");
+		onCloseComplete();
 	});
 	useDialogDismiss(dialogRef);
 	return (
@@ -37,7 +55,7 @@ export default function ContributeModal({
 				{t.contributors.title}
 			</ModalHeader>
 
-			{showOptions ? (
+			{isOpen && showOptions ? (
 				<>
 					<p
 						ref={optionsRef}
@@ -94,7 +112,7 @@ export default function ContributeModal({
 						/>
 					</div>
 				</>
-			) : (
+			) : isOpen ? (
 				<BlobatarCreator
 					username={username}
 					onUsernameChange={setUsername}
@@ -103,7 +121,7 @@ export default function ContributeModal({
 						requestAnimationFrame(() => optionsRef.current?.focus());
 					}}
 				/>
-			)}
+			) : null}
 		</dialog>
 	);
 }

@@ -15,6 +15,8 @@ const LAST_AUDIBLE_VOLUME_KEY = "sound-last-audible-volume";
 
 export const DEFAULT_SOUND_VOLUME = 100;
 
+let cachedSoundVolume: number | null = null;
+
 function clampVolume(volume: number): number {
 	if (!Number.isFinite(volume)) return DEFAULT_SOUND_VOLUME;
 	return Math.min(100, Math.max(0, volume));
@@ -26,15 +28,21 @@ function applySoundVolume(volume: number) {
 }
 
 export function getStoredSoundVolume(): number {
+	if (cachedSoundVolume !== null) return cachedSoundVolume;
 	try {
 		const storedValue = localStorage.getItem(SOUND_VOLUME_KEY);
 		if (storedValue !== null) {
-			return clampVolume(Number(storedValue));
+			cachedSoundVolume = clampVolume(Number(storedValue));
+			return cachedSoundVolume;
 		}
-		if (localStorage.getItem(SOUND_ENABLED_KEY) === "false") return 0;
+		if (localStorage.getItem(SOUND_ENABLED_KEY) === "false") {
+			cachedSoundVolume = 0;
+			return 0;
+		}
 	} catch {
 		/* localStorage unavailable */
 	}
+	cachedSoundVolume = DEFAULT_SOUND_VOLUME;
 	return DEFAULT_SOUND_VOLUME;
 }
 
@@ -66,6 +74,7 @@ export function initializeSound() {
 export function updateSoundVolume(volume: number): number {
 	const nextVolume = clampVolume(volume);
 	const enabled = nextVolume > 0;
+	cachedSoundVolume = nextVolume;
 
 	applySoundVolume(nextVolume);
 	try {
@@ -82,12 +91,13 @@ export function updateSoundVolume(volume: number): number {
 }
 
 export function playCardHover(pointerType: string) {
-	if (pointerType === "mouse") {
-		play("select", { emphasis: "subtle", volume: 0.45 });
-	}
+	if (pointerType !== "mouse") return;
+	if (getStoredSoundVolume() === 0) return;
+	play("select", { emphasis: "subtle", volume: 0.45 });
 }
 
 export function playQuestionNavigation(direction: "prev" | "next") {
+	if (getStoredSoundVolume() === 0) return;
 	play("select", {
 		emphasis: "subtle",
 		pan: direction === "prev" ? -0.75 : 0.75,

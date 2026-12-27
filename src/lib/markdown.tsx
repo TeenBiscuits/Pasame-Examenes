@@ -1,5 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+	Component,
+	lazy,
+	memo,
+	Suspense,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import type { ExtraProps } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
@@ -240,7 +248,20 @@ function DeferredCodeHighlight({
 
 	useEffect(() => {
 		if (isSyntaxHighlighterLoaded()) return;
-		const timeoutId = window.setTimeout(() => setIsReady(true), 1000);
+		const browserWindow = window as Window & {
+			requestIdleCallback?: (
+				callback: () => void,
+				options?: { timeout: number },
+			) => number;
+			cancelIdleCallback?: (id: number) => void;
+		};
+		if (browserWindow.requestIdleCallback) {
+			const idleId = browserWindow.requestIdleCallback(() => setIsReady(true), {
+				timeout: 250,
+			});
+			return () => browserWindow.cancelIdleCallback?.(idleId);
+		}
+		const timeoutId = window.setTimeout(() => setIsReady(true), 100);
 		return () => window.clearTimeout(timeoutId);
 	}, []);
 
@@ -362,7 +383,50 @@ function CodeRenderer({ className, children }: ComponentProps<"code">) {
 	);
 }
 
-export function Markdown({
+const markdownComponents = {
+	pre: MarkdownPre,
+	code: CodeRenderer,
+	a: MarkdownLink,
+	img: MarkdownImage,
+	table: ({ children }: ComponentProps<"table">) => (
+		<ScrollableTable>
+			<table className="m-0 w-max min-w-full border-collapse text-left text-sm leading-normal">
+				{children}
+			</table>
+		</ScrollableTable>
+	),
+	th: ({ children }: ComponentProps<"th">) => (
+		<th className="border-border border-b px-3 py-2 font-semibold whitespace-nowrap">
+			{children}
+		</th>
+	),
+	td: ({ children }: ComponentProps<"td">) => (
+		<td className="border-border border-b px-3 py-2 whitespace-nowrap">
+			{children}
+		</td>
+	),
+};
+
+const inlineAllowedElements = [
+	"a",
+	"code",
+	"del",
+	"em",
+	"strong",
+	"sub",
+	"sup",
+	"br",
+	"span",
+	"img",
+];
+
+const inlineMarkdownComponents = {
+	a: MarkdownLink,
+	code: CodeRenderer,
+	img: MarkdownImage,
+};
+
+export const Markdown = memo(function Markdown({
 	children,
 	className,
 }: {
@@ -380,37 +444,19 @@ export function Markdown({
 			<ReactMarkdown
 				remarkPlugins={remarkPlugins}
 				rehypePlugins={rehypePlugins}
-				components={{
-					pre: MarkdownPre,
-					code: CodeRenderer,
-					a: MarkdownLink,
-					img: MarkdownImage,
-					table: ({ children }) => (
-						<ScrollableTable>
-							<table className="m-0 w-max min-w-full border-collapse text-left text-sm leading-normal">
-								{children}
-							</table>
-						</ScrollableTable>
-					),
-					th: ({ children }) => (
-						<th className="border-border border-b px-3 py-2 font-semibold whitespace-nowrap">
-							{children}
-						</th>
-					),
-					td: ({ children }) => (
-						<td className="border-border border-b px-3 py-2 whitespace-nowrap">
-							{children}
-						</td>
-					),
-				}}
+				components={markdownComponents}
 			>
 				{children}
 			</ReactMarkdown>
 		</div>
 	);
-}
+});
 
-export function InlineMarkdown({ children }: { children: string }) {
+export const InlineMarkdown = memo(function InlineMarkdown({
+	children,
+}: {
+	children: string;
+}) {
 	const mathPlugins = useMathPlugins(children);
 	if (!children) return null;
 	const remarkPlugins = mathPlugins
@@ -421,26 +467,11 @@ export function InlineMarkdown({ children }: { children: string }) {
 		<ReactMarkdown
 			remarkPlugins={remarkPlugins}
 			rehypePlugins={rehypePlugins}
-			allowedElements={[
-				"a",
-				"code",
-				"del",
-				"em",
-				"strong",
-				"sub",
-				"sup",
-				"br",
-				"span",
-				"img",
-			]}
-			components={{
-				a: MarkdownLink,
-				code: CodeRenderer,
-				img: MarkdownImage,
-			}}
+			allowedElements={inlineAllowedElements}
+			components={inlineMarkdownComponents}
 			unwrapDisallowed
 		>
 			{children}
 		</ReactMarkdown>
 	);
-}
+});

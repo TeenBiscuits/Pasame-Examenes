@@ -9,15 +9,15 @@ import { topicRouteData } from "./-route-data";
 
 export const Route = createFileRoute("/$lang/$subjectId_/practice_/$topic")({
 	pendingComponent: PracticeTopicPending,
-	pendingMs: 0,
-	pendingMinMs: 300,
+	pendingMs: 120,
+	pendingMinMs: 150,
 	loader: async ({ params }) => {
-		const routeData = topicRouteData(params.subjectId, params.topic);
-		const [questions, megatopicLabel] = await Promise.all([
+		const [routeData, questions, megatopicLabel] = await Promise.all([
+			topicRouteData(params.subjectId, params.topic),
 			getQuestionsByTopic(params.subjectId, params.topic),
 			getTopicMegaTopicLabel(params.subjectId, params.topic),
 		]);
-		await preloadSimulatorDependencies(questions);
+		await preloadSimulatorDependencies(questions, "practice");
 
 		return { ...routeData, questions, megatopicLabel };
 	},

@@ -7,10 +7,10 @@ import {
 import { Suspense, useEffect } from "react";
 import AppChrome from "../components/AppChrome";
 import LangNotFound from "../components/LangNotFound";
-import LoadingProvider from "../components/LoadingProvider";
 import { I18nProvider } from "../i18n/context";
 import { isLang } from "../i18n/context-value";
 import { detectPreferredLang } from "../i18n/detect-lang";
+import { loadTranslations } from "../i18n/translation-loader";
 import { ssrDuringBuildPrerender } from "../lib/ssr";
 import { createNoIndexHead } from "../seo/head";
 import { buildNotFoundMeta } from "../seo/meta";
@@ -18,8 +18,11 @@ import { ThemeProvider } from "../theme/context";
 
 export const Route = createFileRoute("/$lang")({
 	ssr: ssrDuringBuildPrerender,
-	beforeLoad: ({ location, params }) => {
-		if (isLang(params.lang)) return;
+	beforeLoad: async ({ location, params }) => {
+		if (isLang(params.lang)) {
+			await loadTranslations(params.lang);
+			return;
+		}
 
 		const segments = location.pathname.split("/").filter(Boolean);
 		const [subjectId, section, value] = segments;
@@ -85,11 +88,9 @@ function LangLayout() {
 		<ThemeProvider>
 			<Suspense fallback={<LanguageLoadingFallback />}>
 				<I18nProvider initialLang={lang}>
-					<LoadingProvider>
-						<AppChrome>
-							<Outlet />
-						</AppChrome>
-					</LoadingProvider>
+					<AppChrome>
+						<Outlet />
+					</AppChrome>
 				</I18nProvider>
 			</Suspense>
 		</ThemeProvider>

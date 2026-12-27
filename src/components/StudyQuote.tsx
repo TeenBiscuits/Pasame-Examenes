@@ -1,8 +1,11 @@
 import {
 	type CSSProperties,
 	type KeyboardEvent,
+	lazy,
 	type PointerEvent as ReactPointerEvent,
 	type RefObject,
+	Suspense,
+	useCallback,
 	useEffect,
 	useRef,
 	useState,
@@ -11,9 +14,14 @@ import { ArrowRightUp } from "reicon-react";
 import { CONTRIBUTORS } from "../data/contributors";
 import { useT } from "../i18n/hooks";
 import { getBlobatarColor } from "../lib/blobatar";
-import { showDialog } from "../lib/dialog";
-import ContributeModal from "./ContributeModal";
 import ContributorAvatar from "./ContributorAvatar";
+
+const loadContributeModal = () => import("./ContributeModal");
+const ContributeModal = lazy(loadContributeModal);
+
+function preloadContributeModal() {
+	void loadContributeModal();
+}
 
 const NAME_GRACE_PERIOD_MS = 2000;
 
@@ -308,6 +316,8 @@ function QuoteAvatar({
 					onClick={(event) => {
 						if (event.detail === 0 || !movedRef.current) activate();
 					}}
+					onPointerEnter={onActivate ? preloadContributeModal : undefined}
+					onFocus={onActivate ? preloadContributeModal : undefined}
 					aria-describedby={`${tooltipId} study-quote-avatar-hint`}
 					onPointerDown={handlePointerDown}
 					onPointerMove={handlePointerMove}
@@ -364,12 +374,39 @@ function QuoteAvatar({
 
 export default function StudyQuote({ quote }: { quote: string }) {
 	const t = useT();
+	const quoteRef = useRef<HTMLElement>(null);
 	const sectionRef = useRef<HTMLDivElement>(null);
-	const dialogRef = useRef<HTMLDialogElement>(null);
+	const [offscreen, setOffscreen] = useState(false);
+	const [modalMounted, setModalMounted] = useState(false);
+	const [openRequest, setOpenRequest] = useState(0);
 	const entries = ["contribute", ...CONTRIBUTORS];
 
+	useEffect(() => {
+		const element = quoteRef.current;
+		if (!element || typeof IntersectionObserver === "undefined") return;
+		const observer = new IntersectionObserver(([entry]) => {
+			setOffscreen(!entry?.isIntersecting);
+		});
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, []);
+
+	const openContributeModal = useCallback(() => {
+		setModalMounted(true);
+		setOpenRequest((current) => current + 1);
+	}, []);
+
+	const handleCloseComplete = useCallback(() => {
+		setModalMounted(false);
+	}, []);
+
 	return (
-		<section className="home-quote" aria-label={t.contributors.title}>
+		<section
+			ref={quoteRef}
+			className="home-quote"
+			data-offscreen={offscreen ? "true" : undefined}
+			aria-label={t.contributors.title}
+		>
 			<div ref={sectionRef} className="home-quote__viewport">
 				<p id="study-quote-avatar-hint" className="sr-only">
 					{t.contributors.moveAvatarHint}
@@ -382,9 +419,7 @@ export default function StudyQuote({ quote }: { quote: string }) {
 							placement={quoteAvatars[index % quoteAvatars.length]}
 							index={index}
 							sectionRef={sectionRef}
-							onActivate={
-								index === 0 ? () => showDialog(dialogRef.current) : undefined
-							}
+							onActivate={index === 0 ? openContributeModal : undefined}
 						/>
 					))}
 				</div>
@@ -392,7 +427,14 @@ export default function StudyQuote({ quote }: { quote: string }) {
 					“{quote}”
 				</blockquote>
 			</div>
-			<ContributeModal dialogRef={dialogRef} />
+			{modalMounted && (
+				<Suspense fallback={null}>
+					<ContributeModal
+						openRequest={openRequest}
+						onCloseComplete={handleCloseComplete}
+					/>
+				</Suspense>
+			)}
 		</section>
 	);
 }

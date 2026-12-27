@@ -1,4 +1,11 @@
-import { type Ref, useId, useImperativeHandle, useRef } from "react";
+import {
+	type Ref,
+	useEffect,
+	useId,
+	useImperativeHandle,
+	useRef,
+	useState,
+} from "react";
 import {
 	BranchUp,
 	Envelope,
@@ -28,39 +35,50 @@ interface AddExamModalProps {
 	ref: Ref<AddExamModalHandle>;
 }
 
-function AddExamModal({
-	onClose,
+function AddExamDialog({
+	dialogRef,
 	subjectId,
 	subjectName,
-	ref,
-}: AddExamModalProps) {
+	openRequest,
+	onCloseComplete,
+}: {
+	dialogRef: Ref<HTMLDialogElement>;
+	subjectId: string;
+	subjectName: string;
+	openRequest: number;
+	onCloseComplete: () => void;
+}) {
 	const t = useT();
 	const titleId = useId();
-	const dialogRef = useRef<HTMLDialogElement>(null);
+	const internalRef = useRef<HTMLDialogElement>(null);
 	const closeMethodRef = useRef<"x" | "backdrop" | "esc">("backdrop");
 
-	useImperativeHandle(ref, () => ({
-		open: () => showDialog(dialogRef.current),
-		close: () => closeDialog(dialogRef.current),
-	}));
+	useImperativeHandle(
+		dialogRef,
+		() => internalRef.current as HTMLDialogElement,
+	);
 
-	useDialogDismiss(dialogRef, (method) => {
+	useEffect(() => {
+		if (openRequest > 0) showDialog(internalRef.current);
+	}, [openRequest]);
+
+	useDialogDismiss(internalRef, (method) => {
 		closeMethodRef.current = method;
 	});
-	useDialogClose(dialogRef, () => {
+	useDialogClose(internalRef, () => {
 		track("modal_close", {
 			modal: "add_exam",
 			method: closeMethodRef.current,
 			subjectId,
 		});
-		onClose();
+		onCloseComplete();
 	});
 
 	const issueUrl = `${t.addExam.openIssueUrl}&title=${encodeURIComponent(subjectName)}&subject=${encodeURIComponent(subjectId)}`;
 
 	return (
 		<dialog
-			ref={dialogRef}
+			ref={internalRef}
 			closedby="any"
 			className={`${compactModalDialogClass} p-6`}
 			aria-labelledby={titleId}
@@ -70,7 +88,7 @@ function AddExamModal({
 				closeLabel={t.addExam.close}
 				onClose={() => {
 					closeMethodRef.current = "x";
-					closeDialog(dialogRef.current);
+					closeDialog(internalRef.current);
 				}}
 			>
 				<FilePlus className="size-5 shrink-0" aria-hidden="true" />
@@ -118,6 +136,40 @@ function AddExamModal({
 				/>
 			</div>
 		</dialog>
+	);
+}
+
+function AddExamModal({
+	onClose,
+	subjectId,
+	subjectName,
+	ref,
+}: AddExamModalProps) {
+	const [mounted, setMounted] = useState(false);
+	const [openRequest, setOpenRequest] = useState(0);
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	useImperativeHandle(ref, () => ({
+		open: () => {
+			setMounted(true);
+			setOpenRequest((current) => current + 1);
+		},
+		close: () => closeDialog(dialogRef.current),
+	}));
+
+	if (!mounted) return null;
+
+	return (
+		<AddExamDialog
+			dialogRef={dialogRef}
+			subjectId={subjectId}
+			subjectName={subjectName}
+			openRequest={openRequest}
+			onCloseComplete={() => {
+				setMounted(false);
+				onClose();
+			}}
+		/>
 	);
 }
 

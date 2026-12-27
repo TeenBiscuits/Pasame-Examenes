@@ -12,7 +12,7 @@ function toroTransform(x: number, direction: -1 | 1): string {
 export default function SecretToro() {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const toroRef = useRef<HTMLButtonElement>(null);
-	const xRef = useRef(0);
+	const xRef = useRef<number | null>(null);
 	const directionRef = useRef<-1 | 1>(-1);
 	const clickCountRef = useRef(0);
 	const runningRef = useRef(false);
@@ -20,19 +20,30 @@ export default function SecretToro() {
 	const navigate = useNavigate();
 	const { lang } = useLang();
 
-	useEffect(() => {
+	const ensurePositioned = useCallback(() => {
 		const container = containerRef.current;
 		const toro = toroRef.current;
 		if (!container || !toro) return;
+		if (xRef.current === null) {
+			xRef.current = Math.max(0, container.clientWidth - toro.offsetWidth);
+			toro.style.left = "0px";
+			toro.style.right = "auto";
+			toro.style.transform = toroTransform(xRef.current, directionRef.current);
+		}
+	}, []);
 
-		const placeAtRight = () => {
+	useEffect(() => {
+		const onResize = () => {
+			if (xRef.current === null) return;
+			const container = containerRef.current;
+			const toro = toroRef.current;
+			if (!container || !toro) return;
 			xRef.current = Math.max(0, container.clientWidth - toro.offsetWidth);
 			toro.style.transform = toroTransform(xRef.current, directionRef.current);
 		};
 
-		placeAtRight();
-		window.addEventListener("resize", placeAtRight);
-		return () => window.removeEventListener("resize", placeAtRight);
+		window.addEventListener("resize", onResize);
+		return () => window.removeEventListener("resize", onResize);
 	}, []);
 
 	function moveToro() {
@@ -41,7 +52,7 @@ export default function SecretToro() {
 		if (!container || !toro) return;
 
 		const width = toro.offsetWidth;
-		let nextX = xRef.current + directionRef.current * RUN_SPEED;
+		let nextX = (xRef.current ?? 0) + directionRef.current * RUN_SPEED;
 
 		if (nextX + width < 0) {
 			nextX = container.clientWidth;
@@ -67,12 +78,14 @@ export default function SecretToro() {
 	}, []);
 
 	function startToroRunning() {
+		ensurePositioned();
 		if (runningRef.current) return;
 		runningRef.current = true;
 		animationFrameRef.current = requestAnimationFrame(moveToro);
 	}
 
 	function handleToroClick() {
+		ensurePositioned();
 		const nextClickCount = clickCountRef.current + 1;
 		clickCountRef.current = nextClickCount;
 		const wasRunning = runningRef.current;
@@ -81,7 +94,7 @@ export default function SecretToro() {
 				? 1
 				: -1
 			: -1;
-		if (toroRef.current) {
+		if (toroRef.current && xRef.current !== null) {
 			toroRef.current.style.transform = toroTransform(
 				xRef.current,
 				directionRef.current,
@@ -115,7 +128,7 @@ export default function SecretToro() {
 				title="Toro de Osborne"
 				onPointerEnter={handlePointerEnter}
 				onClick={handleToroClick}
-				className="focus-visible:ring-accent pointer-events-auto absolute inset-y-0 left-0 h-7 w-9 cursor-pointer touch-none rounded-full p-0 select-none focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none"
+				className="focus-visible:ring-accent pointer-events-auto absolute inset-y-0 right-0 h-7 w-9 cursor-pointer touch-none rounded-full p-0 select-none focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none"
 			>
 				<span
 					aria-hidden="true"

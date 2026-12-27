@@ -52,7 +52,7 @@ export function getSubjectBuildStats(
 
 export function getHomeSubjectBuildStats(
 	subject: SubjectMeta,
-	generated: GeneratedSubjectBuildStats,
+	generated: { questionCount: number },
 ): HomeSubjectBuildStats {
 	return {
 		questionCount: generated.questionCount,

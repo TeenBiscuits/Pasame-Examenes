@@ -1,4 +1,10 @@
-import { type Ref, useImperativeHandle, useRef } from "react";
+import {
+	type Ref,
+	useEffect,
+	useImperativeHandle,
+	useRef,
+	useState,
+} from "react";
 import { Copyright, Envelope, InfoCircle } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import {
@@ -24,31 +30,42 @@ interface CopyrightReportModalProps {
 	ref: Ref<CopyrightReportModalHandle>;
 }
 
-function CopyrightReportModal({
-	onClose,
+function CopyrightReportDialog({
+	dialogRef,
 	subjectId,
 	subjectName,
-	ref,
-}: CopyrightReportModalProps) {
+	openRequest,
+	onCloseComplete,
+}: {
+	dialogRef: Ref<HTMLDialogElement>;
+	subjectId: string;
+	subjectName: string;
+	openRequest: number;
+	onCloseComplete: () => void;
+}) {
 	const t = useT();
-	const dialogRef = useRef<HTMLDialogElement>(null);
+	const internalRef = useRef<HTMLDialogElement>(null);
 	const closeMethodRef = useRef<"x" | "backdrop" | "esc">("backdrop");
 
-	useImperativeHandle(ref, () => ({
-		open: () => showDialog(dialogRef.current),
-		close: () => closeDialog(dialogRef.current),
-	}));
+	useImperativeHandle(
+		dialogRef,
+		() => internalRef.current as HTMLDialogElement,
+	);
 
-	useDialogDismiss(dialogRef, (method) => {
+	useEffect(() => {
+		if (openRequest > 0) showDialog(internalRef.current);
+	}, [openRequest]);
+
+	useDialogDismiss(internalRef, (method) => {
 		closeMethodRef.current = method;
 	});
-	useDialogClose(dialogRef, () => {
+	useDialogClose(internalRef, () => {
 		track("modal_close", {
 			modal: "copyright_report",
 			method: closeMethodRef.current,
 			subjectId,
 		});
-		onClose();
+		onCloseComplete();
 	});
 
 	const emailSubject = t.copyrightReport.emailSubject.replace(
@@ -62,7 +79,7 @@ function CopyrightReportModal({
 
 	return (
 		<dialog
-			ref={dialogRef}
+			ref={internalRef}
 			closedby="any"
 			className={`${compactModalDialogClass} p-6`}
 			aria-labelledby="copyright-report-title"
@@ -72,7 +89,7 @@ function CopyrightReportModal({
 				closeLabel={t.copyrightReport.close}
 				onClose={() => {
 					closeMethodRef.current = "x";
-					closeDialog(dialogRef.current);
+					closeDialog(internalRef.current);
 				}}
 			>
 				<Copyright className="size-5 shrink-0" aria-hidden="true" />
@@ -99,6 +116,40 @@ function CopyrightReportModal({
 				/>
 			</div>
 		</dialog>
+	);
+}
+
+function CopyrightReportModal({
+	onClose,
+	subjectId,
+	subjectName,
+	ref,
+}: CopyrightReportModalProps) {
+	const [mounted, setMounted] = useState(false);
+	const [openRequest, setOpenRequest] = useState(0);
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	useImperativeHandle(ref, () => ({
+		open: () => {
+			setMounted(true);
+			setOpenRequest((current) => current + 1);
+		},
+		close: () => closeDialog(dialogRef.current),
+	}));
+
+	if (!mounted) return null;
+
+	return (
+		<CopyrightReportDialog
+			dialogRef={dialogRef}
+			subjectId={subjectId}
+			subjectName={subjectName}
+			openRequest={openRequest}
+			onCloseComplete={() => {
+				setMounted(false);
+				onClose();
+			}}
+		/>
 	);
 }
 

@@ -1,6 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Skeleton } from "skullet/react";
+import LoadingProvider from "./LoadingProvider";
 import SimulatorPreview, {
 	type SimulatorPreviewProps,
 } from "./SimulatorPreview";
@@ -21,13 +22,15 @@ export default function SimulatorLoading({
 }: SimulatorLoadingProps) {
 	const pathname = useLocation({ select: (location) => location.pathname });
 	return (
-		<Skeleton
-			className="simulator-loading"
-			id={`simulator:${pathname}:${preview.kind ?? "practice"}:${preview.questionType ?? "mc"}:${shapeId ?? "initial"}`}
-			loading={loading}
-			label={loadingLabel}
-		>
-			{loading ? <SimulatorPreview {...preview} /> : children}
-		</Skeleton>
+		<LoadingProvider>
+			<Skeleton
+				className="simulator-loading"
+				id={`simulator:${pathname}:${preview.kind ?? "practice"}:${preview.questionType ?? "mc"}:${shapeId ?? "initial"}`}
+				loading={loading}
+				label={loadingLabel}
+			>
+				{loading ? <SimulatorPreview {...preview} /> : children}
+			</Skeleton>
+		</LoadingProvider>
 	);
 }

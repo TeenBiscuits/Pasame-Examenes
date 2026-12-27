@@ -1,4 +1,5 @@
 import { Blobatar } from "@blobatar/react";
+import "blobatar/motion.css";
 import type { DragEvent } from "react";
 import { BLOBATAR_TONE } from "../lib/blobatar";
 

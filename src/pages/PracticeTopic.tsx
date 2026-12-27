@@ -876,68 +876,112 @@ function PracticePlayer({
 			if (window.scrollY === 0) scrollToHeader();
 		});
 		return () => cancelAnimationFrame(frame);
-	}, [scrollToHeader, subject.id, topic]);
+	}, [scrollToHeader]);
 
-	const currentExam = useMemo(() => {
-		return currentQuestion
-			? subject.exams.find((e) => e.id === currentQuestion.examId)
-			: undefined;
-	}, [subject, currentQuestion]);
+	const examsById = useMemo(
+		() => new Map(subject.exams.map((exam) => [exam.id, exam])),
+		[subject.exams],
+	);
+	const currentExam = currentQuestion
+		? examsById.get(currentQuestion.examId)
+		: undefined;
 	const examTitle = currentExam?.title;
+
+	const checkedCount = useMemo(
+		() => Object.keys(checkedQuestions).length,
+		[checkedQuestions],
+	);
+	const hasScoreSummary = submitted || checkedCount > 0;
 
 	const questionResults = useMemo(
 		() =>
-			computeQuestionResults(
-				questions,
-				answers,
-				checkedQuestions,
-				selfGrades,
-				submitted,
-			),
-		[questions, answers, checkedQuestions, selfGrades, submitted],
+			hasScoreSummary
+				? computeQuestionResults(
+						questions,
+						answers,
+						checkedQuestions,
+						selfGrades,
+						submitted,
+					)
+				: {},
+		[
+			hasScoreSummary,
+			questions,
+			answers,
+			checkedQuestions,
+			selfGrades,
+			submitted,
+		],
 	);
 
 	const pendingTextCount = useMemo(
 		() =>
-			questions.filter(
-				(q) =>
-					isSelfGradedQuestion(q) &&
-					!isAutomaticallyCorrect(q, answers[q.id]) &&
-					(checkedQuestions[q.id] || submitted) &&
-					!isFullySelfGraded(q, selfGrades),
-			).length,
-		[questions, answers, checkedQuestions, selfGrades, submitted],
+			hasScoreSummary
+				? questions.filter(
+						(q) =>
+							isSelfGradedQuestion(q) &&
+							!isAutomaticallyCorrect(q, answers[q.id]) &&
+							(checkedQuestions[q.id] || submitted) &&
+							!isFullySelfGraded(q, selfGrades),
+					).length
+				: 0,
+		[
+			hasScoreSummary,
+			questions,
+			answers,
+			checkedQuestions,
+			selfGrades,
+			submitted,
+		],
 	);
 
 	const pendingTextPoints = useMemo(
 		() =>
-			questions
-				.filter(
-					(q) =>
-						isSelfGradedQuestion(q) &&
-						!isAutomaticallyCorrect(q, answers[q.id]) &&
-						(checkedQuestions[q.id] || submitted),
-				)
-				.reduce((sum, q) => sum + getPendingSelfGradePoints(q, selfGrades), 0),
-		[questions, answers, checkedQuestions, selfGrades, submitted],
+			hasScoreSummary
+				? questions
+						.filter(
+							(q) =>
+								isSelfGradedQuestion(q) &&
+								!isAutomaticallyCorrect(q, answers[q.id]) &&
+								(checkedQuestions[q.id] || submitted),
+						)
+						.reduce(
+							(sum, q) => sum + getPendingSelfGradePoints(q, selfGrades),
+							0,
+						)
+				: 0,
+		[
+			hasScoreSummary,
+			questions,
+			answers,
+			checkedQuestions,
+			selfGrades,
+			submitted,
+		],
 	);
 
-	const allTextGraded =
-		questions.filter(isSelfGradedQuestion).length === 0 ||
-		pendingTextCount === 0;
+	const hasSelfGradedQuestions = useMemo(
+		() => questions.some(isSelfGradedQuestion),
+		[questions],
+	);
+	const allTextGraded = !hasSelfGradedQuestions || pendingTextCount === 0;
 
-	const getScore = (onlyGraded = false) => {
+	const gradedScore = useMemo(() => {
+		if (!hasScoreSummary) return 0;
 		let score = 0;
 		for (const q of questions) {
-			if (onlyGraded && !submitted && !checkedQuestions[q.id]) continue;
+			if (!submitted && !checkedQuestions[q.id]) continue;
 			score += getQuestionScore(q, answers[q.id], selfGrades);
 		}
 		return roundPoints(score);
-	};
-
-	const gradedScore = getScore(true);
-	const checkedCount = Object.keys(checkedQuestions).length;
-	const hasScoreSummary = submitted || checkedCount > 0;
+	}, [
+		answers,
+		checkedQuestions,
+		hasScoreSummary,
+		questions,
+		selfGrades,
+		submitted,
+	]);
 
 	const { compact: scoreCompact, scrollToQuestionNav } = useCompactScore(
 		headerAnchorRef,
@@ -1138,6 +1182,13 @@ function PracticeTopicContent({
 			</button>
 		</div>
 	);
+	const totalPoints = useMemo(
+		() =>
+			roundPoints(
+				questions.reduce((sum, question) => sum + question.points, 0),
+			),
+		[questions],
+	);
 	const player =
 		isReady && questions.length > 0 && subject ? (
 			<PracticePlayer
@@ -1153,9 +1204,7 @@ function PracticeTopicContent({
 				selfGrades={selfGrades}
 				submitted={submitted}
 				checkedQuestions={checkedQuestions}
-				totalPoints={roundPoints(
-					questions.reduce((sum, question) => sum + question.points, 0),
-				)}
+				totalPoints={totalPoints}
 				direction={direction}
 				setDirection={setDirection}
 				showLeftFade={showLeftFade}

@@ -1,8 +1,13 @@
-import type { RefObject } from "react";
+import { useEffect, useRef } from "react";
 import { ChecklistAlt, Filter } from "reicon-react";
 import type { Exam, SubjectMeta } from "../data/types";
 import { useFormatPoints, useT } from "../i18n/hooks";
-import { closeDialog, useDialogDismiss } from "../lib/dialog";
+import {
+	closeDialog,
+	showDialog,
+	useDialogClose,
+	useDialogDismiss,
+} from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
 
@@ -10,7 +15,8 @@ interface ExamSourceSelectorProps {
 	subject: SubjectMeta;
 	selectedExamIds: string[];
 	onChange: (ids: string[]) => void;
-	dialogRef: RefObject<HTMLDialogElement | null>;
+	openRequest: number;
+	onCloseComplete: () => void;
 	examStats: ReadonlyMap<string, ExamQuestionStats>;
 }
 
@@ -18,16 +24,23 @@ export default function ExamSourceSelector({
 	subject,
 	selectedExamIds,
 	onChange,
-	dialogRef,
+	openRequest,
+	onCloseComplete,
 	examStats,
 }: ExamSourceSelectorProps) {
 	const formatPoints = useFormatPoints();
 	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
 	const exams = subject.exams.filter((exam) => !exam.deleteRights);
 	const selected = new Set(selectedExamIds);
 	const allSelected = selected.size === exams.length;
 
+	useEffect(() => {
+		if (openRequest > 0) showDialog(dialogRef.current);
+	}, [openRequest]);
+
 	useDialogDismiss(dialogRef);
+	useDialogClose(dialogRef, onCloseComplete);
 
 	function toggleExam(exam: Exam) {
 		const next = new Set(selected);

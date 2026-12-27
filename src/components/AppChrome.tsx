@@ -21,7 +21,52 @@ export default function AppChrome({ children }: { children: ReactNode }) {
 	const t = useT();
 	const awayTitle = t.tab.awayTitle;
 
-	useEffect(initializeSound, []);
+	useEffect(() => {
+		let teardown: (() => void) | undefined;
+		let started = false;
+		const start = () => {
+			if (started) return;
+			started = true;
+			removeInteractionListeners();
+			teardown = initializeSound();
+		};
+		const removeInteractionListeners = () => {
+			window.removeEventListener("pointerdown", start, true);
+			window.removeEventListener("keydown", start, true);
+		};
+		window.addEventListener("pointerdown", start, {
+			capture: true,
+			once: true,
+			passive: true,
+		});
+		window.addEventListener("keydown", start, {
+			capture: true,
+			once: true,
+			passive: true,
+		});
+
+		const browserWindow = window as Window & {
+			requestIdleCallback?: (
+				callback: () => void,
+				options?: { timeout: number },
+			) => number;
+			cancelIdleCallback?: (id: number) => void;
+		};
+		let cancelScheduled: () => void;
+		if (browserWindow.requestIdleCallback) {
+			const idleId = browserWindow.requestIdleCallback(start, { timeout: 500 });
+			cancelScheduled = () => browserWindow.cancelIdleCallback?.(idleId);
+		} else {
+			const timerId = window.setTimeout(start, 0);
+			cancelScheduled = () => window.clearTimeout(timerId);
+		}
+
+		return () => {
+			cancelScheduled();
+			removeInteractionListeners();
+			teardown?.();
+		};
+	}, []);
 
 	useEffect(() => {
 		let pageTitle: string | undefined;
