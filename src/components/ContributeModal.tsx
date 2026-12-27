@@ -13,31 +13,21 @@ import ContributorAvatar from "./ContributorAvatar";
 import { compactModalDialogClass, ModalActionLink, ModalHeader } from "./Modal";
 
 export default function ContributeModal({
-	openRequest,
 	onCloseComplete,
 }: {
-	openRequest: number;
 	onCloseComplete: () => void;
 }) {
 	const t = useT();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [username, setUsername] = useState("");
 	const [showOptions, setShowOptions] = useState(false);
-	const [isOpen, setIsOpen] = useState(false);
 	const optionsRef = useRef<HTMLParagraphElement>(null);
 
 	useEffect(() => {
-		if (openRequest <= 0) return;
-		setIsOpen(true);
 		showDialog(dialogRef.current);
-	}, [openRequest]);
+	}, []);
 
-	useDialogClose(dialogRef, () => {
-		setIsOpen(false);
-		setShowOptions(false);
-		setUsername("");
-		onCloseComplete();
-	});
+	useDialogClose(dialogRef, onCloseComplete);
 	useDialogDismiss(dialogRef);
 	return (
 		<dialog
@@ -55,7 +45,7 @@ export default function ContributeModal({
 				{t.contributors.title}
 			</ModalHeader>
 
-			{isOpen && showOptions ? (
+			{showOptions ? (
 				<>
 					<p
 						ref={optionsRef}
@@ -112,7 +102,7 @@ export default function ContributeModal({
 						/>
 					</div>
 				</>
-			) : isOpen ? (
+			) : (
 				<BlobatarCreator
 					username={username}
 					onUsernameChange={setUsername}
@@ -121,7 +111,7 @@ export default function ContributeModal({
 						requestAnimationFrame(() => optionsRef.current?.focus());
 					}}
 				/>
-			) : null}
+			)}
 		</dialog>
 	);
 }

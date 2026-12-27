@@ -196,6 +196,7 @@ function TopicPdfDialog({
 					<iframe
 						src="https://github.com/sponsors/TeenBiscuits/card"
 						title="GitHub Sponsors · TeenBiscuits"
+						sandbox="allow-top-navigation-by-user-activation allow-popups allow-popups-to-escape-sandbox"
 						width={600}
 						height={225}
 						loading="lazy"

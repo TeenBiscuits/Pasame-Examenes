@@ -152,6 +152,104 @@ function useNameGracePeriod(onActivate?: () => void) {
 	};
 }
 
+const KEYBOARD_DIRECTIONS = {
+	ArrowUp: { x: 0, y: -1 },
+	ArrowDown: { x: 0, y: 1 },
+	ArrowLeft: { x: -1, y: 0 },
+	ArrowRight: { x: 1, y: 0 },
+} as const;
+
+function buildAvatarStyle(
+	placement: (typeof quoteAvatars)[number],
+	index: number,
+	customPosition: Position | null,
+): CSSProperties {
+	return {
+		"--home-quote-x": `${placement.x}%`,
+		"--home-quote-y": `${placement.y}%`,
+		"--home-quote-mobile-x": `${placement.mobileX}%`,
+		"--home-quote-mobile-y": `${placement.mobileY}%`,
+		"--home-quote-swim-x-one": `${index % 2 === 0 ? 28 : -28}px`,
+		"--home-quote-swim-y-one": `${index % 3 === 0 ? -14 : 14}px`,
+		"--home-quote-swim-x-two": `${index % 2 === 0 ? -23 : 23}px`,
+		"--home-quote-swim-y-two": `${index % 3 === 0 ? 10 : -10}px`,
+		"--home-quote-swim-x-three": `${index % 2 === 0 ? 14 : -14}px`,
+		"--home-quote-swim-y-three": `${index % 3 === 0 ? -6 : 6}px`,
+		"--home-quote-delay": `${placement.delay}s`,
+		"--home-quote-duration": `${13 + (index % 3) * 1.4}s`,
+		...(customPosition
+			? { left: `${customPosition.x}%`, top: `${customPosition.y}%` }
+			: {}),
+	} as CSSProperties;
+}
+
+function QuoteAvatarFace({
+	username,
+	isInvite,
+}: {
+	username: string;
+	isInvite: boolean;
+}) {
+	if (isInvite) {
+		return (
+			<span
+				aria-hidden="true"
+				className="contributor-invite size-12 sm:size-18"
+			>
+				+
+			</span>
+		);
+	}
+	return (
+		<ContributorAvatar
+			username={username}
+			size={72}
+			animated
+			className="home-quote-avatar__face size-12 rounded-full sm:size-18"
+		/>
+	);
+}
+
+function QuoteAvatarTooltip({
+	username,
+	tooltipId,
+	isInvite,
+	inviteLabel,
+}: {
+	username: string;
+	tooltipId: string;
+	isInvite: boolean;
+	inviteLabel: string;
+}) {
+	return (
+		<span
+			id={tooltipId}
+			style={{ color: getBlobatarColor(username) }}
+			className="home-quote-avatar__tooltip border-border bg-surface-alt absolute bottom-full z-10 mb-2 rounded-md border font-mono text-[0.68rem] font-semibold shadow-md transition-opacity duration-150"
+		>
+			{isInvite ? (
+				<span className="block px-3 py-2">{inviteLabel}</span>
+			) : (
+				<a
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
+					href={`https://github.com/${encodeURIComponent(username)}`}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="focus-visible:ring-accent flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+				>
+					<span className="min-w-0">@{username}</span>
+					<ArrowRightUp
+						weight="Filled"
+						className="size-3.5 shrink-0"
+						aria-hidden="true"
+					/>
+				</a>
+			)}
+		</span>
+	);
+}
+
 function QuoteAvatar({
 	username,
 	placement,
@@ -176,27 +274,11 @@ function QuoteAvatar({
 	const { isNamePinned, activate, onPointerEnter, onPointerLeave } =
 		useNameGracePeriod(onActivate);
 	const tooltipId = `study-quote-${username}`;
+	const isInvite = Boolean(onActivate);
 	const { below: tooltipBelow, side: tooltipSide } = getTooltipPlacement(
 		customPosition ?? placement,
 	);
-
-	const style = {
-		"--home-quote-x": `${placement.x}%`,
-		"--home-quote-y": `${placement.y}%`,
-		"--home-quote-mobile-x": `${placement.mobileX}%`,
-		"--home-quote-mobile-y": `${placement.mobileY}%`,
-		"--home-quote-swim-x-one": `${index % 2 === 0 ? 28 : -28}px`,
-		"--home-quote-swim-y-one": `${index % 3 === 0 ? -14 : 14}px`,
-		"--home-quote-swim-x-two": `${index % 2 === 0 ? -23 : 23}px`,
-		"--home-quote-swim-y-two": `${index % 3 === 0 ? 10 : -10}px`,
-		"--home-quote-swim-x-three": `${index % 2 === 0 ? 14 : -14}px`,
-		"--home-quote-swim-y-three": `${index % 3 === 0 ? -6 : 6}px`,
-		"--home-quote-delay": `${placement.delay}s`,
-		"--home-quote-duration": `${13 + (index % 3) * 1.4}s`,
-		...(customPosition
-			? { left: `${customPosition.x}%`, top: `${customPosition.y}%` }
-			: {}),
-	} as CSSProperties;
+	const style = buildAvatarStyle(placement, index, customPosition);
 
 	function applyPosition(position: Position) {
 		const avatar = avatarRef.current;
@@ -271,13 +353,8 @@ function QuoteAvatar({
 	}
 
 	function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-		const directions = {
-			ArrowUp: { x: 0, y: -1 },
-			ArrowDown: { x: 0, y: 1 },
-			ArrowLeft: { x: -1, y: 0 },
-			ArrowRight: { x: 1, y: 0 },
-		} as const;
-		const direction = directions[event.key as keyof typeof directions];
+		const direction =
+			KEYBOARD_DIRECTIONS[event.key as keyof typeof KEYBOARD_DIRECTIONS];
 		const avatar = avatarRef.current;
 		const section = sectionRef.current;
 		if (!direction || !avatar || !section) return;
@@ -308,16 +385,16 @@ function QuoteAvatar({
 					type="button"
 					className="group focus-visible:ring-accent block cursor-grab touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none active:cursor-grabbing"
 					aria-label={
-						onActivate
+						isInvite
 							? t.contributors.invite
 							: `${t.contributors.moveAvatar}: @${username}`
 					}
-					aria-haspopup={onActivate ? "dialog" : undefined}
+					aria-haspopup={isInvite ? "dialog" : undefined}
 					onClick={(event) => {
 						if (event.detail === 0 || !movedRef.current) activate();
 					}}
-					onPointerEnter={onActivate ? preloadContributeModal : undefined}
-					onFocus={onActivate ? preloadContributeModal : undefined}
+					onPointerEnter={isInvite ? preloadContributeModal : undefined}
+					onFocus={isInvite ? preloadContributeModal : undefined}
 					aria-describedby={`${tooltipId} study-quote-avatar-hint`}
 					onPointerDown={handlePointerDown}
 					onPointerMove={handlePointerMove}
@@ -326,47 +403,14 @@ function QuoteAvatar({
 					onDragStart={(event) => event.preventDefault()}
 					onKeyDown={handleKeyDown}
 				>
-					{onActivate ? (
-						<span
-							aria-hidden="true"
-							className="contributor-invite size-12 sm:size-18"
-						>
-							+
-						</span>
-					) : (
-						<ContributorAvatar
-							username={username}
-							size={72}
-							animated
-							className="home-quote-avatar__face size-12 rounded-full sm:size-18"
-						/>
-					)}
+					<QuoteAvatarFace username={username} isInvite={isInvite} />
 				</button>
-				<span
-					id={tooltipId}
-					style={{ color: getBlobatarColor(username) }}
-					className="home-quote-avatar__tooltip border-border bg-surface-alt absolute bottom-full z-10 mb-2 rounded-md border font-mono text-[0.68rem] font-semibold shadow-md transition-opacity duration-150"
-				>
-					{onActivate ? (
-						<span className="block px-3 py-2">{t.contributors.invite}</span>
-					) : (
-						<a
-							data-ruido="tap"
-							data-ruido-emphasis="subtle"
-							href={`https://github.com/${encodeURIComponent(username)}`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="focus-visible:ring-accent flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
-						>
-							<span className="min-w-0">@{username}</span>
-							<ArrowRightUp
-								weight="Filled"
-								className="size-3.5 shrink-0"
-								aria-hidden="true"
-							/>
-						</a>
-					)}
-				</span>
+				<QuoteAvatarTooltip
+					username={username}
+					tooltipId={tooltipId}
+					isInvite={isInvite}
+					inviteLabel={t.contributors.invite}
+				/>
 			</span>
 		</span>
 	);
@@ -378,7 +422,6 @@ export default function StudyQuote({ quote }: { quote: string }) {
 	const sectionRef = useRef<HTMLDivElement>(null);
 	const [offscreen, setOffscreen] = useState(false);
 	const [modalMounted, setModalMounted] = useState(false);
-	const [openRequest, setOpenRequest] = useState(0);
 	const entries = ["contribute", ...CONTRIBUTORS];
 
 	useEffect(() => {
@@ -393,7 +436,6 @@ export default function StudyQuote({ quote }: { quote: string }) {
 
 	const openContributeModal = useCallback(() => {
 		setModalMounted(true);
-		setOpenRequest((current) => current + 1);
 	}, []);
 
 	const handleCloseComplete = useCallback(() => {
@@ -429,10 +471,7 @@ export default function StudyQuote({ quote }: { quote: string }) {
 			</div>
 			{modalMounted && (
 				<Suspense fallback={null}>
-					<ContributeModal
-						openRequest={openRequest}
-						onCloseComplete={handleCloseComplete}
-					/>
+					<ContributeModal onCloseComplete={handleCloseComplete} />
 				</Suspense>
 			)}
 		</section>

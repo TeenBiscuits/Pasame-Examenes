@@ -38,8 +38,8 @@
 	font-size: 0.75rem;
 }
 
-.tour-popover .driver-popover-prev-btn,
-.tour-popover .driver-popover-next-btn {
+.tour-popover.driver-popover .driver-popover-prev-btn,
+.tour-popover.driver-popover .driver-popover-next-btn {
 	border-radius: 0.5rem;
 	font-size: 0.8125rem;
 	font-weight: 500;
@@ -47,19 +47,19 @@
 	transition:
 		background-color 0.15s,
 		color 0.15s;
-	background-image: none !important;
-	box-shadow: none !important;
-	text-shadow: none !important;
+	background-image: none;
+	box-shadow: none;
+	text-shadow: none;
 	border: 1px solid transparent;
 }
 
-.tour-popover .driver-popover-prev-btn {
+.tour-popover.driver-popover .driver-popover-prev-btn {
 	background-color: var(--color-code);
 	color: var(--color-fg-secondary);
 	border-color: var(--color-border);
 }
 
-.tour-popover .driver-popover-next-btn,
+.tour-popover.driver-popover .driver-popover-next-btn,
 .tour-popover.driver-popover .driver-popover-next-btn.driver-popover-done-btn {
 	background: var(--color-accent);
 	color: var(--color-on-accent);
@@ -71,11 +71,11 @@
 		color: var(--color-fg);
 	}
 
-	.tour-popover .driver-popover-prev-btn:hover {
+	.tour-popover.driver-popover .driver-popover-prev-btn:hover {
 		background-color: var(--color-border);
 	}
 
-	.tour-popover .driver-popover-next-btn:hover,
+	.tour-popover.driver-popover .driver-popover-next-btn:hover,
 	.tour-popover.driver-popover
 		.driver-popover-next-btn.driver-popover-done-btn:hover {
 		background: var(--color-accent-hover);

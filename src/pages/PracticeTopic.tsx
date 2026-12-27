@@ -1302,7 +1302,6 @@ function PracticeTopicSession({
 		if (!storageReady || !subjectId || !topic || status !== "ready") return;
 		if (!randomOrderEnabled) {
 			shuffledInput.current = null;
-			setShuffledQuestions(null);
 			return;
 		}
 		if (shuffledInput.current === filteredQuestions) return;

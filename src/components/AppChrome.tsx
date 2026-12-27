@@ -52,18 +52,23 @@ export default function AppChrome({ children }: { children: ReactNode }) {
 			) => number;
 			cancelIdleCallback?: (id: number) => void;
 		};
-		let cancelScheduled: () => void;
+		let idleId: number | undefined;
+		let timerId: number | undefined;
 		if (browserWindow.requestIdleCallback) {
-			const idleId = browserWindow.requestIdleCallback(start, { timeout: 500 });
-			cancelScheduled = () => browserWindow.cancelIdleCallback?.(idleId);
+			idleId = browserWindow.requestIdleCallback(start, { timeout: 500 });
 		} else {
-			const timerId = window.setTimeout(start, 0);
-			cancelScheduled = () => window.clearTimeout(timerId);
+			timerId = window.setTimeout(start, 0);
 		}
 
 		return () => {
-			cancelScheduled();
-			removeInteractionListeners();
+			if (idleId !== undefined) {
+				browserWindow.cancelIdleCallback?.(idleId);
+			}
+			if (timerId !== undefined) {
+				window.clearTimeout(timerId);
+			}
+			window.removeEventListener("pointerdown", start, true);
+			window.removeEventListener("keydown", start, true);
 			teardown?.();
 		};
 	}, []);

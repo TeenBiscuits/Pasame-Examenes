@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { AnimatedNumberAnimation } from "./AnimatedNumberMorph";
 
 const AnimatedNumberMorph = lazy(() => import("./AnimatedNumberMorph"));
@@ -16,14 +16,12 @@ export default function AnimatedNumber({
 	animation?: AnimatedNumberAnimation;
 	duration?: number;
 }) {
-	const initialValueRef = useRef(value);
+	const [initialValue] = useState(value);
 	const [hasChanged, setHasChanged] = useState(false);
 
-	useEffect(() => {
-		if (!hasChanged && value !== initialValueRef.current) {
-			setHasChanged(true);
-		}
-	}, [hasChanged, value]);
+	if (!hasChanged && value !== initialValue) {
+		setHasChanged(true);
+	}
 
 	if (!hasChanged) {
 		return (
