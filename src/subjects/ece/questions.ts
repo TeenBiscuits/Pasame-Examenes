@@ -2039,9 +2039,8 @@ El dato se encuentra en el conjunto **\`0x1E\`**.`,
 		topic: "raid",
 		type: "multiple-text",
 		points: 0.5,
-		question: `${systemDescription}
-
-El almacenamiento secundario de este sistema está configurado en RAID 1+0 para incrementar la seguridad de la información.`,
+		question:
+			"El almacenamiento secundario de este sistema está configurado en RAID 1+0 para incrementar la seguridad de la información. Cada disco SSD tiene una capacidad de 2 TiB.",
 		textParts: [
 			{
 				points: 0.15,
