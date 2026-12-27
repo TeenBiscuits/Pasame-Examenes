@@ -1,4 +1,10 @@
-import type { CSSProperties, ReactNode } from "react";
+import {
+	type CSSProperties,
+	type ReactNode,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import FloatingEmoji from "./FloatingEmoji";
 
 function pseudo(i: number, salt: number): number {
@@ -65,13 +71,30 @@ export default function Hero({
 	className = "",
 	compact = false,
 }: HeroProps) {
+	const sectionRef = useRef<HTMLElement>(null);
+	const [offscreen, setOffscreen] = useState(false);
+
+	useEffect(() => {
+		const element = sectionRef.current;
+		if (!element || typeof IntersectionObserver === "undefined") return;
+		const observer = new IntersectionObserver(([entry]) => {
+			setOffscreen(!entry?.isIntersecting);
+		});
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, []);
+
 	const placementOffset = Math.floor(pseudo(0, 11) * emojis.length);
 	const spacing = compact ? "py-16 md:py-[50px]" : "py-24 sm:py-28 lg:py-32";
 
 	return (
-		<section className={`relative w-full overflow-hidden ${className}`}>
+		<section
+			ref={sectionRef}
+			className={`relative w-full overflow-hidden ${className}`}
+		>
 			<div
 				className={`hero-emoji-field pointer-events-none absolute inset-y-0 z-0 mx-auto ${compact ? "hero-emoji-field--compact" : ""}`}
+				data-offscreen={offscreen ? "true" : undefined}
 				aria-hidden="true"
 			>
 				{emojis.map((_, slot) => {

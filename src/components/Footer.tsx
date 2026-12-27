@@ -1,8 +1,13 @@
 import { useLocation } from "@tanstack/react-router";
-import { type ReactNode, type RefObject, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ArrowRightUp, MemoCheck, ShieldCheck } from "reicon-react";
 import { useT } from "../i18n/hooks";
-import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
+import {
+	closeDialog,
+	showDialog,
+	useDialogClose,
+	useDialogDismiss,
+} from "../lib/dialog";
 import { LangLink } from "../lib/lang-link";
 import { isHomepage } from "../lib/pages";
 import { track } from "../lib/umami";
@@ -58,19 +63,29 @@ function ExternalLinkIcon() {
 }
 
 function ModalShell({
-	dialogRef,
+	openRequest,
+	onCloseComplete,
 	title,
 	titleId,
 	children,
 }: {
-	dialogRef: RefObject<HTMLDialogElement | null>;
+	openRequest: number;
+	onCloseComplete: () => void;
 	title: string;
 	titleId: string;
 	children: ReactNode;
 }) {
 	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	useEffect(() => {
+		if (openRequest > 0 && !dialogRef.current?.open) {
+			showDialog(dialogRef.current);
+		}
+	}, [openRequest]);
 
 	useDialogDismiss(dialogRef);
+	useDialogClose(dialogRef, onCloseComplete);
 
 	return (
 		<dialog
@@ -92,15 +107,18 @@ function ModalShell({
 }
 
 function LicensesModal({
-	dialogRef,
+	openRequest,
+	onCloseComplete,
 }: {
-	dialogRef: RefObject<HTMLDialogElement | null>;
+	openRequest: number;
+	onCloseComplete: () => void;
 }) {
 	const t = useT();
 
 	return (
 		<ModalShell
-			dialogRef={dialogRef}
+			openRequest={openRequest}
+			onCloseComplete={onCloseComplete}
 			title={t.footer.licenseTitle}
 			titleId="licenses-modal-title"
 		>
@@ -185,7 +203,8 @@ export default function Footer() {
 	const t = useT();
 	const { pathname } = useLocation();
 	const currentYear = new Date().getFullYear();
-	const licensesDialogRef = useRef<HTMLDialogElement>(null);
+	const [licensesMounted, setLicensesMounted] = useState(false);
+	const [licensesOpenRequest, setLicensesOpenRequest] = useState(0);
 
 	return (
 		<footer className="border-border bg-surface-alt text-fg-muted relative border-t pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-sm">
@@ -236,9 +255,8 @@ export default function Footer() {
 							className={footerTextLinkClass}
 							onClick={() => {
 								track("modal_open", { modal: "licenses" });
-								if (!licensesDialogRef.current?.open) {
-									showDialog(licensesDialogRef.current);
-								}
+								setLicensesMounted(true);
+								setLicensesOpenRequest((current) => current + 1);
 							}}
 						>
 							<LicenseIcon />
@@ -267,7 +285,12 @@ export default function Footer() {
 						</a>
 					</nav>
 				</div>
-				<LicensesModal dialogRef={licensesDialogRef} />
+				{licensesMounted && (
+					<LicensesModal
+						openRequest={licensesOpenRequest}
+						onCloseComplete={() => setLicensesMounted(false)}
+					/>
+				)}
 			</div>
 		</footer>
 	);

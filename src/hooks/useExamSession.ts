@@ -1,5 +1,5 @@
 import { play } from "@anaarsonist/ruido";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useReducer, useRef } from "react";
 import type { Question } from "../data/types";
 import { getQuestionScore } from "../lib/grading";
 import {
@@ -15,7 +15,6 @@ interface ExamState {
 	answers: Record<string, string>;
 	selfGrades: Record<string, "correct" | "incorrect">;
 	submitted: boolean;
-	timeLeft: number;
 	started: boolean;
 }
 
@@ -24,9 +23,7 @@ type ExamAction =
 	| { type: "ANSWER"; questionId: string; answer: string }
 	| { type: "SELF_GRADE"; questionId: string; grade: "correct" | "incorrect" }
 	| { type: "SUBMIT"; elapsed: number }
-	| { type: "START" }
-	| { type: "TICK" }
-	| { type: "SET_TIME"; timeLeft: number };
+	| { type: "START" };
 
 function reducer(state: ExamState, action: ExamAction): ExamState {
 	switch (action.type) {
@@ -46,10 +43,6 @@ function reducer(state: ExamState, action: ExamAction): ExamState {
 			return { ...state, submitted: true };
 		case "START":
 			return { ...state, started: true };
-		case "TICK":
-			return { ...state, timeLeft: state.timeLeft - 1 };
-		case "SET_TIME":
-			return { ...state, timeLeft: action.timeLeft };
 	}
 }
 
@@ -59,20 +52,17 @@ export function useExamSession(
 	examId: string,
 	initialTimeLeft: number,
 	t: { exam: { submitConfirm: string } },
-	onTimeUp: () => void,
 ) {
 	const [state, dispatch] = useReducer(reducer, {
 		currentIndex: 0,
 		answers: {},
 		selfGrades: {},
 		submitted: false,
-		timeLeft: initialTimeLeft,
 		started: false,
 	});
 
-	const timeUp = state.timeLeft <= 0 && state.started && !state.submitted;
-
 	const startTimeRef = useRef(0);
+	const timeLeftRef = useRef(initialTimeLeft);
 	const timeUpTrackedRef = useRef(false);
 
 	const setCurrentIndex = useCallback(
@@ -89,6 +79,8 @@ export function useExamSession(
 	}, []);
 
 	const handleStart = useCallback(() => {
+		timeLeftRef.current = initialTimeLeft;
+		timeUpTrackedRef.current = false;
 		track("exam_start", {
 			subjectId,
 			examId,
@@ -98,7 +90,7 @@ export function useExamSession(
 		dispatch({ type: "START" });
 		play("open");
 		startTimeRef.current = getNow();
-	}, [subjectId, examId, questions]);
+	}, [subjectId, examId, questions, initialTimeLeft]);
 
 	const handleSubmit = useCallback(
 		(skipConfirm = false) => {
@@ -145,48 +137,31 @@ export function useExamSession(
 		[subjectId, examId],
 	);
 
-	// Timer
-	useEffect(() => {
-		if (!state.started || state.submitted || timeUp) return;
-		const timer = setInterval(() => {
-			if (state.timeLeft === 1) onTimeUp();
-			dispatch({ type: "TICK" });
-		}, 1000);
-		return () => clearInterval(timer);
-	}, [state.started, state.submitted, state.timeLeft, timeUp, onTimeUp]);
+	const handleTimeTick = useCallback((remaining: number) => {
+		timeLeftRef.current = remaining;
+	}, []);
 
-	// Time up tracking
-	useEffect(() => {
-		if (
-			state.timeLeft === 0 &&
-			state.started &&
-			!state.submitted &&
-			!timeUpTrackedRef.current
-		) {
-			timeUpTrackedRef.current = true;
-			track("exam_time_up", {
-				subjectId,
-				examId,
-				questionsCount: questions.length,
-			});
-		}
-	}, [
-		state.timeLeft,
-		state.started,
-		state.submitted,
-		subjectId,
-		examId,
-		questions.length,
-	]);
+	const handleTimeUpTracked = useCallback(() => {
+		if (timeUpTrackedRef.current) return;
+		timeUpTrackedRef.current = true;
+		track("exam_time_up", {
+			subjectId,
+			examId,
+			questionsCount: questions.length,
+		});
+	}, [subjectId, examId, questions.length]);
 
 	return {
 		...state,
-		timeUp,
+		initialTimeLeft,
+		timeLeftRef,
 		setCurrentIndex,
 		handleAnswer,
 		handleStart,
 		handleSubmit,
 		handleSelfGrade,
+		handleTimeTick,
+		handleTimeUpTracked,
 		dispatch,
 	};
 }

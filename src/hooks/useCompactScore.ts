@@ -43,10 +43,20 @@ export function useCompactScore(
 		}
 
 		let stickyTop = 0;
-		const update = () =>
-			setCompact(
-				hasScore ? anchor.getBoundingClientRect().top <= stickyTop : null,
-			);
+		let updateFrame = 0;
+		const update = () => {
+			const nextCompact = hasScore
+				? anchor.getBoundingClientRect().top <= stickyTop
+				: null;
+			setCompact((prev) => (prev === nextCompact ? prev : nextCompact));
+		};
+		const scheduleUpdate = () => {
+			if (updateFrame) return;
+			updateFrame = requestAnimationFrame(() => {
+				updateFrame = 0;
+				update();
+			});
+		};
 		const measure = () => {
 			const topMargin = compactRow
 				? 0
@@ -96,11 +106,12 @@ export function useCompactScore(
 		observer.observe(header);
 		observer.observe(disclaimer);
 		window.addEventListener("resize", measure);
-		window.addEventListener("scroll", update, { passive: true });
+		window.addEventListener("scroll", scheduleUpdate, { passive: true });
 		return () => {
+			cancelAnimationFrame(updateFrame);
 			observer.disconnect();
 			window.removeEventListener("resize", measure);
-			window.removeEventListener("scroll", update);
+			window.removeEventListener("scroll", scheduleUpdate);
 			header.style.removeProperty("--player-header-offset");
 			body.style.removeProperty("--question-body-min-height");
 		};

@@ -1,25 +1,33 @@
-import { type RefObject, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BranchUp, Envelope, PlusCircle2 } from "reicon-react";
 import { useT } from "../i18n/hooks";
-import { closeDialog, useDialogClose, useDialogDismiss } from "../lib/dialog";
+import {
+	closeDialog,
+	showDialog,
+	useDialogClose,
+	useDialogDismiss,
+} from "../lib/dialog";
 import { track } from "../lib/umami";
 import BlobatarCreator from "./BlobatarCreator";
 import ContributorAvatar from "./ContributorAvatar";
 import { compactModalDialogClass, ModalActionLink, ModalHeader } from "./Modal";
 
 export default function ContributeModal({
-	dialogRef,
+	onCloseComplete,
 }: {
-	dialogRef: RefObject<HTMLDialogElement | null>;
+	onCloseComplete: () => void;
 }) {
 	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
 	const [username, setUsername] = useState("");
 	const [showOptions, setShowOptions] = useState(false);
 	const optionsRef = useRef<HTMLParagraphElement>(null);
-	useDialogClose(dialogRef, () => {
-		setShowOptions(false);
-		setUsername("");
-	});
+
+	useEffect(() => {
+		showDialog(dialogRef.current);
+	}, []);
+
+	useDialogClose(dialogRef, onCloseComplete);
 	useDialogDismiss(dialogRef);
 	return (
 		<dialog

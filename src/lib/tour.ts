@@ -13,11 +13,17 @@ async function loadDriver() {
 	const [{ driver }] = await Promise.all([
 		import("driver.js"),
 		import("driver.js/dist/driver.css"),
+		import("./tour.css"),
 	]);
 	return driver;
 }
 
-export async function preloadTour(): Promise<void> {
+export async function preloadTour(kind?: "practice" | "exam"): Promise<void> {
+	if (kind === "practice" && hasSeenTour(PRACTICE_TOUR_KEY)) return;
+	if (kind === "exam" && hasSeenTour(EXAM_TOUR_KEY)) return;
+	if (!kind && hasSeenTour(PRACTICE_TOUR_KEY) && hasSeenTour(EXAM_TOUR_KEY)) {
+		return;
+	}
 	await loadDriver();
 }
 

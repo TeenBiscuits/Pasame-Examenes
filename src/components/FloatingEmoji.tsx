@@ -49,6 +49,7 @@ export default function FloatingEmoji({ emoji, style }: FloatingEmojiProps) {
 	const baseTransform = style.transform as string | undefined;
 
 	useEffect(() => {
+		if (!pressed) return;
 		const stopSound = () => {
 			heldSound.current?.stop();
 			heldSound.current = null;
@@ -63,7 +64,13 @@ export default function FloatingEmoji({ emoji, style }: FloatingEmojiProps) {
 		window.addEventListener("blur", cancelOnBlur);
 		return () => {
 			window.removeEventListener("blur", cancelOnBlur);
-			stopSound();
+		};
+	}, [pressed]);
+
+	useEffect(() => {
+		return () => {
+			heldSound.current?.stop();
+			heldSound.current = null;
 		};
 	}, []);
 

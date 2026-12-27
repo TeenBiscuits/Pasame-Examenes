@@ -20,6 +20,7 @@ import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
 import { useKeyboardCommands } from "../lib/keyboard-commands";
 import GitHubStarButton from "./GitHubStarButton";
 import { ModalHeader, wideModalDialogClass } from "./Modal";
+import { preloadSearchDialog } from "./SearchDialog";
 
 const SEEN_KEY = "search-introduction-acknowledged";
 const SearchIntroductionContext = createContext<(() => void) | null>(null);
@@ -54,38 +55,24 @@ export function SearchIntroductionPill() {
 	);
 }
 
-export default function SearchIntroduction({
-	children,
+function SearchIntroductionDialog({
+	isPortraitVideo,
+	onCloseComplete,
 }: {
-	children: ReactNode;
+	isPortraitVideo: boolean;
+	onCloseComplete: () => void;
 }) {
 	const t = useT();
 	const { lang } = useLang();
 	const { invokeCommand } = useKeyboardCommands();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const videoRef = useRef<HTMLVideoElement>(null);
-	const [isPortraitVideo, setIsPortraitVideo] = useState<boolean | null>(null);
-	const [isOpen, setIsOpen] = useState(false);
 
 	useDialogDismiss(dialogRef, markIntroductionSeen);
 
-	const openIntroduction = useCallback(() => {
-		setIsPortraitVideo(window.matchMedia("(width < 40rem)").matches);
-		setIsOpen(true);
+	useEffect(() => {
 		showDialog(dialogRef.current);
 	}, []);
-
-	useEffect(() => {
-		if (seenInThisPage) return;
-
-		try {
-			if (localStorage.getItem(SEEN_KEY)) return;
-		} catch {
-			// The page can still show the introduction with storage disabled.
-		}
-
-		openIntroduction();
-	}, [openIntroduction]);
 
 	function dismissIntroduction() {
 		markIntroductionSeen();
@@ -100,82 +87,121 @@ export default function SearchIntroduction({
 	}
 
 	return (
-		<SearchIntroductionContext.Provider value={openIntroduction}>
-			{children}
-			<dialog
-				ref={dialogRef}
-				closedby="any"
-				className={`${wideModalDialogClass} max-sm:max-h-[calc(100svh-max(0.5rem,env(safe-area-inset-top))-max(0.5rem,env(safe-area-inset-bottom)))]! max-sm:p-4`}
+		<dialog
+			ref={dialogRef}
+			closedby="any"
+			className={`${wideModalDialogClass} max-sm:max-h-[calc(100svh-max(0.5rem,env(safe-area-inset-top))-max(0.5rem,env(safe-area-inset-bottom)))]! max-sm:p-4`}
+			aria-labelledby="search-introduction-title"
+			aria-describedby="search-introduction-description"
+			onClose={() => {
+				videoRef.current?.pause();
+				onCloseComplete();
+			}}
+		>
+			<ModalHeader
+				titleId="search-introduction-title"
+				closeLabel={t.footer.close}
+				onClose={dismissIntroduction}
+			>
+				{t.search.introductionTitle}
+			</ModalHeader>
+			<video
+				key={lang}
+				ref={videoRef}
+				controls
+				onPlay={markIntroductionSeen}
+				playsInline
+				preload="none"
+				poster={isPortraitVideo ? mobilePoster : desktopPoster}
+				src={isPortraitVideo ? mobileVideo : desktopVideo}
+				className={`bg-surface mx-auto block rounded-lg ${isPortraitVideo ? "aspect-[9/16] w-[min(100%,33svh)]" : "aspect-video w-full"}`}
 				aria-labelledby="search-introduction-title"
 				aria-describedby="search-introduction-description"
-				onClose={() => {
-					videoRef.current?.pause();
-					setIsOpen(false);
-				}}
 			>
-				<ModalHeader
-					titleId="search-introduction-title"
-					closeLabel={t.footer.close}
-					onClose={dismissIntroduction}
+				<track
+					kind="captions"
+					src={spanishCaptions}
+					srcLang="es"
+					label="Español"
+				/>
+				<track
+					kind="captions"
+					src={galicianCaptions}
+					srcLang="gl"
+					label="Galego"
+					default={lang === "gl"}
+				/>
+				<track
+					kind="captions"
+					src={englishCaptions}
+					srcLang="en"
+					label="English"
+					default={lang === "en"}
+				/>
+			</video>
+			<p
+				id="search-introduction-description"
+				className="text-fg-muted mt-4 text-sm"
+			>
+				{t.search.introductionDescription}
+			</p>
+			<div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-4">
+				<button
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
+					type="button"
+					onClick={startSearching}
+					onPointerEnter={preloadSearchDialog}
+					onFocus={preloadSearchDialog}
+					className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:w-fit"
 				>
-					{t.search.introductionTitle}
-				</ModalHeader>
-				{isPortraitVideo !== null && (
-					<video
-						key={lang}
-						ref={videoRef}
-						controls
-						onPlay={markIntroductionSeen}
-						playsInline
-						preload="none"
-						poster={isPortraitVideo ? mobilePoster : desktopPoster}
-						src={isPortraitVideo ? mobileVideo : desktopVideo}
-						className={`bg-surface mx-auto block rounded-lg ${isPortraitVideo ? "aspect-[9/16] w-[min(100%,33svh)]" : "aspect-video w-full"}`}
-						aria-labelledby="search-introduction-title"
-						aria-describedby="search-introduction-description"
-					>
-						<track
-							kind="captions"
-							src={spanishCaptions}
-							srcLang="es"
-							label="Español"
-						/>
-						<track
-							kind="captions"
-							src={galicianCaptions}
-							srcLang="gl"
-							label="Galego"
-							default={lang === "gl"}
-						/>
-						<track
-							kind="captions"
-							src={englishCaptions}
-							srcLang="en"
-							label="English"
-							default={lang === "en"}
-						/>
-					</video>
-				)}
-				<p
-					id="search-introduction-description"
-					className="text-fg-muted mt-4 text-sm"
-				>
-					{t.search.introductionDescription}
-				</p>
-				<div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-4">
-					<button
-						data-ruido="tap"
-						data-ruido-emphasis="subtle"
-						type="button"
-						onClick={startSearching}
-						className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:ring-accent flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:w-fit"
-					>
-						<Search4 size={18} aria-hidden="true" />
-						{t.search.introductionStart}
-					</button>
-					{isOpen && <GitHubStarButton location="search-introduction" />}
-				</div>
-			</dialog>
+					<Search4 size={18} aria-hidden="true" />
+					{t.search.introductionStart}
+				</button>
+				<GitHubStarButton location="search-introduction" />
+			</div>
+		</dialog>
+	);
+}
+
+export default function SearchIntroduction({
+	children,
+}: {
+	children: ReactNode;
+}) {
+	const [isPortraitVideo, setIsPortraitVideo] = useState(false);
+	const [isOpen, setIsOpen] = useState(false);
+
+	const openIntroduction = useCallback(() => {
+		setIsPortraitVideo(window.matchMedia("(width < 40rem)").matches);
+		setIsOpen(true);
+	}, []);
+
+	useEffect(() => {
+		if (seenInThisPage) return;
+
+		try {
+			if (localStorage.getItem(SEEN_KEY)) return;
+		} catch {
+			// The page can still show the introduction with storage disabled.
+		}
+
+		openIntroduction();
+	}, [openIntroduction]);
+
+	const handleCloseComplete = useCallback(() => {
+		setIsOpen(false);
+	}, []);
+
+	return (
+		<SearchIntroductionContext.Provider value={openIntroduction}>
+			{children}
+			{isOpen && (
+				<SearchIntroductionDialog
+					isPortraitVideo={isPortraitVideo}
+					onCloseComplete={handleCloseComplete}
+				/>
+			)}
 		</SearchIntroductionContext.Provider>
 	);
 }

@@ -34,35 +34,40 @@ interface AddSubjectModalProps {
 	ref: Ref<AddSubjectModalHandle>;
 }
 
-function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
+function AddSubjectDialog({
+	dialogRef,
+	subject,
+	openRequest,
+	onCloseComplete,
+}: {
+	dialogRef: Ref<HTMLDialogElement>;
+	subject: RequestedSubject | undefined;
+	openRequest: number;
+	onCloseComplete: () => void;
+}) {
 	const t = useT();
 	const titleId = useId();
-	const [subject, setSubject] = useState<RequestedSubject>();
-	const dialogRef = useRef<HTMLDialogElement>(null);
 	const closeMethodRef = useRef<"x" | "backdrop" | "esc">("backdrop");
+	const internalRef = useRef<HTMLDialogElement>(null);
 
-	useImperativeHandle(ref, () => ({
-		open: (requestedSubject) => {
-			if (requestedSubject) setSubject(requestedSubject);
-			else showDialog(dialogRef.current);
-		},
-		close: () => closeDialog(dialogRef.current),
-	}));
+	useImperativeHandle(
+		dialogRef,
+		() => internalRef.current as HTMLDialogElement,
+	);
 
 	useEffect(() => {
-		if (subject) showDialog(dialogRef.current);
-	}, [subject]);
+		if (openRequest > 0) showDialog(internalRef.current);
+	}, [openRequest]);
 
-	useDialogDismiss(dialogRef, (method) => {
+	useDialogDismiss(internalRef, (method) => {
 		closeMethodRef.current = method;
 	});
-	useDialogClose(dialogRef, () => {
+	useDialogClose(internalRef, () => {
 		track("modal_close", {
 			modal: "add_subject",
 			method: closeMethodRef.current,
 		});
-		setSubject(undefined);
-		onClose();
+		onCloseComplete();
 	});
 
 	const issueUrl = subject
@@ -77,7 +82,7 @@ function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 
 	return (
 		<dialog
-			ref={dialogRef}
+			ref={internalRef}
 			closedby="any"
 			className={`${compactModalDialogClass} p-6`}
 			aria-labelledby={titleId}
@@ -87,7 +92,7 @@ function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 				closeLabel={t.addSubject.close}
 				onClose={() => {
 					closeMethodRef.current = "x";
-					closeDialog(dialogRef.current);
+					closeDialog(internalRef.current);
 				}}
 			>
 				<Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -144,6 +149,37 @@ function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
 				/>
 			</div>
 		</dialog>
+	);
+}
+
+function AddSubjectModal({ onClose, ref }: AddSubjectModalProps) {
+	const [mounted, setMounted] = useState(false);
+	const [openRequest, setOpenRequest] = useState(0);
+	const [subject, setSubject] = useState<RequestedSubject>();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	useImperativeHandle(ref, () => ({
+		open: (requestedSubject) => {
+			if (requestedSubject) setSubject(requestedSubject);
+			setMounted(true);
+			setOpenRequest((current) => current + 1);
+		},
+		close: () => closeDialog(dialogRef.current),
+	}));
+
+	if (!mounted) return null;
+
+	return (
+		<AddSubjectDialog
+			dialogRef={dialogRef}
+			subject={subject}
+			openRequest={openRequest}
+			onCloseComplete={() => {
+				setSubject(undefined);
+				setMounted(false);
+				onClose();
+			}}
+		/>
 	);
 }
 

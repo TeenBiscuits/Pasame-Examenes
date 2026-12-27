@@ -8,7 +8,8 @@ import {
 } from "../lib/content-stats";
 import { roundPoints } from "../lib/points";
 import { getSubject, subjects } from "../subjects";
-import { contentStatsBySubject } from "../subjects/contentStats.generated";
+import { loadSubjectContentStats } from "../subjects/contentStatsLoader.generated";
+import { homeQuestionCountBySubject } from "../subjects/homeStats.generated";
 import { isNavigableSubject } from "../subjects/visibility";
 
 export function getNavigableSubjectOrNotFound(subjectId: string) {
@@ -43,19 +44,25 @@ export function homepageRouteData(): Record<string, HomeSubjectBuildStats> {
 	return Object.fromEntries(
 		subjects.map((subject) => [
 			subject.id,
-			getHomeSubjectBuildStats(subject, contentStatsBySubject[subject.id]),
+			getHomeSubjectBuildStats(subject, homeQuestionCountBySubject[subject.id]),
 		]),
 	);
 }
 
-export function subjectBuildStats(subject: SubjectMeta): SubjectBuildStats {
-	return getSubjectBuildStats(subject, contentStatsBySubject[subject.id]);
+export async function subjectBuildStats(
+	subject: SubjectMeta,
+): Promise<SubjectBuildStats> {
+	const stats = await loadSubjectContentStats(subject.id);
+	if (!stats) {
+		throw notFound();
+	}
+	return getSubjectBuildStats(subject, stats);
 }
 
-export function topicRouteData(subjectId: string, topicKey: string) {
+export async function topicRouteData(subjectId: string, topicKey: string) {
 	const subject = getNavigableSubjectOrNotFound(subjectId);
 	const topic = getTopicOrNotFound(subject, topicKey);
-	const stats = subjectBuildStats(subject);
+	const stats = await subjectBuildStats(subject);
 	return {
 		subject,
 		topic,
@@ -71,10 +78,10 @@ export function topicRouteData(subjectId: string, topicKey: string) {
 	};
 }
 
-export function examRouteData(subjectId: string, examId: string) {
+export async function examRouteData(subjectId: string, examId: string) {
 	const subject = getNavigableSubjectOrNotFound(subjectId);
 	const exam = getExamOrNotFound(subject, examId);
-	const stats = subjectBuildStats(subject);
+	const stats = await subjectBuildStats(subject);
 	return {
 		subject,
 		exam,

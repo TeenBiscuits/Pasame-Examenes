@@ -1,5 +1,6 @@
 import { Blobatar } from "@blobatar/react";
 import { useGaze } from "@blobatar/react/gaze";
+import "blobatar/gaze.css";
 import { useRef } from "react";
 import { ArrowRight } from "reicon-react";
 import { useT } from "../i18n/hooks";

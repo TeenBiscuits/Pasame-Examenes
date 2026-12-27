@@ -1,4 +1,4 @@
-import { readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Expression, type PropertyName, SyntaxKind } from "typescript/ast";
@@ -171,6 +171,7 @@ const summaries: Record<string, QuestionSummary[]> = {};
 for (const entry of readdirSync(subjectsDir, { withFileTypes: true })) {
 	if (!entry.isDirectory()) continue;
   const questionsPath = resolve(subjectsDir, entry.name, "questions.ts");
+  if (!existsSync(questionsPath)) continue;
   summaries[entry.name] = parseQuestions(questionsPath);
 }
 
@@ -201,6 +202,83 @@ const statsOutput = [
 	"",
 ].join("\n");
 writeFileSync(statsPath, statsOutput);
+
+const homeStats: Record<string, { questionCount: number }> = {};
+const perSubjectStatsDir = resolve(root, "src", "subject-stats");
+mkdirSync(perSubjectStatsDir, { recursive: true });
+const subjectIds = Object.keys(contentStats).sort();
+for (const subjectId of subjectIds) {
+	const subjectStats = contentStats[subjectId];
+	homeStats[subjectId] = { questionCount: subjectStats.questionCount };
+	const subjectStatsPath = resolve(
+		perSubjectStatsDir,
+		`${subjectId}.generated.ts`,
+	);
+	writeFileSync(
+		subjectStatsPath,
+		[
+			'import type { GeneratedSubjectBuildStats } from "../lib/content-stats";',
+			"",
+			`export const subjectContentStats: GeneratedSubjectBuildStats = ${JSON.stringify(subjectStats, null, 2)};`,
+			"",
+		].join("\n"),
+	);
+}
+
+const homeStatsPath = resolve(subjectsDir, "homeStats.generated.ts");
+writeFileSync(
+	homeStatsPath,
+	[
+		`export const homeQuestionCountBySubject: Record<string, { questionCount: number }> = ${JSON.stringify(homeStats, null, 2)};`,
+		"",
+	].join("\n"),
+);
+
+const loaderPath = resolve(subjectsDir, "contentStatsLoader.generated.ts");
+const loaderEntries = subjectIds
+	.map(
+		(subjectId) =>
+			`\t${JSON.stringify(subjectId)}: () => import("../subject-stats/${subjectId}.generated").then((m) => m.subjectContentStats),`,
+	)
+	.join("\n");
+writeFileSync(
+	loaderPath,
+	[
+		'import type { GeneratedSubjectBuildStats } from "../lib/content-stats";',
+		"",
+		"const loaders: Record<string, () => Promise<GeneratedSubjectBuildStats>> = {",
+		loaderEntries,
+		"};",
+		"",
+		"const resolvedCache = new Map<string, GeneratedSubjectBuildStats>();",
+		"const pendingCache = new Map<string, Promise<GeneratedSubjectBuildStats | undefined>>();",
+		"",
+		"export function getCachedSubjectContentStats(subjectId: string): GeneratedSubjectBuildStats | undefined {",
+		"\treturn resolvedCache.get(subjectId);",
+		"}",
+		"",
+		"export function loadSubjectContentStats(subjectId: string): Promise<GeneratedSubjectBuildStats | undefined> {",
+		"\tconst cached = resolvedCache.get(subjectId);",
+		"\tif (cached) return Promise.resolve(cached);",
+		"\tconst existing = pendingCache.get(subjectId);",
+		"\tif (existing) return existing;",
+		"\tconst loader = loaders[subjectId];",
+		"\tif (!loader) return Promise.resolve(undefined);",
+		"\tconst promise = loader()",
+		"\t\t.then((stats) => {",
+		"\t\t\tresolvedCache.set(subjectId, stats);",
+		"\t\t\treturn stats;",
+		"\t\t})",
+		"\t\t.finally(() => {",
+		"\t\t\tpendingCache.delete(subjectId);",
+		"\t\t});",
+		"\tpendingCache.set(subjectId, promise);",
+		"\treturn promise;",
+		"}",
+		"",
+	].join("\n"),
+);
+
 console.log(
-	`✓ Generated question summaries and compact content stats for ${Object.keys(summaries).length} subjects → ${outPath}`,
+	`✓ Generated question summaries, compact content stats, and per-subject stats modules for ${subjectIds.length} subjects → ${outPath}`,
 );

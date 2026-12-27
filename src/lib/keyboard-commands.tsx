@@ -71,6 +71,7 @@ interface KeyboardCommandsContextValue {
 const KeyboardCommandsContext = createContext<
 	KeyboardCommandsContextValue | undefined
 >(undefined);
+const KeyboardRegistryVersionContext = createContext(0);
 
 function cloneAssignments(
 	assignments: Record<CommandId, CommandAssignment>,
@@ -181,10 +182,12 @@ export function useCommandHandlers(
 function KeyboardBindingsRuntime() {
 	const { assignments, conflicts, getCommandHandler, invokeCommand } =
 		useKeyboardCommands();
+	const registryVersion = useContext(KeyboardRegistryVersionContext);
 	const location = useLocation();
 	const activeScope = getCommandScope(location.pathname);
 
-	const { hotkeys, sequences } = (() => {
+	const { hotkeys, sequences } = useMemo(() => {
+		void registryVersion;
 		const activeCommandIds = new Set<CommandId>();
 		for (const command of COMMANDS) {
 			if (!isCommandActiveInScope(command.scope, activeScope)) continue;
@@ -251,7 +254,14 @@ function KeyboardBindingsRuntime() {
 		}
 
 		return { hotkeys, sequences };
-	})();
+	}, [
+		activeScope,
+		assignments,
+		conflicts,
+		getCommandHandler,
+		invokeCommand,
+		registryVersion,
+	]);
 
 	useHotkeys(hotkeys);
 	useHotkeys(sequences, { timeout: 750 });
@@ -345,7 +355,7 @@ export function KeyboardCommandProvider({ children }: { children: ReactNode }) {
 		() => ({
 			assignments,
 			conflicts,
-			registryVersion,
+			registryVersion: 0,
 			setAssignment,
 			resetAssignment,
 			resetAllAssignments,
@@ -359,7 +369,6 @@ export function KeyboardCommandProvider({ children }: { children: ReactNode }) {
 			getCommandHandler,
 			invokeCommand,
 			registerModule,
-			registryVersion,
 			resetAllAssignments,
 			resetAssignment,
 			setAssignment,
@@ -368,17 +377,19 @@ export function KeyboardCommandProvider({ children }: { children: ReactNode }) {
 
 	return (
 		<KeyboardCommandsContext.Provider value={value}>
-			<HotkeysProvider
-				defaultOptions={{
-					hotkey: {
-						preventDefault: true,
-						stopPropagation: true,
-					},
-				}}
-			>
-				<KeyboardBindingsRuntime />
-				{children}
-			</HotkeysProvider>
+			<KeyboardRegistryVersionContext.Provider value={registryVersion}>
+				<HotkeysProvider
+					defaultOptions={{
+						hotkey: {
+							preventDefault: true,
+							stopPropagation: true,
+						},
+					}}
+				>
+					<KeyboardBindingsRuntime />
+					{children}
+				</HotkeysProvider>
+			</KeyboardRegistryVersionContext.Provider>
 		</KeyboardCommandsContext.Provider>
 	);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { markTopicProgressSeen } from "../data/store";
 import type { Topic } from "../data/types";
 import { useFormatPoints, useT } from "../i18n/hooks";
@@ -73,7 +73,7 @@ const topicCardVariants = [
 	},
 ] as const;
 
-export default function TopicCard({
+const TopicCard = memo(function TopicCard({
 	subjectId,
 	topic,
 	topicIndex,
@@ -184,4 +184,6 @@ export default function TopicCard({
 			</div>
 		</Link>
 	);
-}
+});
+
+export default TopicCard;

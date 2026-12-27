@@ -1,14 +1,37 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	redirect,
+	useNavigate,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 import { detectPreferredLang } from "../i18n/detect-lang";
 import { ssrDuringBuildPrerender } from "../lib/ssr";
 import { createRedirectFallbackHead } from "../seo/head";
 import { buildHomeMeta, DEFAULT_LANG } from "../seo/meta";
 
+const ROOT_REDIRECT_SCRIPT = `(function(){if(location.pathname!=="/"&&location.pathname!=="")return;try{var l=localStorage.getItem("lang");if(l==="en"||l==="es"||l==="gl"){location.replace("/"+l+location.search+location.hash);return;}}catch(e){}try{var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<langs.length;i++){var s=(langs[i]||"").toLowerCase();if(s.indexOf("en")===0){location.replace("/en"+location.search+location.hash);return;}if(s.indexOf("es")===0){location.replace("/es"+location.search+location.hash);return;}if(s.indexOf("gl")===0){location.replace("/gl"+location.search+location.hash);return;}}}catch(e){}location.replace("/es"+location.search+location.hash);})();`;
+
 export const Route = createFileRoute("/")({
 	ssr: ssrDuringBuildPrerender,
-	head: async () =>
-		createRedirectFallbackHead(await buildHomeMeta(DEFAULT_LANG)),
+	beforeLoad: () => {
+		if (typeof window !== "undefined") {
+			throw redirect({
+				to: "/$lang",
+				params: { lang: detectPreferredLang() },
+				replace: true,
+			});
+		}
+	},
+	head: async () => {
+		const fallbackHead = createRedirectFallbackHead(
+			await buildHomeMeta(DEFAULT_LANG),
+		);
+		return {
+			...fallbackHead,
+			scripts: [{ children: ROOT_REDIRECT_SCRIPT }],
+		};
+	},
 	component: RootFallback,
 });
 

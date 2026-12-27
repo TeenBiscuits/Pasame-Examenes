@@ -82,10 +82,7 @@ export default function Home({
 
 	return (
 		<div className="relative">
-			<Hero
-				emojis={subjects.map((s) => s.icon)}
-				className="animate-fade-in animate-duration-fast"
-			>
+			<Hero emojis={subjects.map((s) => s.icon)}>
 				<div className="relative">
 					<SearchIntroductionPill />
 					<h1 className="type-display text-fg mx-auto mb-4 max-w-[22ch] lg:text-[5rem]">
@@ -96,7 +93,7 @@ export default function Home({
 					</p>
 				</div>
 			</Hero>
-			<div className="animate-fade-in animate-duration-fast mx-auto max-w-6xl px-4 text-center">
+			<div className="mx-auto max-w-6xl px-4 text-center">
 				{recentSubjects.length > 0 && (
 					<div className="mb-6 text-left">
 						<div className="mb-3 flex items-center justify-between">

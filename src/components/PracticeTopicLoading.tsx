@@ -1,11 +1,15 @@
 import { useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import type { Question } from "../data/types";
 import { useExamSelection } from "../hooks/useExamSelection";
 import { useT } from "../i18n/hooks";
 import { getPracticeLoadingPreview } from "../lib/practice-loading";
 import { getSubject } from "../subjects";
-import { contentStatsBySubject } from "../subjects/contentStats.generated";
+import {
+	getCachedSubjectContentStats,
+	loadSubjectContentStats,
+} from "../subjects/contentStatsLoader.generated";
 import SimulatorLoading from "./SimulatorLoading";
 
 export function PracticeTopicLoading({
@@ -24,8 +28,30 @@ export function PracticeTopicLoading({
 	const t = useT();
 	const subject = subjectId ? getSubject(subjectId) : undefined;
 	const { selectedExamIds } = useExamSelection(subject);
+	const cachedStats = subjectId
+		? getCachedSubjectContentStats(subjectId)
+		: undefined;
+	const [loadedStats, setLoadedStats] = useState<{
+		subjectId: string;
+		stats: Awaited<ReturnType<typeof loadSubjectContentStats>>;
+	} | null>(null);
+	useEffect(() => {
+		if (!subjectId || cachedStats) return;
+		let active = true;
+		void loadSubjectContentStats(subjectId).then((stats) => {
+			if (active && stats) setLoadedStats({ subjectId, stats });
+		});
+		return () => {
+			active = false;
+		};
+	}, [cachedStats, subjectId]);
+	const subjectStats =
+		cachedStats ??
+		(loadedStats && loadedStats.subjectId === subjectId
+			? loadedStats.stats
+			: undefined);
 	const preview = getPracticeLoadingPreview(
-		subjectId ? contentStatsBySubject[subjectId] : undefined,
+		subjectStats,
 		topic,
 		selectedExamIds,
 	);

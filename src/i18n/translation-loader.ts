@@ -10,20 +10,24 @@ const translationLoaders: Record<Lang, TranslationLoader> = {
 };
 
 const translationPromises = new Map<Lang, Promise<Translations>>();
-const loadedTranslations = new Set<Lang>();
+const loadedTranslationMap = new Map<Lang, Translations>();
 
 export function loadTranslations(lang: Lang) {
 	const existingPromise = translationPromises.get(lang);
 	if (existingPromise) return existingPromise;
 
 	const promise = translationLoaders[lang]().then((translations) => {
-		loadedTranslations.add(lang);
+		loadedTranslationMap.set(lang, translations);
 		return translations;
 	});
 	translationPromises.set(lang, promise);
 	return promise;
 }
 
+export function getLoadedTranslations(lang: Lang): Translations | undefined {
+	return loadedTranslationMap.get(lang);
+}
+
 export function isLanguageCached(lang: Lang) {
-	return loadedTranslations.has(lang);
+	return loadedTranslationMap.has(lang);
 }

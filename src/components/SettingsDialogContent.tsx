@@ -1,0 +1,271 @@
+import { play } from "@anaarsonist/ruido";
+import { type ReactNode, useEffect, useRef } from "react";
+import { Gear, Keyboard, Palette, Sliders, XSquare } from "reicon-react";
+import { useT } from "../i18n/hooks";
+import {
+	closeDialog,
+	showDialog,
+	useDialogClose,
+	useDialogDismiss,
+} from "../lib/dialog";
+import { track } from "../lib/umami";
+import { APP_VERSION } from "../lib/version";
+import KeyboardShortcutsSection from "./KeyboardShortcutsSection";
+import { settingsModalDialogClass } from "./Modal";
+import SettingsAppearancePanel from "./SettingsAppearancePanel";
+import SettingsGeneralPanel from "./SettingsGeneralPanel";
+
+export type SettingsTab = "general" | "appearance" | "shortcuts";
+type TabPlacement = "desktop" | "mobile";
+
+const GITHUB_REPOSITORY_URL = "https://github.com/TeenBiscuits/Pasame-Examenes";
+const tabOrder: readonly SettingsTab[] = ["general", "appearance", "shortcuts"];
+
+function TabButton({
+	tab,
+	placement,
+	active,
+	icon,
+	label,
+	onSelect,
+}: {
+	tab: SettingsTab;
+	placement: TabPlacement;
+	active: boolean;
+	icon: ReactNode;
+	label: string;
+	onSelect: (tab: SettingsTab) => void;
+}) {
+	function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+		if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+		event.preventDefault();
+		const currentIndex = tabOrder.indexOf(tab);
+		const offset = event.key === "ArrowRight" ? 1 : -1;
+		const nextTab =
+			tabOrder[(currentIndex + offset + tabOrder.length) % tabOrder.length];
+		if (!nextTab) return;
+		play("select", { emphasis: "subtle" });
+		onSelect(nextTab);
+		requestAnimationFrame(() => {
+			document.getElementById(`settings-tab-${nextTab}-${placement}`)?.focus();
+		});
+	}
+
+	return (
+		<button
+			data-ruido="select"
+			data-ruido-emphasis="subtle"
+			type="button"
+			id={`settings-tab-${tab}-${placement}`}
+			role="tab"
+			aria-selected={active}
+			aria-controls={`settings-panel-${tab}`}
+			tabIndex={active ? 0 : -1}
+			onClick={() => onSelect(tab)}
+			onKeyDown={handleKeyDown}
+			className={`focus-visible:ring-accent flex min-h-11 items-center rounded-lg text-sm transition-[background-color,color,scale] duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98] ${placement === "mobile" ? "min-w-0 flex-col gap-1 px-1 py-2 text-center leading-tight" : "gap-3 px-3 py-2.5 text-left"} ${active ? "bg-accent-light text-accent-fg font-semibold" : "text-fg-secondary hover:bg-surface hover:text-fg"}`}
+		>
+			<span className="shrink-0" aria-hidden="true">
+				{icon}
+			</span>
+			<span
+				className={
+					placement === "mobile" ? "w-full wrap-anywhere" : "min-w-0 truncate"
+				}
+			>
+				{label}
+			</span>
+		</button>
+	);
+}
+
+function SettingsTabButtons({
+	activeTab,
+	placement,
+	onSelect,
+}: {
+	activeTab: SettingsTab;
+	placement: TabPlacement;
+	onSelect: (tab: SettingsTab) => void;
+}) {
+	const t = useT();
+
+	return (
+		<div
+			className={
+				placement === "desktop"
+					? "flex flex-1 flex-col gap-1.5 p-3"
+					: "settings-menu__mobile-tabs border-border bg-surface-alt grid shrink-0 grid-cols-3 gap-1 border-t sm:hidden"
+			}
+			role="tablist"
+			aria-label={t.settings.menuNavigation}
+			aria-orientation={placement === "desktop" ? "vertical" : undefined}
+		>
+			<TabButton
+				tab="general"
+				placement={placement}
+				active={activeTab === "general"}
+				icon={<Sliders size={18} />}
+				label={t.settings.general}
+				onSelect={onSelect}
+			/>
+			<TabButton
+				tab="appearance"
+				placement={placement}
+				active={activeTab === "appearance"}
+				icon={<Palette size={18} />}
+				label={t.settings.appearance}
+				onSelect={onSelect}
+			/>
+			<TabButton
+				tab="shortcuts"
+				placement={placement}
+				active={activeTab === "shortcuts"}
+				icon={<Keyboard size={18} />}
+				label={t.settings.shortcutsTab}
+				onSelect={onSelect}
+			/>
+		</div>
+	);
+}
+
+function SettingsSidebar({
+	activeTab,
+	onSelect,
+}: {
+	activeTab: SettingsTab;
+	onSelect: (tab: SettingsTab) => void;
+}) {
+	const t = useT();
+
+	return (
+		<aside className="border-border hidden w-56 shrink-0 flex-col border-e bg-surface-alt sm:flex">
+			<SettingsTabButtons
+				activeTab={activeTab}
+				placement="desktop"
+				onSelect={onSelect}
+			/>
+			<div className="border-border mt-auto flex items-center justify-between gap-3 border-t p-3">
+				<p className="text-center text-fg-muted min-w-0 truncate whitespace-nowrap text-[0.68rem] font-semibold tracking-wide uppercase">
+					{t.settings.version}
+				</p>
+				<a
+					data-ruido="tap"
+					data-ruido-emphasis="subtle"
+					href={GITHUB_REPOSITORY_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="bg-code text-fg-secondary hover:bg-surface hover:text-fg focus-visible:ring-accent inline-flex shrink-0 cursor-pointer items-center rounded-md px-2 py-1 font-mono text-xs transition-[background-color,color,scale] duration-150 focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
+					aria-label={`${t.settings.openRepository}: ${APP_VERSION}`}
+					title={t.settings.openRepository}
+					onClick={() => track("version_repository_open")}
+				>
+					{APP_VERSION}
+				</a>
+			</div>
+		</aside>
+	);
+}
+
+function SettingsTabPanel({ activeTab }: { activeTab: SettingsTab }) {
+	const panelTitleId = `settings-${activeTab}-title`;
+	return (
+		<div
+			id={`settings-panel-${activeTab}`}
+			role="tabpanel"
+			aria-labelledby={panelTitleId}
+			className="min-h-full p-5 outline-none sm:p-8"
+		>
+			{activeTab === "general" ? (
+				<SettingsGeneralPanel />
+			) : activeTab === "appearance" ? (
+				<SettingsAppearancePanel />
+			) : (
+				<KeyboardShortcutsSection />
+			)}
+		</div>
+	);
+}
+
+export default function SettingsDialogContent({
+	openRequest,
+	activeTab,
+	onSelectTab,
+	onCloseComplete,
+}: {
+	openRequest: number;
+	activeTab: SettingsTab;
+	onSelectTab: (tab: SettingsTab) => void;
+	onCloseComplete: () => void;
+}) {
+	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const closeMethodRef = useRef<"x" | "backdrop" | "esc">("x");
+
+	useEffect(() => {
+		if (openRequest > 0) {
+			closeMethodRef.current = "x";
+			showDialog(dialogRef.current);
+		}
+	}, [openRequest]);
+
+	useDialogDismiss(dialogRef, (method) => {
+		closeMethodRef.current = method;
+	});
+	useDialogClose(dialogRef, () => {
+		track("modal_close", {
+			modal: "settings",
+			method: closeMethodRef.current,
+		});
+		onCloseComplete();
+	});
+
+	function requestClose(method: "x" | "backdrop") {
+		closeMethodRef.current = method;
+		closeDialog(dialogRef.current);
+	}
+
+	return (
+		<dialog
+			ref={dialogRef}
+			closedby="any"
+			className={settingsModalDialogClass}
+			aria-labelledby="settings-modal-title"
+		>
+			<div className="flex h-full min-h-0 flex-col">
+				<header className="border-border flex shrink-0 items-center justify-between gap-4 border-b p-4 sm:p-5">
+					<div
+						id="settings-modal-title"
+						className="text-fg flex min-w-0 items-center gap-2 text-balance text-lg leading-tight font-semibold"
+					>
+						<Gear size={21} aria-hidden="true" />
+						{t.settings.title}
+					</div>
+					<button
+						data-ruido="close"
+						type="button"
+						onClick={() => requestClose("x")}
+						className="text-fg-muted hover:bg-surface hover:text-fg focus-visible:ring-accent inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-[color,background-color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
+						aria-label={t.settings.close}
+					>
+						<XSquare className="size-5" aria-hidden="true" />
+					</button>
+				</header>
+
+				<div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+					<SettingsSidebar activeTab={activeTab} onSelect={onSelectTab} />
+
+					<div className="settings-menu__scroll min-h-0 min-w-0 flex-1">
+						<SettingsTabPanel activeTab={activeTab} />
+					</div>
+
+					<SettingsTabButtons
+						activeTab={activeTab}
+						placement="mobile"
+						onSelect={onSelectTab}
+					/>
+				</div>
+			</div>
+		</dialog>
+	);
+}

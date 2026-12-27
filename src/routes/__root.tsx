@@ -90,12 +90,6 @@ export const Route = createRootRoute({
 		],
 		scripts: [
 			{
-				id: "ahrefs-analytics",
-				src: "https://analytics.ahrefs.com/analytics.js",
-				"data-key": "41AHUOkOrsmT26f+Ow8zaQ",
-				async: true,
-			},
-			{
 				id: "umami-analytics",
 				src: "https://analytics.pablopl.dev/script.js",
 				"data-website-id": "63168f0e-a1cf-4ec6-a0c4-58fc7d57a0f4",

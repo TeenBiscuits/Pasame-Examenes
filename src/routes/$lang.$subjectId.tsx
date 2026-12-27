@@ -10,10 +10,10 @@ import { subjectBuildStats, subjectRouteData } from "./-route-data";
 
 export const Route = createFileRoute("/$lang/$subjectId")({
 	ssr: ssrDuringBuildPrerender,
-	loader: ({ params }) => {
+	loader: async ({ params }) => {
 		const subject = subjectRouteData(params.subjectId);
 		return {
-			stats: subjectBuildStats(subject),
+			stats: await subjectBuildStats(subject),
 		};
 	},
 	staleTime: Infinity,

@@ -1,9 +1,6 @@
-import { useEffect, useState } from "react";
 import { Star } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import { track } from "../lib/umami";
-
-import AnimatedNumber from "./AnimatedNumber";
 
 const REPO = "TeenBiscuits/Pasame-Examenes";
 const count = __GITHUB_STAR_COUNT__;
@@ -11,22 +8,6 @@ const count = __GITHUB_STAR_COUNT__;
 function formatCount(n: number): string {
 	if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
 	return String(n);
-}
-
-function AnimatedStarCount({ count }: { count: number }) {
-	const [started, setStarted] = useState(false);
-	useEffect(() => {
-		const frame = requestAnimationFrame(() => setStarted(true));
-		return () => cancelAnimationFrame(frame);
-	}, []);
-
-	return (
-		<AnimatedNumber
-			value={formatCount(started ? count : 0)}
-			reserve={formatCount(count)}
-			animation="stars"
-		/>
-	);
 }
 
 function StarIcon({ className }: { className?: string }) {
@@ -68,8 +49,12 @@ export default function GitHubStarButton({
 				<span className="hidden sm:inline">{t.header.star}</span>
 			)}
 			{count !== null && (
-				<span className={inIntroduction ? undefined : "hidden sm:inline"}>
-					<AnimatedStarCount count={count} />
+				<span
+					className={
+						inIntroduction ? "tabular-nums" : "hidden tabular-nums sm:inline"
+					}
+				>
+					{formatCount(count)}
 				</span>
 			)}
 		</a>

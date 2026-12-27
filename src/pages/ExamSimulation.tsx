@@ -42,8 +42,8 @@ import {
 import { useCommandHandlers } from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
 import { roundPoints } from "../lib/points";
-import { startExamTour } from "../lib/tour";
 import { playQuestionNavigation } from "../lib/sound";
+import { startExamTour } from "../lib/tour";
 import { track } from "../lib/umami";
 import { useLangTo } from "../lib/useLangTo";
 import {
@@ -51,7 +51,10 @@ import {
 	getSubject,
 	getTopicMegaTopicLabel,
 } from "../subjects";
-import { contentStatsBySubject } from "../subjects/contentStats.generated";
+import {
+	getCachedSubjectContentStats,
+	loadSubjectContentStats,
+} from "../subjects/contentStatsLoader.generated";
 
 const examRouteApi = getRouteApi("/$lang/$subjectId_/exam/$examId");
 
@@ -94,7 +97,7 @@ function ExamStartScreen({
 		? t.exam.simulationScoringNote
 		: t.exam.practiceScoringNote;
 	return (
-		<div className="animate-fade-in animate-duration-fast mx-auto max-w-2xl px-4 py-6 sm:py-16">
+		<div className="mx-auto max-w-2xl px-4 py-6 sm:py-16">
 			<div className="mb-3 sm:mb-4">
 				<Link
 					sound="back"
@@ -194,6 +197,57 @@ function ExamStartScreen({
 	);
 }
 
+function ExamTimer({
+	initialTimeLeft,
+	submitted,
+	onTick,
+	onTimeUp,
+}: {
+	initialTimeLeft: number;
+	submitted: boolean;
+	onTick: (remaining: number) => void;
+	onTimeUp: () => void;
+}) {
+	const [timeLeft, setTimeLeft] = useState(initialTimeLeft);
+	const remainingRef = useRef(initialTimeLeft);
+	const onTickRef = useRef(onTick);
+	const onTimeUpRef = useRef(onTimeUp);
+
+	useEffect(() => {
+		onTickRef.current = onTick;
+		onTimeUpRef.current = onTimeUp;
+	}, [onTick, onTimeUp]);
+
+	useEffect(() => {
+		if (submitted) return;
+		const timer = window.setInterval(() => {
+			const next = Math.max(0, remainingRef.current - 1);
+			remainingRef.current = next;
+			onTickRef.current(next);
+			setTimeLeft(next);
+			if (next === 0) {
+				window.clearInterval(timer);
+				onTimeUpRef.current();
+			}
+		}, 1000);
+		return () => window.clearInterval(timer);
+	}, [submitted]);
+
+	if (submitted) return null;
+	return (
+		<span
+			className={`flex items-center gap-1.5 font-mono text-sm font-bold ${timeLeft < 600 ? "text-incorrect-fg" : "text-fg-secondary"}`}
+		>
+			<Alarm size={16} aria-hidden="true" className="shrink-0" />
+			<AnimatedNumber
+				value={formatTime(timeLeft)}
+				reserve="000:00"
+				animation="countdown"
+			/>
+		</span>
+	);
+}
+
 interface ExamPlayerProps {
 	subject: NonNullable<ReturnType<typeof getSubject>>;
 	examInfo: Exam;
@@ -204,7 +258,10 @@ interface ExamPlayerProps {
 	answers: Record<string, string>;
 	selfGrades: Record<string, "correct" | "incorrect">;
 	submitted: boolean;
-	timeLeft: number;
+	initialTimeLeft: number;
+	timeLeftRef: React.RefObject<number>;
+	onTimeTick: (remaining: number) => void;
+	onTimeUp: () => void;
 	totalPoints: number;
 	passPoints: number;
 	direction: "next" | "prev" | undefined;
@@ -232,7 +289,9 @@ interface ExamPlayerHeaderProps {
 	currentIndex: number;
 	setCurrentIndex: (i: number) => void;
 	submitted: boolean;
-	timeLeft: number;
+	initialTimeLeft: number;
+	onTimeTick: (remaining: number) => void;
+	onTimeUp: () => void;
 	totalPoints: number;
 	passPoints: number;
 	score: number;
@@ -258,7 +317,9 @@ function ExamPlayerHeader({
 	currentIndex,
 	setCurrentIndex,
 	submitted,
-	timeLeft,
+	initialTimeLeft,
+	onTimeTick,
+	onTimeUp,
 	totalPoints,
 	passPoints,
 	score,
@@ -330,18 +391,12 @@ function ExamPlayerHeader({
 						</p>
 					</div>
 					<div className="shrink-0">
-						{!submitted && (
-							<span
-								className={`flex items-center gap-1.5 font-mono text-sm font-bold ${timeLeft < 600 ? "text-incorrect-fg" : "text-fg-secondary"}`}
-							>
-								<Alarm size={16} aria-hidden="true" className="shrink-0" />
-								<AnimatedNumber
-									value={formatTime(timeLeft)}
-									reserve="000:00"
-									animation="countdown"
-								/>
-							</span>
-						)}
+						<ExamTimer
+							initialTimeLeft={initialTimeLeft}
+							submitted={submitted}
+							onTick={onTimeTick}
+							onTimeUp={onTimeUp}
+						/>
 						{submitted && (
 							<span
 								className={`animate-fade-in rounded-md px-2.5 py-1 text-xs font-bold ${
@@ -395,7 +450,7 @@ interface ExamExitDialogProps {
 	subject: ExamSubject;
 	examInfo: Exam;
 	answers: Record<string, string>;
-	timeLeft: number;
+	timeLeftRef: React.RefObject<number>;
 	dialogRef: React.RefObject<HTMLDialogElement | null>;
 	onExit: () => void;
 }
@@ -404,7 +459,7 @@ function ExamExitDialog({
 	subject,
 	examInfo,
 	answers,
-	timeLeft,
+	timeLeftRef,
 	dialogRef,
 	onExit,
 }: ExamExitDialogProps) {
@@ -449,7 +504,7 @@ function ExamExitDialog({
 							subjectId: subject.id,
 							examId: examInfo.id,
 							answeredCount,
-							timeLeft,
+							timeLeft: timeLeftRef.current,
 						});
 						closeDialog(dialogRef.current, onExit);
 					}}
@@ -792,7 +847,10 @@ function ExamPlayer({
 	answers,
 	selfGrades,
 	submitted,
-	timeLeft,
+	initialTimeLeft,
+	timeLeftRef,
+	onTimeTick,
+	onTimeUp,
 	totalPoints,
 	passPoints,
 	direction,
@@ -843,43 +901,50 @@ function ExamPlayer({
 		};
 	}, [scrollToHeaderRef, scrollToHeader]);
 
-	const getScore = () => {
-		let score = 0;
+	const score = useMemo(() => {
+		if (!submitted) return 0;
+		let total = 0;
 		for (const q of questions) {
-			score += getQuestionScore(q, answers[q.id], selfGrades);
+			total += getQuestionScore(q, answers[q.id], selfGrades);
 		}
-		return roundPoints(score);
-	};
-
-	const score = getScore();
+		return roundPoints(total);
+	}, [answers, questions, selfGrades, submitted]);
 
 	const questionResults = useMemo(
-		() => computeQuestionResults(questions, answers, {}, selfGrades, submitted),
+		() =>
+			submitted
+				? computeQuestionResults(questions, answers, {}, selfGrades, submitted)
+				: {},
 		[questions, answers, selfGrades, submitted],
 	);
 
 	const pendingTextCount = useMemo(
 		() =>
-			questions.filter(
-				(q) =>
-					isSelfGradedQuestion(q) &&
-					!isAutomaticallyCorrect(q, answers[q.id]) &&
-					submitted &&
-					!isFullySelfGraded(q, selfGrades),
-			).length,
+			submitted
+				? questions.filter(
+						(q) =>
+							isSelfGradedQuestion(q) &&
+							!isAutomaticallyCorrect(q, answers[q.id]) &&
+							!isFullySelfGraded(q, selfGrades),
+					).length
+				: 0,
 		[questions, answers, selfGrades, submitted],
 	);
 
 	const pendingTextPoints = useMemo(
 		() =>
-			questions
-				.filter(
-					(q) =>
-						isSelfGradedQuestion(q) &&
-						!isAutomaticallyCorrect(q, answers[q.id]) &&
-						submitted,
-				)
-				.reduce((sum, q) => sum + getPendingSelfGradePoints(q, selfGrades), 0),
+			submitted
+				? questions
+						.filter(
+							(q) =>
+								isSelfGradedQuestion(q) &&
+								!isAutomaticallyCorrect(q, answers[q.id]),
+						)
+						.reduce(
+							(sum, q) => sum + getPendingSelfGradePoints(q, selfGrades),
+							0,
+						)
+				: 0,
 		[questions, answers, selfGrades, submitted],
 	);
 	const hasScoreSummary = submitted;
@@ -903,7 +968,9 @@ function ExamPlayer({
 				currentIndex={currentIndex}
 				setCurrentIndex={setCurrentIndex}
 				submitted={submitted}
-				timeLeft={timeLeft}
+				initialTimeLeft={initialTimeLeft}
+				onTimeTick={onTimeTick}
+				onTimeUp={onTimeUp}
 				totalPoints={totalPoints}
 				passPoints={passPoints}
 				score={score}
@@ -989,7 +1056,7 @@ function ExamPlayer({
 				subject={subject}
 				examInfo={examInfo}
 				answers={answers}
-				timeLeft={timeLeft}
+				timeLeftRef={timeLeftRef}
 				dialogRef={exitDialogRef}
 				onExit={onExit}
 			/>
@@ -1262,12 +1329,14 @@ function useExamNavigationState() {
 		if (!element) return;
 
 		const check = () => {
-			setNavState((prev) => ({
-				...prev,
-				showLeftFade: element.scrollLeft > 4,
-				showRightFade:
-					element.scrollLeft + element.clientWidth < element.scrollWidth - 4,
-			}));
+			const nextLeft = element.scrollLeft > 4;
+			const nextRight =
+				element.scrollLeft + element.clientWidth < element.scrollWidth - 4;
+			setNavState((prev) =>
+				prev.showLeftFade === nextLeft && prev.showRightFade === nextRight
+					? prev
+					: { ...prev, showLeftFade: nextLeft, showRightFade: nextRight },
+			);
 		};
 		check();
 		element.addEventListener("scroll", check, { passive: true });
@@ -1445,7 +1514,10 @@ interface ExamSimulationContentProps {
 	answers: Record<string, string>;
 	selfGrades: Record<string, "correct" | "incorrect">;
 	submitted: boolean;
-	timeLeft: number;
+	initialTimeLeft: number;
+	timeLeftRef: React.RefObject<number>;
+	onTimeTick: (remaining: number) => void;
+	onTimeUp: () => void;
 	direction: "next" | "prev" | undefined;
 	setDirection: (direction: "next" | "prev" | undefined) => void;
 	showLeftFade: boolean;
@@ -1478,7 +1550,10 @@ function ExamSimulationContent({
 	answers,
 	selfGrades,
 	submitted,
-	timeLeft,
+	initialTimeLeft,
+	timeLeftRef,
+	onTimeTick,
+	onTimeUp,
 	direction,
 	setDirection,
 	showLeftFade,
@@ -1514,7 +1589,10 @@ function ExamSimulationContent({
 			answers={answers}
 			selfGrades={selfGrades}
 			submitted={submitted}
-			timeLeft={timeLeft}
+			initialTimeLeft={initialTimeLeft}
+			timeLeftRef={timeLeftRef}
+			onTimeTick={onTimeTick}
+			onTimeUp={onTimeUp}
 			totalPoints={totalPoints}
 			passPoints={passPoints}
 			direction={direction}
@@ -1574,17 +1652,29 @@ export default function ExamSimulation() {
 	const navigate = useNavigate();
 	const t = useT();
 	const langTo = useLangTo();
+	const loaderData = examRouteApi.useLoaderData() as {
+		exam: Exam;
+		stats: {
+			examQuestionCounts: Record<string, number>;
+			examTotalPoints: Record<string, number>;
+		};
+		questions?: Question[];
+		megatopicLabels?: Record<string, string>;
+	};
 	const {
 		exam: routeExam,
 		stats,
 		questions: initialQuestions,
 		megatopicLabels: initialMegatopicLabels,
-	} = examRouteApi.useLoaderData();
+	} = loaderData;
 	const initialExamData = useMemo(
-		() => ({
-			questions: initialQuestions,
-			megatopicLabels: initialMegatopicLabels,
-		}),
+		() =>
+			initialQuestions
+				? {
+						questions: initialQuestions,
+						megatopicLabels: initialMegatopicLabels ?? {},
+					}
+				: undefined,
 		[initialMegatopicLabels, initialQuestions],
 	);
 
@@ -1610,20 +1700,27 @@ export default function ExamSimulation() {
 		answers,
 		selfGrades,
 		submitted,
-		timeLeft,
+		initialTimeLeft,
+		timeLeftRef,
 		started,
 		handleAnswer,
 		handleStart,
 		handleSubmit,
 		handleSelfGrade,
+		handleTimeTick,
+		handleTimeUpTracked,
 	} = useExamSession(
 		questions,
 		subject?.id || "",
 		examId || "",
 		(examInfo?.durationMinutes || 120) * 60,
 		t,
-		showTimeUpDialog,
 	);
+
+	const handleTimeUp = useCallback(() => {
+		handleTimeUpTracked();
+		showTimeUpDialog();
+	}, [handleTimeUpTracked, showTimeUpDialog]);
 
 	const handleSubmitConfirm = useCallback(
 		() => handleSubmit(true),
@@ -1677,7 +1774,10 @@ export default function ExamSimulation() {
 			answers={answers}
 			selfGrades={selfGrades}
 			submitted={submitted}
-			timeLeft={timeLeft}
+			initialTimeLeft={initialTimeLeft}
+			timeLeftRef={timeLeftRef}
+			onTimeTick={handleTimeTick}
+			onTimeUp={handleTimeUp}
 			direction={direction}
 			setDirection={setDirection}
 			showLeftFade={showLeftFade}
@@ -1700,9 +1800,30 @@ export function ExamSimulationPending() {
 	const t = useT();
 	const subject = subjectId ? getSubject(subjectId) : undefined;
 	const examInfo = subject?.exams.find((exam) => exam.id === examId);
-	const generatedStats = subject
-		? contentStatsBySubject[subject.id]
+	const cachedStats = subject
+		? getCachedSubjectContentStats(subject.id)
 		: undefined;
+	const [loadedStats, setLoadedStats] = useState<{
+		subjectId: string;
+		stats: Awaited<ReturnType<typeof loadSubjectContentStats>>;
+	} | null>(null);
+
+	useEffect(() => {
+		if (!subject || cachedStats) return;
+		let active = true;
+		void loadSubjectContentStats(subject.id).then((stats) => {
+			if (active && stats) setLoadedStats({ subjectId: subject.id, stats });
+		});
+		return () => {
+			active = false;
+		};
+	}, [cachedStats, subject]);
+
+	const generatedStats =
+		cachedStats ??
+		(subject && loadedStats?.subjectId === subject.id
+			? loadedStats.stats
+			: undefined);
 
 	if (!subject || !examInfo || !generatedStats) {
 		return (

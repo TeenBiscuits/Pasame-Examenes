@@ -8,21 +8,20 @@ import {
 	useState,
 } from "react";
 import { I18nContext, type Lang } from "./context-value";
-import { loadTranslations } from "./translation-loader";
+import type { Translations } from "./en";
+import { getLoadedTranslations, loadTranslations } from "./translation-loader";
 
 export type { Lang } from "./context-value";
 
-export function I18nProvider({
+function I18nProviderInner({
 	children,
-	initialLang = "es",
+	initialLang,
+	initialTranslations,
 }: {
 	children: ReactNode;
-	initialLang?: Lang;
+	initialLang: Lang;
+	initialTranslations: Translations;
 }) {
-	const [initialTranslationsPromise] = useState(() =>
-		loadTranslations(initialLang),
-	);
-	const initialTranslations = use(initialTranslationsPromise);
 	const [state, setState] = useState(() => ({
 		lang: initialLang,
 		translations: initialTranslations,
@@ -91,4 +90,47 @@ export function I18nProvider({
 	);
 
 	return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+function SuspendedI18nProvider({
+	children,
+	initialLang,
+}: {
+	children: ReactNode;
+	initialLang: Lang;
+}) {
+	const [initialTranslationsPromise] = useState(() =>
+		loadTranslations(initialLang),
+	);
+	const initialTranslations = use(initialTranslationsPromise);
+	return (
+		<I18nProviderInner
+			initialLang={initialLang}
+			initialTranslations={initialTranslations}
+		>
+			{children}
+		</I18nProviderInner>
+	);
+}
+
+export function I18nProvider({
+	children,
+	initialLang = "es",
+}: {
+	children: ReactNode;
+	initialLang?: Lang;
+}) {
+	const cached = getLoadedTranslations(initialLang);
+	if (cached) {
+		return (
+			<I18nProviderInner initialLang={initialLang} initialTranslations={cached}>
+				{children}
+			</I18nProviderInner>
+		);
+	}
+	return (
+		<SuspendedI18nProvider initialLang={initialLang}>
+			{children}
+		</SuspendedI18nProvider>
+	);
 }

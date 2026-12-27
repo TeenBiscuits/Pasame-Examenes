@@ -1,5 +1,5 @@
 import { play } from "@anaarsonist/ruido";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
 	BookOpen,
 	CaretRight,
@@ -32,10 +32,12 @@ function QuestionImage({
 	image,
 	alt,
 	maxHeight,
+	priority = false,
 }: {
 	image: Picture | string | (Picture | string)[];
 	alt: string;
 	maxHeight: "300px" | "400px";
+	priority?: boolean;
 }) {
 	const heightClass = maxHeight === "400px" ? "max-h-[400px]" : "max-h-[300px]";
 	const images = Array.isArray(image) ? image : [image];
@@ -57,7 +59,9 @@ function QuestionImage({
 								aspectRatio: `${source.img.w} / ${source.img.h}`,
 							}}
 							className={`${heightClass} max-w-full object-contain`}
-							loading="lazy"
+							loading={priority && index === 0 ? "eager" : "lazy"}
+							decoding="async"
+							fetchPriority={priority && index === 0 ? "high" : undefined}
 						/>
 					</picture>
 				) : (
@@ -66,7 +70,9 @@ function QuestionImage({
 						src={source}
 						alt={images.length > 1 ? `${alt} ${index + 1}` : alt}
 						className={`${heightClass} max-w-full object-contain`}
-						loading="lazy"
+						loading={priority && index === 0 ? "eager" : "lazy"}
+						decoding="async"
+						fetchPriority={priority && index === 0 ? "high" : undefined}
 					/>
 				),
 			)}
@@ -1184,22 +1190,22 @@ function MatchingQuestion({
 		if (a === "F" && b === "V") return 1;
 		return a.localeCompare(b);
 	});
-	const [selected, setSelected] = useState<Record<string, string>>(() => {
-		if (savedAnswer) {
-			try {
-				return JSON.parse(savedAnswer);
-			} catch {
-				return {};
-			}
+	const selected = useMemo<Record<string, string>>(() => {
+		if (!savedAnswer) return {};
+		try {
+			const parsed: unknown = JSON.parse(savedAnswer);
+			return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+				? (parsed as Record<string, string>)
+				: {};
+		} catch {
+			return {};
 		}
-		return {};
-	});
+	}, [savedAnswer]);
 
 	const handleSelect = (item: string, letter: string) => {
 		if (showResult) return;
 		play("select");
 		const next = { ...selected, [item]: letter };
-		setSelected(next);
 		onAnswer(question.id, JSON.stringify(next));
 	};
 
@@ -1305,14 +1311,12 @@ const answerComponents = {
 function QuestionAnswer(props: QuestionCardProps) {
 	const { id, type } = props.question;
 	const Answer = answerComponents[type];
-	const key =
-		type === "mc" || type === "matching"
-			? `${type}-${id}-${props.savedAnswer || ""}`
-			: undefined;
-	return <Answer key={key} {...props} />;
+	return <Answer key={`${type}-${id}`} {...props} />;
 }
 
-export default function QuestionCard(questionProps: QuestionCardProps) {
+const QuestionCard = memo(function QuestionCard(
+	questionProps: QuestionCardProps,
+) {
 	const { question } = questionProps;
 	const formatPoints = useFormatPoints();
 	const t = useT();
@@ -1371,6 +1375,7 @@ export default function QuestionCard(questionProps: QuestionCardProps) {
 								image={question.image}
 								alt={t.questionCard.questionIllustration}
 								maxHeight="400px"
+								priority
 							/>
 						</div>
 					)}
@@ -1414,4 +1419,6 @@ export default function QuestionCard(questionProps: QuestionCardProps) {
 			</div>
 		</div>
 	);
-}
+});
+
+export default QuestionCard;

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SkulletTheme } from "skullet";
 import { SkulletProvider } from "skullet/react";
+import "skullet/styles.css";
 
 // Both schemes use the active palette's tokens, including manually selected palettes.
 const colors = {

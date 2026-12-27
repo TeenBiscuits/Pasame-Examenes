@@ -1,8 +1,9 @@
 import { useParams } from "@tanstack/react-router";
 import {
+	memo,
 	type ReactNode,
-	type RefObject,
 	useCallback,
+	useEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -44,7 +45,12 @@ import {
 	type SubjectBuildStats,
 	type TopicBuildStats,
 } from "../lib/content-stats";
-import { closeDialog, showDialog, useDialogDismiss } from "../lib/dialog";
+import {
+	closeDialog,
+	showDialog,
+	useDialogClose,
+	useDialogDismiss,
+} from "../lib/dialog";
 import type { ExamQuestionStats } from "../lib/exam-stats";
 import { LangLink as Link } from "../lib/lang-link";
 import {
@@ -66,12 +72,14 @@ export default function SubjectHome({
 	const t = useT();
 	const examModalRef = useRef<AddExamModalHandle>(null);
 	const copyrightModalRef = useRef<CopyrightReportModalHandle>(null);
-	const resetProgressDialogRef = useRef<HTMLDialogElement>(null);
-	const examSourceDialogRef = useRef<HTMLDialogElement>(null);
+	const [resetProgressMounted, setResetProgressMounted] = useState(false);
+	const [resetProgressOpenRequest, setResetProgressOpenRequest] = useState(0);
+	const [examSourcesMounted, setExamSourcesMounted] = useState(false);
+	const [examSourcesOpenRequest, setExamSourcesOpenRequest] = useState(0);
 	const subject = subjectId ? getSubject(subjectId) : undefined;
 	const { selectedExamIds, setSelectedExamIds } = useExamSelection(subject);
 	const questionsLoaded = !!subject;
-	const [, setProgressRevision] = useState(0);
+	const [progressRevision, setProgressRevision] = useState(0);
 	const storageReady = useSyncExternalStore(
 		subscribeToHydration,
 		() => true,
@@ -95,16 +103,24 @@ export default function SubjectHome({
 				: getSelectedSubjectBuildStats(buildStats, selectedExamIds),
 		[allExamSourcesSelected, buildStats, selectedExamIds],
 	);
-	const progress =
-		subject && questionsLoaded && storageReady
-			? getTopicProgress(
-					subject.id,
-					Object.entries(selectedStats.topicStats).map(([topic, stats]) => ({
-						topic,
-						points: stats.points,
-					})),
-				)
-			: {};
+	const progress = useMemo(() => {
+		if (progressRevision < 0 || !subject || !questionsLoaded || !storageReady) {
+			return {};
+		}
+		return getTopicProgress(
+			subject.id,
+			Object.entries(selectedStats.topicStats).map(([topic, stats]) => ({
+				topic,
+				points: stats.points,
+			})),
+		);
+	}, [
+		progressRevision,
+		subject,
+		questionsLoaded,
+		storageReady,
+		selectedStats.topicStats,
+	]);
 	if (!subject) {
 		return <SubjectNotFound />;
 	}
@@ -153,36 +169,41 @@ export default function SubjectHome({
 			subjectId: currentSubjectId,
 			clearedCount,
 		});
-		closeDialog(resetProgressDialogRef.current, () => {
-			if (clearedCount > 0) {
-				setProgressRevision((revision) => revision + 1);
-			}
-		});
+		if (clearedCount > 0) {
+			setProgressRevision((revision) => revision + 1);
+		}
 	}
 
 	return (
-		<div className="animate-fade-in animate-duration-fast">
+		<div>
 			{questionsLoaded && null}
 			<SubjectHeader subject={subject} description={description} />
 			<div className="mx-auto max-w-6xl px-4 pb-8">
-				<ExamSourceSelector
-					subject={subject}
-					selectedExamIds={selectedExamIds}
-					onChange={setSelectedExamIds}
-					dialogRef={examSourceDialogRef}
-					examStats={examStats}
-				/>
+				{examSourcesMounted && (
+					<ExamSourceSelector
+						subject={subject}
+						selectedExamIds={selectedExamIds}
+						onChange={setSelectedExamIds}
+						openRequest={examSourcesOpenRequest}
+						onCloseComplete={() => setExamSourcesMounted(false)}
+						examStats={examStats}
+					/>
+				)}
 				<TopicsSection
 					subject={subject}
 					topicStats={selectedStats.topicStats}
 					progress={progress}
 					allExamSourcesSelected={allExamSourcesSelected}
-					onOpenExamSources={() => showDialog(examSourceDialogRef.current)}
+					onOpenExamSources={() => {
+						setExamSourcesMounted(true);
+						setExamSourcesOpenRequest((current) => current + 1);
+					}}
 					onResetProgress={() => {
 						track("reset_topic_progress_modal_open", {
 							subjectId: currentSubjectId,
 						});
-						showDialog(resetProgressDialogRef.current);
+						setResetProgressMounted(true);
+						setResetProgressOpenRequest((current) => current + 1);
 					}}
 				/>
 				<ExamSimulationsSection
@@ -206,10 +227,13 @@ export default function SubjectHome({
 					subjectId={subject.id}
 					subjectName={subject.name}
 				/>
-				<ResetTopicProgressDialog
-					dialogRef={resetProgressDialogRef}
-					onConfirm={handleResetTopicProgress}
-				/>
+				{resetProgressMounted && (
+					<ResetTopicProgressDialog
+						openRequest={resetProgressOpenRequest}
+						onCloseComplete={() => setResetProgressMounted(false)}
+						onConfirm={handleResetTopicProgress}
+					/>
+				)}
 
 				<PdfLinksSection
 					subject={subject}
@@ -223,15 +247,23 @@ export default function SubjectHome({
 }
 
 function ResetTopicProgressDialog({
-	dialogRef,
+	openRequest,
+	onCloseComplete,
 	onConfirm,
 }: {
-	dialogRef: RefObject<HTMLDialogElement | null>;
+	openRequest: number;
+	onCloseComplete: () => void;
 	onConfirm: () => void;
 }) {
 	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	useEffect(() => {
+		if (openRequest > 0) showDialog(dialogRef.current);
+	}, [openRequest]);
 
 	useDialogDismiss(dialogRef);
+	useDialogClose(dialogRef, onCloseComplete);
 
 	return (
 		<dialog
@@ -268,7 +300,7 @@ function ResetTopicProgressDialog({
 					data-ruido="tap"
 					data-ruido-emphasis="subtle"
 					type="button"
-					onClick={onConfirm}
+					onClick={() => closeDialog(dialogRef.current, onConfirm)}
 					className="bg-danger text-on-danger hover:bg-danger-hover focus-visible:ring-danger-fg flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-[background-color,color,scale] duration-150 ease-out focus-visible:ring-2 focus-visible:outline-none active:scale-[0.96]"
 				>
 					{t.subjectHome.resetTopicProgressAction}
@@ -329,6 +361,80 @@ function SubjectHeader({
 	);
 }
 
+function RandomOrderDialog({
+	subjectId,
+	randomOrderEnabled,
+	openRequest,
+	onCloseComplete,
+}: {
+	subjectId: string;
+	randomOrderEnabled: boolean;
+	openRequest: number;
+	onCloseComplete: () => void;
+}) {
+	const t = useT();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	useEffect(() => {
+		if (openRequest > 0) showDialog(dialogRef.current);
+	}, [openRequest]);
+
+	useDialogDismiss(dialogRef);
+	useDialogClose(dialogRef, onCloseComplete);
+
+	return (
+		<dialog
+			ref={dialogRef}
+			closedby="any"
+			className={`${compactModalDialogClass} p-6`}
+			aria-labelledby="random-questions-title"
+			aria-describedby="random-questions-description"
+		>
+			<ModalHeader
+				titleId="random-questions-title"
+				closeLabel={t.subjectHome.resetTopicProgressCancel}
+				onClose={() => closeDialog(dialogRef.current)}
+			>
+				<Shuffle
+					className="size-5 shrink-0"
+					weight={randomOrderEnabled ? "Filled" : "Outline"}
+					aria-hidden="true"
+				/>
+				{t.subjectHome.randomQuestions}
+			</ModalHeader>
+			<p
+				id="random-questions-description"
+				className="text-fg-secondary mb-6 text-sm"
+			>
+				{t.subjectHome.randomQuestionsDescription}
+			</p>
+			<div className="flex gap-3">
+				<button
+					data-ruido="close"
+					type="button"
+					onClick={() => closeDialog(dialogRef.current)}
+					className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+				>
+					{t.subjectHome.resetTopicProgressCancel}
+				</button>
+				<button
+					data-ruido="close"
+					type="button"
+					onClick={() => {
+						setRandomOrderEnabled(subjectId, !randomOrderEnabled);
+						closeDialog(dialogRef.current);
+					}}
+					className="bg-accent text-on-accent focus-visible:ring-accent flex-1 rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
+				>
+					{randomOrderEnabled
+						? t.subjectHome.randomQuestionsDisable
+						: t.subjectHome.randomQuestionsEnable}
+				</button>
+			</div>
+		</dialog>
+	);
+}
+
 function TopicsSection({
 	subject,
 	topicStats,
@@ -345,7 +451,8 @@ function TopicsSection({
 	onResetProgress: () => void;
 }) {
 	const t = useT();
-	const randomOrderDialogRef = useRef<HTMLDialogElement>(null);
+	const [randomOrderMounted, setRandomOrderMounted] = useState(false);
+	const [randomOrderOpenRequest, setRandomOrderOpenRequest] = useState(0);
 	const randomOrderEnabled = useSyncExternalStore(
 		useCallback(
 			(onChange: () => void) => subscribeToRandomOrder(subject.id, onChange),
@@ -354,7 +461,6 @@ function TopicsSection({
 		() => isRandomOrderEnabled(subject.id),
 		() => false,
 	);
-	useDialogDismiss(randomOrderDialogRef);
 
 	const filterLabel = hasAuthorizedExamContent(subject)
 		? t.subjectHome.filterByExam
@@ -418,7 +524,10 @@ function TopicsSection({
 					<button
 						data-ruido="open"
 						type="button"
-						onClick={() => showDialog(randomOrderDialogRef.current)}
+						onClick={() => {
+							setRandomOrderMounted(true);
+							setRandomOrderOpenRequest((current) => current + 1);
+						}}
 						className="text-fg-muted hover:text-accent-fg focus-visible:ring-accent rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 						aria-label={t.subjectHome.randomQuestions}
 						aria-pressed={randomOrderEnabled}
@@ -443,55 +552,14 @@ function TopicsSection({
 					</button>
 				</div>
 			</div>
-			<dialog
-				ref={randomOrderDialogRef}
-				closedby="any"
-				className={`${compactModalDialogClass} p-6`}
-				aria-labelledby="random-questions-title"
-				aria-describedby="random-questions-description"
-			>
-				<ModalHeader
-					titleId="random-questions-title"
-					closeLabel={t.subjectHome.resetTopicProgressCancel}
-					onClose={() => closeDialog(randomOrderDialogRef.current)}
-				>
-					<Shuffle
-						className="size-5 shrink-0"
-						weight={randomOrderEnabled ? "Filled" : "Outline"}
-						aria-hidden="true"
-					/>
-					{t.subjectHome.randomQuestions}
-				</ModalHeader>
-				<p
-					id="random-questions-description"
-					className="text-fg-secondary mb-6 text-sm"
-				>
-					{t.subjectHome.randomQuestionsDescription}
-				</p>
-				<div className="flex gap-3">
-					<button
-						data-ruido="close"
-						type="button"
-						onClick={() => closeDialog(randomOrderDialogRef.current)}
-						className="border-border text-fg-secondary hover:bg-surface focus-visible:ring-accent flex-1 rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
-					>
-						{t.subjectHome.resetTopicProgressCancel}
-					</button>
-					<button
-						data-ruido="close"
-						type="button"
-						onClick={() => {
-							setRandomOrderEnabled(subject.id, !randomOrderEnabled);
-							closeDialog(randomOrderDialogRef.current);
-						}}
-						className="bg-accent text-on-accent focus-visible:ring-accent flex-1 rounded-lg px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
-					>
-						{randomOrderEnabled
-							? t.subjectHome.randomQuestionsDisable
-							: t.subjectHome.randomQuestionsEnable}
-					</button>
-				</div>
-			</dialog>
+			{randomOrderMounted && (
+				<RandomOrderDialog
+					subjectId={subject.id}
+					randomOrderEnabled={randomOrderEnabled}
+					openRequest={randomOrderOpenRequest}
+					onCloseComplete={() => setRandomOrderMounted(false)}
+				/>
+			)}
 			{subject.megatopics ? (
 				<>
 					{subject.megatopics.map((megatopic) => {
@@ -618,7 +686,7 @@ function RemovedExamCard({ title }: { title: string }) {
 	);
 }
 
-function ExamCard({
+const ExamCard = memo(function ExamCard({
 	subject,
 	exam,
 	stats,
@@ -694,7 +762,7 @@ function ExamCard({
 			</div>
 		</Link>
 	);
-}
+});
 
 function ExamActionButtons({
 	subjectId,

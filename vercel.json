@@ -20,7 +20,7 @@
       ]
     },
     {
-      "source": "/(favicon|mono-favicon|og|apple-touch-icon|favicon-96x96|web-app-manifest|toro|github-icon|screenshots)(.*)",
+      "source": "/(favicon|mono-favicon|og|apple-touch-icon|favicon-96x96|web-app-manifest|toro|github-icon|screenshots|fonts)(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/exams/(.*)",
+      "source": "/(exams|pdfs|pdf-previews)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

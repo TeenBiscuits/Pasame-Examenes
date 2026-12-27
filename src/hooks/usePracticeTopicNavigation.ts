@@ -61,12 +61,14 @@ export function usePracticeTopicNavigation({
 		const element = navRef.current;
 		if (!element) return;
 		const check = () => {
-			setNavState((prev) => ({
-				...prev,
-				showLeftFade: element.scrollLeft > 4,
-				showRightFade:
-					element.scrollLeft + element.clientWidth < element.scrollWidth - 4,
-			}));
+			const nextLeft = element.scrollLeft > 4;
+			const nextRight =
+				element.scrollLeft + element.clientWidth < element.scrollWidth - 4;
+			setNavState((prev) =>
+				prev.showLeftFade === nextLeft && prev.showRightFade === nextRight
+					? prev
+					: { ...prev, showLeftFade: nextLeft, showRightFade: nextRight },
+			);
 		};
 		check();
 		element.addEventListener("scroll", check, { passive: true });

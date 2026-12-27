@@ -20,7 +20,10 @@ todos.json
 temp
 reference
 src/subjects/contentStats.generated.ts
+src/subjects/contentStatsLoader.generated.ts
+src/subjects/homeStats.generated.ts
 src/subjects/questionSummaries.generated.ts
+src/subject-stats/
 public/og
 public/subjects-meta.json
 .env*
