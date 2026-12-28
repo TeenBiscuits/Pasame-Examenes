@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "react-doctor": {
+      "commit": "6477745de287cea9bae6aecf6d8847d280ba5ee3",
+      "computedHash": "254cf9b310d844eef810660d6cf51b435c298473a594e8f99a761772a3c39b2a",
+      "skillPath": "skills/react-doctor/SKILL.md",
+      "source": "millionco/react-doctor",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
