@@ -155,6 +155,7 @@ export const en = {
 		practice: "Practice",
 		star: "Star",
 		starOnGithub: "Star on GitHub",
+		githubStarCount: "+{count} GitHub stars",
 		skipToContent: "Skip to main content",
 	},
 	settings: {

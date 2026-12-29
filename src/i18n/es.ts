@@ -157,6 +157,7 @@ export const es: Translations = {
 		practice: "Practicar",
 		star: "Estrella",
 		starOnGithub: "Dar una estrella en GitHub",
+		githubStarCount: "+{count} estrellas en GitHub",
 		skipToContent: "Ir al contenido principal",
 	},
 	settings: {

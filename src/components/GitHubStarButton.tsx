@@ -53,7 +53,7 @@ export default function GitHubStarButton({
 				<span className="hidden whitespace-nowrap tabular-nums sm:inline">
 					{roundedCount === null
 						? t.header.starOnGithub
-						: `+${roundedCount} GitHub Stars`}
+						: t.header.githubStarCount.replace("{count}", String(roundedCount))}
 				</span>
 			)}
 		</a>

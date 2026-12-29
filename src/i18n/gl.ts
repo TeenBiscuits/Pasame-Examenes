@@ -158,6 +158,7 @@ export const gl: Translations = {
 		practice: "Practicar",
 		star: "Estrela",
 		starOnGithub: "Dar unha estrela en GitHub",
+		githubStarCount: "+{count} estrelas en GitHub",
 		skipToContent: "Ir ao contido principal",
 	},
 	settings: {

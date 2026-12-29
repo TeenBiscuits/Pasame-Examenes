@@ -26,18 +26,22 @@ export default function HeroCount({
 	reserve = value,
 	animation = "sequentialCount",
 	onceKey,
+	ready = true,
 }: {
 	value: string;
 	reserve?: string;
 	animation?: "heroCount" | "sequentialCount";
 	onceKey?: string;
+	ready?: boolean;
 }) {
 	const [phase, setPhase] = useState(onceKey ? "static" : "waiting");
 	const [initialValue] = useState(value);
 
 	useEffect(() => {
+		if (!ready) return;
 		if (onceKey) {
 			if (
+				initialValue === "0" ||
 				wasCountSeen(onceKey) ||
 				matchMedia("(prefers-reduced-motion: reduce)").matches
 			) {
@@ -52,14 +56,14 @@ export default function HeroCount({
 					setPhase("static");
 					return;
 				}
-				markCountSeen(onceKey);
 			}
 			setPhase("started");
 		}, 180);
 		return () => window.clearTimeout(timer);
-	}, [onceKey]);
+	}, [initialValue, onceKey, ready]);
 
-	const animate = phase !== "static" && (!onceKey || value === initialValue);
+	const animate =
+		ready && phase !== "static" && (!onceKey || value === initialValue);
 	const count = phase === "waiting" ? "0" : value;
 
 	return (
@@ -71,7 +75,15 @@ export default function HeroCount({
 					style={{ minWidth: `${reserve.length}ch` }}
 				>
 					{animate ? (
-						<AnimatedNumberMorph value={count} animation={animation} />
+						<AnimatedNumberMorph
+							value={count}
+							animation={animation}
+							onAnimationComplete={
+								onceKey && phase === "started"
+									? () => markCountSeen(onceKey)
+									: undefined
+							}
+						/>
 					) : (
 						value
 					)}

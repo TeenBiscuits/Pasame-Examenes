@@ -61,16 +61,19 @@ export default function AnimatedNumberMorph({
 	value,
 	animation = "odometer",
 	duration,
+	onAnimationComplete,
 }: {
 	value: string;
 	animation?: AnimatedNumberAnimation;
 	duration?: number;
+	onAnimationComplete?: () => void;
 }) {
 	return (
 		<TextMorph
 			as="span"
 			{...animations[animation]}
 			duration={duration ?? animations[animation].duration}
+			onAnimationComplete={onAnimationComplete}
 			respectReducedMotion
 		>
 			{value}

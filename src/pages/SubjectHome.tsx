@@ -79,7 +79,8 @@ export default function SubjectHome({
 	const [examSourcesMounted, setExamSourcesMounted] = useState(false);
 	const [examSourcesOpenRequest, setExamSourcesOpenRequest] = useState(0);
 	const subject = subjectId ? getSubject(subjectId) : undefined;
-	const { selectedExamIds, setSelectedExamIds } = useExamSelection(subject);
+	const { selectionReady, selectedExamIds, setSelectedExamIds } =
+		useExamSelection(subject);
 	const questionsLoaded = !!subject;
 	const [progressRevision, setProgressRevision] = useState(0);
 	const storageReady = useSyncExternalStore(
@@ -138,7 +139,8 @@ export default function SubjectHome({
 			if (part === "{count}") {
 				return (
 					<HeroCount
-						key={`${currentSubjectId}:${part}`}
+						key={`${currentSubjectId}:${part}:${selectionReady}`}
+						ready={selectionReady}
 						value={String(selectedStats.questionCount)}
 						reserve={String(buildStats.questionCount)}
 						onceKey={`subject-hero-count:${currentSubjectId}:questions`}
@@ -148,7 +150,8 @@ export default function SubjectHome({
 			if (part === "{exams}") {
 				return (
 					<HeroCount
-						key={`${currentSubjectId}:${part}`}
+						key={`${currentSubjectId}:${part}:${selectionReady}`}
+						ready={selectionReady}
 						value={String(selectedExamIds.length)}
 						reserve={String(examStats.size)}
 						animation="heroCount"

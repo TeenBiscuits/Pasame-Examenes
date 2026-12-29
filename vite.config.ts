@@ -234,10 +234,12 @@ const config = defineConfig({
 	],
 });
 
-export default defineConfig(async () => ({
+export default defineConfig(async ({ command }) => ({
 	...config,
 	define: {
 		...config.define,
-		__GITHUB_STAR_COUNT__: JSON.stringify(await getGitHubStarCount()),
+		__GITHUB_STAR_COUNT__: JSON.stringify(
+			command === "build" ? await getGitHubStarCount() : null,
+		),
 	},
 }));
