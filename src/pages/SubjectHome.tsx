@@ -143,7 +143,6 @@ export default function SubjectHome({
 						ready={selectionReady}
 						value={String(selectedStats.questionCount)}
 						reserve={String(buildStats.questionCount)}
-						onceKey={`subject-hero-count:${currentSubjectId}:questions`}
 					/>
 				);
 			}
@@ -155,7 +154,6 @@ export default function SubjectHome({
 						value={String(selectedExamIds.length)}
 						reserve={String(examStats.size)}
 						animation="heroCount"
-						onceKey={`subject-hero-count:${currentSubjectId}:sources`}
 					/>
 				);
 			}
