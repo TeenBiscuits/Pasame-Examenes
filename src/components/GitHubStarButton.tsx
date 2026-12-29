@@ -4,6 +4,7 @@ import { track } from "../lib/umami";
 
 const REPO = "TeenBiscuits/Pasame-Examenes";
 const count = __GITHUB_STAR_COUNT__;
+const roundedCount = count === null ? null : count - (count % 2);
 
 function formatCount(n: number): string {
 	if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
@@ -45,16 +46,14 @@ export default function GitHubStarButton({
 		>
 			{inIntroduction && <span>{t.search.introductionStar}</span>}
 			<StarIcon className="text-github-star" />
-			{!inIntroduction && (
-				<span className="hidden sm:inline">{t.header.star}</span>
+			{inIntroduction && count !== null && (
+				<span className="tabular-nums">{formatCount(count)}</span>
 			)}
-			{count !== null && (
-				<span
-					className={
-						inIntroduction ? "tabular-nums" : "hidden tabular-nums sm:inline"
-					}
-				>
-					{formatCount(count)}
+			{!inIntroduction && (
+				<span className="hidden whitespace-nowrap tabular-nums sm:inline">
+					{roundedCount === null
+						? t.header.starOnGithub
+						: `+${roundedCount} GitHub Stars`}
 				</span>
 			)}
 		</a>

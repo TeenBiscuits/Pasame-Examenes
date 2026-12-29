@@ -35,8 +35,11 @@ export const en = {
 	},
 	home: {
 		title: "Pásame Exámenes",
-		subtitle:
-			"Prepare for your FIC subjects. Practice by topic or test yourself with a timed simulation.",
+		subtitleBeforeCount: "Practice for",
+		subtitleAfterCount: "subjects",
+		subtitleOpenSource: "An {openSource} project",
+		starHint: "Would you give us a star?",
+		openSource: "open-source",
 		addSubject: "Add subject",
 		recentlyVisited: "Recently visited",
 		clearRecent: "Clear recent subjects",
@@ -98,10 +101,10 @@ export const en = {
 	subjectHome: {
 		notFound: "Subject Not Found",
 		returnHome: "Return to Home",
-		description:
-			"Practice {count} questions{repeated} from {exams} exams with model answers to review your responses.",
+		moreSubjectsHint: "More subjects this way!",
+		description: "Practice {count} questions from {exams} exams",
 		communityDescription:
-			"Practice {count} questions{repeated} from {exams} compilations with model answers to review your responses.",
+			"Practice {count} questions from {exams} compilations",
 		questionSources: "Question sources",
 		filterShort: "Filter",
 		filterByExam: "Filter by Exam",
@@ -141,7 +144,6 @@ export const en = {
 		addExam: "Add compilation or exam",
 		reportCopyright: "Report",
 		copyrightRemoved: "Removed for copyright reasons",
-		repeatedSuffix: "{count} repeated questions across years",
 	},
 	practiceHome: {
 		title: "Practice by Topic",

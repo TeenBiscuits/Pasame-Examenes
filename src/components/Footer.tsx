@@ -280,7 +280,7 @@ export default function Footer() {
 							className={footerTextLinkClass}
 							onClick={() => track("external_link_click", { target: "github" })}
 						>
-							<span className="footer-github-icon" aria-hidden="true" />
+							<span className="github-icon" aria-hidden="true" />
 							<span>{t.footer.github}</span>
 						</a>
 					</nav>
