@@ -5,7 +5,9 @@ import AddSubjectModal, {
 	type AddSubjectModalHandle,
 } from "../components/AddSubjectModal";
 import FaqSection from "../components/FaqSection";
+import HandwrittenHint from "../components/HandwrittenHint";
 import Hero from "../components/Hero";
+import HeroCount from "../components/HeroCount";
 import { SearchIntroductionPill } from "../components/SearchIntroduction";
 import StudyQuote from "../components/StudyQuote";
 import SubjectCard from "../components/SubjectCard";
@@ -21,8 +23,65 @@ import {
 } from "../lib/recent";
 import { track } from "../lib/umami";
 import { subjects } from "../subjects";
+import { isIndexableSubject } from "../subjects/visibility";
 
 const MAX_SLOTS = 3;
+const publicSubjectCount = subjects.filter(({ id }) =>
+	isIndexableSubject(id),
+).length;
+
+function HomeSubtitle() {
+	const t = useT();
+	const [beforeOpenSource, afterOpenSource] =
+		t.home.subtitleOpenSource.split("{openSource}");
+
+	return (
+		<p className="hero-subtitle text-fg-secondary mx-auto min-h-[3lh] min-[430px]:min-h-[2lh]">
+			<span className="font-semibold">
+				{t.home.subtitleBeforeCount}{" "}
+				<HeroCount value={String(publicSubjectCount)} />{" "}
+				<span className="whitespace-nowrap">
+					{t.home.subtitleAfterCount}{" "}
+					<span className="relative inline-block h-[0.75em] w-[1.1em] align-[-0.1em]">
+						<img
+							src="/fic-mark.svg"
+							alt="Facultade de Informática da Coruña"
+							width={24}
+							height={24}
+							className="home-hero-mark home-hero-mark--fic absolute top-[30%] left-0 size-[1.1em] -translate-y-1/2"
+						/>
+					</span>
+				</span>
+			</span>
+			<span className="relative block font-semibold">
+				{beforeOpenSource}
+				<span className="relative inline-block">
+					<a
+						href="https://github.com/TeenBiscuits/Pasame-Examenes"
+						className="peer text-fg focus-visible:ring-accent pointer-events-auto rounded-sm font-bold whitespace-nowrap hover:underline focus-visible:ring-2 focus-visible:outline-none"
+						onClick={() =>
+							track("nav_click", { target: "github", location: "home_hero" })
+						}
+					>
+						{t.home.openSource}
+						<span
+							aria-hidden="true"
+							className="relative ms-1 inline-block h-[0.75em] w-[1.2em] align-[-0.1em]"
+						>
+							<span className="home-hero-mark home-hero-mark--github absolute top-1/2 left-0 size-[1.2em] -translate-y-1/2 bg-current [mask:url(/github-invertocat.svg)_center/contain_no-repeat]" />
+						</span>
+					</a>
+					<HandwrittenHint
+						text={t.home.starHint}
+						className="absolute top-full left-[calc(100%-1.25em)] mt-2.5 gap-2 whitespace-nowrap"
+						direction="up"
+					/>
+				</span>
+				{afterOpenSource}
+			</span>
+		</p>
+	);
+}
 
 function TrashIcon() {
 	return <Trash5 className="size-4" weight="Filled" />;
@@ -83,14 +142,12 @@ export default function Home({
 	return (
 		<div className="relative">
 			<Hero emojis={subjects.map((s) => s.icon)}>
-				<div className="relative">
+				<div className="relative max-[430px]:top-[2.175rem] min-[430px]:max-sm:top-[1.375rem]">
 					<SearchIntroductionPill />
 					<h1 className="type-display text-fg mx-auto mb-4 max-w-[22ch] lg:text-[5rem]">
 						{t.home.title}
 					</h1>
-					<p className="type-intro text-fg-secondary mx-auto">
-						{t.home.subtitle}
-					</p>
+					<HomeSubtitle />
 				</div>
 			</Hero>
 			<div className="mx-auto max-w-6xl px-4 text-center">

@@ -37,8 +37,11 @@ export const gl: Translations = {
 	},
 	home: {
 		title: "Pásame Exámenes",
-		subtitle:
-			"Prepara as túas materias da FIC. Practica por tema ou ponte a proba cunha simulación cronometrada.",
+		subtitleBeforeCount: "Practica",
+		subtitleAfterCount: "materias",
+		subtitleOpenSource: "Un proxecto de {openSource}",
+		starHint: "Daríasnos unha estrela?",
+		openSource: "código aberto",
 		addSubject: "Engadir materia",
 		recentlyVisited: "Visitadas recentemente",
 		clearRecent: "Limpar materias recentes",
@@ -101,10 +104,10 @@ export const gl: Translations = {
 	subjectHome: {
 		notFound: "Materia non atopada",
 		returnHome: "Volver ao inicio",
-		description:
-			"Practica {count} preguntas{repeated} de {exams} exames con solucións modelo para revisar as túas respostas.",
+		moreSubjectsHint: "Máis materias por aquí!",
+		description: "Practica {count} preguntas de {exams} exames",
 		communityDescription:
-			"Practica {count} preguntas{repeated} de {exams} recompilacións con solucións modelo para revisar as túas respostas.",
+			"Practica {count} preguntas de {exams} recompilacións",
 		questionSources: "Fontes das preguntas",
 		filterShort: "Filtrar",
 		filterByExam: "Filtrar por Exame",
@@ -144,7 +147,6 @@ export const gl: Translations = {
 		addExam: "Engadir recompilación ou exame",
 		reportCopyright: "Reportar",
 		copyrightRemoved: "Retirada por dereitos de autor",
-		repeatedSuffix: "{count} repetidas ao longo dos anos",
 	},
 	practiceHome: {
 		title: "Practicar por tema",
@@ -156,6 +158,7 @@ export const gl: Translations = {
 		practice: "Practicar",
 		star: "Estrela",
 		starOnGithub: "Dar unha estrela en GitHub",
+		githubStarCount: "+{count} estrelas en GitHub",
 		skipToContent: "Ir ao contido principal",
 	},
 	settings: {

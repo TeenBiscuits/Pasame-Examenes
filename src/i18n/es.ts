@@ -37,8 +37,11 @@ export const es: Translations = {
 	},
 	home: {
 		title: "Pásame Exámenes",
-		subtitle:
-			"Prepara tus asignaturas de la FIC. Practica por tema o ponte a prueba con una simulación cronometrada.",
+		subtitleBeforeCount: "Practica",
+		subtitleAfterCount: "asignaturas",
+		subtitleOpenSource: "Un proyecto de {openSource}",
+		starHint: "¿Nos darías una estrella?",
+		openSource: "código abierto",
 		addSubject: "Añadir asignatura",
 		recentlyVisited: "Visitadas recientemente",
 		clearRecent: "Limpiar asignaturas recientes",
@@ -100,10 +103,10 @@ export const es: Translations = {
 	subjectHome: {
 		notFound: "Asignatura no encontrada",
 		returnHome: "Volver al inicio",
-		description:
-			"Practica {count} preguntas{repeated} de {exams} exámenes con soluciones modelo para revisar tus respuestas.",
+		moreSubjectsHint: "¡Más asignaturas por aquí!",
+		description: "Practica {count} preguntas de {exams} exámenes",
 		communityDescription:
-			"Practica {count} preguntas{repeated} de {exams} recopilatorios con soluciones modelo para revisar tus respuestas.",
+			"Practica {count} preguntas de {exams} recopilatorios",
 		questionSources: "Fuentes de las preguntas",
 		filterShort: "Filtrar",
 		filterByExam: "Filtrar por Examen",
@@ -143,7 +146,6 @@ export const es: Translations = {
 		addExam: "Añadir recopilatorio o examen",
 		reportCopyright: "Reportar",
 		copyrightRemoved: "Retirada por derechos de autor",
-		repeatedSuffix: "{count} repetidas a lo largo de los años",
 	},
 	practiceHome: {
 		title: "Practicar por tema",
@@ -155,6 +157,7 @@ export const es: Translations = {
 		practice: "Practicar",
 		star: "Estrella",
 		starOnGithub: "Dar una estrella en GitHub",
+		githubStarCount: "+{count} estrellas en GitHub",
 		skipToContent: "Ir al contenido principal",
 	},
 	settings: {

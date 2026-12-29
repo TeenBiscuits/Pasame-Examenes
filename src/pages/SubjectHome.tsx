@@ -10,6 +10,7 @@ import {
 	useSyncExternalStore,
 } from "react";
 import {
+	ArrowLeft,
 	ArrowRightUp,
 	Copyright,
 	EyeSlash,
@@ -23,7 +24,6 @@ import {
 import AddExamModal, {
 	type AddExamModalHandle,
 } from "../components/AddExamModal";
-import AnimatedNumber from "../components/AnimatedNumber";
 import BadgeTooltip, { BadgeTooltipBubble } from "../components/BadgeTooltip";
 import ContentPolicyIcon from "../components/ContentPolicyIcon";
 import CopyrightReportModal, {
@@ -31,7 +31,9 @@ import CopyrightReportModal, {
 } from "../components/CopyrightReportModal";
 import ExamSourceSelector from "../components/ExamSourceSelector";
 import { examIcons } from "../components/exam-icons";
+import HandwrittenHint from "../components/HandwrittenHint";
 import Hero from "../components/Hero";
+import HeroCount from "../components/HeroCount";
 import { compactModalDialogClass, ModalHeader } from "../components/Modal";
 import TopicCard from "../components/TopicCard";
 import TopicPdfButton from "../components/TopicPdfButton";
@@ -77,7 +79,8 @@ export default function SubjectHome({
 	const [examSourcesMounted, setExamSourcesMounted] = useState(false);
 	const [examSourcesOpenRequest, setExamSourcesOpenRequest] = useState(0);
 	const subject = subjectId ? getSubject(subjectId) : undefined;
-	const { selectedExamIds, setSelectedExamIds } = useExamSelection(subject);
+	const { selectionReady, selectedExamIds, setSelectedExamIds } =
+		useExamSelection(subject);
 	const questionsLoaded = !!subject;
 	const [progressRevision, setProgressRevision] = useState(0);
 	const storageReady = useSyncExternalStore(
@@ -125,38 +128,34 @@ export default function SubjectHome({
 		return <SubjectNotFound />;
 	}
 
-	const repeatedCount = selectedStats.repeatedQuestionCount;
 	const hasAuthorizedExams = hasAuthorizedExamContent(subject);
 	const currentSubjectId = subject.id;
-	const repeatedText =
-		repeatedCount >= 20
-			? ` (${t.subjectHome.repeatedSuffix.replace("{count}", String(repeatedCount))})`
-			: "";
-
 	const descriptionTemplate = hasAuthorizedExams
 		? t.subjectHome.description
 		: t.subjectHome.communityDescription;
 	const description = descriptionTemplate
-		.replace("{repeated}", repeatedText)
 		.split(/(\{count\}|\{exams\})/)
 		.map((part) => {
 			if (part === "{count}") {
 				return (
-					<AnimatedNumber
-						key={part}
+					<HeroCount
+						key={`${currentSubjectId}:${part}:${selectionReady}`}
+						ready={selectionReady}
 						value={String(selectedStats.questionCount)}
 						reserve={String(buildStats.questionCount)}
-						animation="totals"
+						onceKey={`subject-hero-count:${currentSubjectId}:questions`}
 					/>
 				);
 			}
 			if (part === "{exams}") {
 				return (
-					<AnimatedNumber
-						key={part}
+					<HeroCount
+						key={`${currentSubjectId}:${part}:${selectionReady}`}
+						ready={selectionReady}
 						value={String(selectedExamIds.length)}
 						reserve={String(examStats.size)}
-						animation="totals"
+						animation="heroCount"
+						onceKey={`subject-hero-count:${currentSubjectId}:sources`}
 					/>
 				);
 			}
@@ -342,6 +341,24 @@ function SubjectHeader({
 
 	return (
 		<Hero emojis={subject.topics.map((tp) => tp.icon)} compact>
+			<nav
+				aria-label={t.subjectHome.returnHome}
+				className="absolute inset-x-4 top-2 flex items-center gap-1 text-left"
+			>
+				<Link
+					to="/"
+					sound="back"
+					className="peer text-fg-secondary hover:text-fg focus-visible:ring-accent pointer-events-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-surface px-2 text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+					onClick={() => track("nav_click", { target: "home" })}
+				>
+					<ArrowLeft aria-hidden="true" className="size-4" />
+					{t.subjectHome.returnHome}
+				</Link>
+				<HandwrittenHint
+					text={t.subjectHome.moreSubjectsHint}
+					className="-rotate-4"
+				/>
+			</nav>
 			<p className="text-fg-muted mb-3 flex items-center justify-center gap-2 font-mono text-xs tracking-widest uppercase">
 				<ContentPolicyIcon subject={subject} className="size-4" svgOnly />
 				<span>
@@ -356,7 +373,9 @@ function SubjectHeader({
 			<h1 className="type-display text-fg mx-auto mb-4 max-w-[22ch]">
 				{subject.name}
 			</h1>
-			<p className="type-intro text-fg-secondary mx-auto">{description}</p>
+			<p className="hero-subtitle text-fg-secondary mx-auto font-semibold text-balance">
+				{description}
+			</p>
 		</Hero>
 	);
 }

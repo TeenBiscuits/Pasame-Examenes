@@ -78,10 +78,10 @@ export function useExamSelection(subject: SubjectMeta | undefined) {
 	const storedSelection = useSyncExternalStore(
 		subscribe,
 		getSnapshot,
-		() => null,
+		() => undefined,
 	);
 	const selectedExamIds = useMemo(
-		() => parseSelectedExamIds(storedSelection, availableExamIds),
+		() => parseSelectedExamIds(storedSelection ?? null, availableExamIds),
 		[storedSelection, availableExamIds],
 	);
 
@@ -105,6 +105,7 @@ export function useExamSelection(subject: SubjectMeta | undefined) {
 
 	return {
 		availableExamIds,
+		selectionReady: storedSelection !== undefined,
 		selectedExamIds,
 		setSelectedExamIds: updateSelectedExamIds,
 	};

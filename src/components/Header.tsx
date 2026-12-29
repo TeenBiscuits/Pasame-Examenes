@@ -22,12 +22,9 @@ export default function Header() {
 	const abbr = subject ? acronym(subject.name) : "";
 
 	const subjectPath = subjectId ? `/${lang}/${subjectId}` : "";
+	const isSubjectHome = location.pathname.replace(/\/$/, "") === subjectPath;
 	const subjectLinkBase = `h-10 items-center rounded-md focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none transition-colors ${
-		subjectId &&
-		(
-			location.pathname === subjectPath ||
-				location.pathname.startsWith(`${subjectPath}/`)
-		)
+		subjectId && location.pathname.startsWith(`${subjectPath}/`)
 			? "bg-accent-light text-accent-fg"
 			: "text-fg-secondary hover:text-fg"
 	}`;
@@ -54,7 +51,7 @@ export default function Header() {
 					<p className="truncate text-sm sm:text-lg">{t.home.title}</p>
 				</Link>
 				<div className="flex shrink-0 items-center gap-1 text-sm sm:min-w-0 sm:shrink sm:gap-3">
-					{subject && (
+					{subject && !isSubjectHome && (
 						<>
 							<Link
 								to={`/${subjectId}`}
