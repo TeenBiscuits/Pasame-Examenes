@@ -6,11 +6,14 @@ export function discardSessionDraft(key: string) {
 	}
 }
 
-function keepAvailable<T>(entries: Record<string, T>, available: Set<string>) {
-	return Object.keys(entries).every((id) => available.has(id))
+function keepAvailable<T>(
+	entries: Record<string, T>,
+	isAvailable: (id: string) => boolean,
+) {
+	return Object.keys(entries).every(isAvailable)
 		? entries
 		: Object.fromEntries(
-				Object.entries(entries).filter(([id]) => available.has(id)),
+				Object.entries(entries).filter(([id]) => isAvailable(id)),
 			);
 }
 
@@ -27,10 +30,16 @@ export function pruneSessionAnswers<
 		state.currentQuestionId && available.has(state.currentQuestionId)
 			? state.currentQuestionId
 			: null;
-	const answers = keepAvailable(state.answers, available);
-	const selfGrades = keepAvailable(state.selfGrades, available);
+	const hasQuestion = (id: string) => available.has(id);
+	const answers = keepAvailable(state.answers, hasQuestion);
+	// Part self-grades use the question ID followed by a numeric part index.
+	const selfGrades = keepAvailable(state.selfGrades, (id) => {
+		if (hasQuestion(id)) return true;
+		const part = /^(.*):\d+$/.exec(id);
+		return part !== null && hasQuestion(part[1]);
+	});
 	const checkedQuestions = state.checkedQuestions
-		? keepAvailable(state.checkedQuestions, available)
+		? keepAvailable(state.checkedQuestions, hasQuestion)
 		: undefined;
 	if (
 		currentQuestionId === state.currentQuestionId &&

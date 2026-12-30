@@ -250,7 +250,7 @@ export const gl: Translations = {
 	},
 	appUpdate: {
 		available: "Recarga para obter a última versión.",
-		afterExam: "Poderás actualizar ao saír do exame.",
+		afterExam: "Poderás actualizar ao saír da simulación.",
 		reload: "Actualizar",
 		message: "Actualizado á última versión {version}",
 		dismiss: "Pechar o aviso de actualización",

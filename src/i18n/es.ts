@@ -249,7 +249,7 @@ export const es: Translations = {
 	},
 	appUpdate: {
 		available: "Recarga para obtener la última versión.",
-		afterExam: "Podrás actualizar al salir del examen.",
+		afterExam: "Podrás actualizar al salir de la simulación.",
 		reload: "Actualizar",
 		message: "Actualizado a la última versión {version}",
 		dismiss: "Cerrar aviso de actualización",

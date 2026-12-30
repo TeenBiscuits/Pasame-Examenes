@@ -2,7 +2,7 @@ import { play } from "@anaarsonist/ruido";
 import { useCallback, useLayoutEffect, useReducer, useRef } from "react";
 import type { Question } from "../data/types";
 import { getQuestionScore } from "../lib/grading";
-import { pruneSessionAnswers } from "../lib/session-draft";
+import { discardSessionDraft, pruneSessionAnswers } from "../lib/session-draft";
 import {
 	notifyStarPopupMilestone,
 	recordStarPopupQuestions,
@@ -125,12 +125,24 @@ export function useExamSession(
 	const timeUpTrackedRef = useRef(false);
 
 	useLayoutEffect(() => {
-		if (!state.started || !subjectId || !examId) return;
+		if (!subjectId || !examId) return;
+		openedExamDrafts.add(key);
+		if (!state.started) {
+			discardSessionDraft(key);
+			return;
+		}
 		const pruned = ready ? pruneSessionAnswers(state, questions) : state;
 		if (pruned !== state) dispatch({ type: "PRUNE", questions });
-		openedExamDrafts.add(key);
 		try {
-			sessionStorage.setItem(key, JSON.stringify(pruned));
+			sessionStorage.setItem(
+				key,
+				JSON.stringify({
+					...pruned,
+					currentQuestionId: ready
+						? (questions[currentIndex]?.id ?? null)
+						: pruned.currentQuestionId,
+				}),
+			);
 		} catch {
 			const warn = (event: BeforeUnloadEvent) => {
 				event.preventDefault();
@@ -139,7 +151,7 @@ export function useExamSession(
 			window.addEventListener("beforeunload", warn);
 			return () => window.removeEventListener("beforeunload", warn);
 		}
-	}, [examId, key, questions, ready, state, subjectId]);
+	}, [currentIndex, examId, key, questions, ready, state, subjectId]);
 
 	const setCurrentIndex = useCallback(
 		(index: number) => {

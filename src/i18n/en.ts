@@ -247,7 +247,7 @@ export const en = {
 	},
 	appUpdate: {
 		available: "Reload to get the latest version.",
-		afterExam: "You can update after leaving the exam.",
+		afterExam: "You can update after leaving the simulation.",
 		reload: "Update",
 		message: "Updated to the latest version {version}",
 		dismiss: "Dismiss update notice",
