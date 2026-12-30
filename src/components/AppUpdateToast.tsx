@@ -1,7 +1,20 @@
 import { play } from "@anaarsonist/ruido";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 import { X } from "reicon-react";
 import { useT } from "../i18n/hooks";
+import {
+	getUpdateRequired,
+	isExamPage,
+	subscribeToUpdateRequired,
+	watchForAppUpdate,
+} from "../lib/recover-module-load";
 import { APP_VERSION } from "../lib/version";
 
 const APP_VERSION_STORAGE_KEY = "pasame-examenes:app-version";
@@ -34,6 +47,13 @@ function storeAppVersion() {
 
 export default function AppUpdateToast() {
 	const t = useT();
+	const pathname = useLocation({ select: (location) => location.pathname });
+	const updateRequired = useSyncExternalStore(
+		subscribeToUpdateRequired,
+		getUpdateRequired,
+		() => false,
+	);
+	useEffect(watchForAppUpdate, []);
 	const [toastState, setToastState] = useState<ToastState>("hidden");
 	const timeoutRef = useRef<number | undefined>(undefined);
 	const exitTimeoutRef = useRef<number | undefined>(undefined);
@@ -105,6 +125,28 @@ export default function AppUpdateToast() {
 	const [messageBeforeVersion, messageAfterVersion = ""] =
 		t.appUpdate.message.split("{version}");
 	const isRendered = toastState !== "hidden";
+
+	if (updateRequired) {
+		const exam = isExamPage(pathname);
+		return (
+			<div className="fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[90] flex justify-center sm:inset-x-auto sm:left-4">
+				<div className="border-border bg-surface-alt text-fg flex items-center gap-3 rounded-xl border-2 px-3 py-2 text-sm font-medium shadow-lg">
+					<span role="status">
+						{exam ? t.appUpdate.afterExam : t.appUpdate.available}
+					</span>
+					{!exam && (
+						<button
+							type="button"
+							className="text-accent-fg shrink-0 rounded px-2 py-1 font-semibold underline"
+							onClick={() => window.location.reload()}
+						>
+							{t.appUpdate.reload}
+						</button>
+					)}
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<div className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[90] flex justify-center sm:inset-x-auto sm:left-4 sm:justify-start">

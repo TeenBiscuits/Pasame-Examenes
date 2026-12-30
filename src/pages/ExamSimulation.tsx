@@ -20,7 +20,7 @@ import SimulatorLayout from "../components/SimulatorLayout";
 import SimulatorLoading from "../components/SimulatorLoading";
 import type { Exam, Question } from "../data/types";
 import { useCompactScore } from "../hooks/useCompactScore";
-import { useExamSession } from "../hooks/useExamSession";
+import { remainingExamSeconds, useExamSession } from "../hooks/useExamSession";
 import { useFormatPoints, useT } from "../i18n/hooks";
 import { hasAuthorizedExamContent } from "../lib/content-policy";
 import { getSubjectBuildStats } from "../lib/content-stats";
@@ -198,18 +198,19 @@ function ExamStartScreen({
 }
 
 function ExamTimer({
-	initialTimeLeft,
+	deadline,
 	submitted,
 	onTick,
 	onTimeUp,
 }: {
-	initialTimeLeft: number;
+	deadline: number;
 	submitted: boolean;
 	onTick: (remaining: number) => void;
 	onTimeUp: () => void;
 }) {
-	const [timeLeft, setTimeLeft] = useState(initialTimeLeft);
-	const remainingRef = useRef(initialTimeLeft);
+	const [timeLeft, setTimeLeft] = useState(() =>
+		remainingExamSeconds(deadline),
+	);
 	const onTickRef = useRef(onTick);
 	const onTimeUpRef = useRef(onTimeUp);
 
@@ -220,18 +221,19 @@ function ExamTimer({
 
 	useEffect(() => {
 		if (submitted) return;
-		const timer = window.setInterval(() => {
-			const next = Math.max(0, remainingRef.current - 1);
-			remainingRef.current = next;
+		const tick = () => {
+			const next = remainingExamSeconds(deadline);
 			onTickRef.current(next);
 			setTimeLeft(next);
 			if (next === 0) {
 				window.clearInterval(timer);
 				onTimeUpRef.current();
 			}
-		}, 1000);
+		};
+		const timer = window.setInterval(tick, 1000);
+		tick();
 		return () => window.clearInterval(timer);
-	}, [submitted]);
+	}, [deadline, submitted]);
 
 	if (submitted) return null;
 	return (
@@ -258,7 +260,7 @@ interface ExamPlayerProps {
 	answers: Record<string, string>;
 	selfGrades: Record<string, "correct" | "incorrect">;
 	submitted: boolean;
-	initialTimeLeft: number;
+	deadline: number;
 	timeLeftRef: React.RefObject<number>;
 	onTimeTick: (remaining: number) => void;
 	onTimeUp: () => void;
@@ -289,7 +291,7 @@ interface ExamPlayerHeaderProps {
 	currentIndex: number;
 	setCurrentIndex: (i: number) => void;
 	submitted: boolean;
-	initialTimeLeft: number;
+	deadline: number;
 	onTimeTick: (remaining: number) => void;
 	onTimeUp: () => void;
 	totalPoints: number;
@@ -317,7 +319,7 @@ function ExamPlayerHeader({
 	currentIndex,
 	setCurrentIndex,
 	submitted,
-	initialTimeLeft,
+	deadline,
 	onTimeTick,
 	onTimeUp,
 	totalPoints,
@@ -392,7 +394,7 @@ function ExamPlayerHeader({
 					</div>
 					<div className="shrink-0">
 						<ExamTimer
-							initialTimeLeft={initialTimeLeft}
+							deadline={deadline}
 							submitted={submitted}
 							onTick={onTimeTick}
 							onTimeUp={onTimeUp}
@@ -847,7 +849,7 @@ function ExamPlayer({
 	answers,
 	selfGrades,
 	submitted,
-	initialTimeLeft,
+	deadline,
 	timeLeftRef,
 	onTimeTick,
 	onTimeUp,
@@ -968,7 +970,7 @@ function ExamPlayer({
 				currentIndex={currentIndex}
 				setCurrentIndex={setCurrentIndex}
 				submitted={submitted}
-				initialTimeLeft={initialTimeLeft}
+				deadline={deadline}
 				onTimeTick={onTimeTick}
 				onTimeUp={onTimeUp}
 				totalPoints={totalPoints}
@@ -1491,8 +1493,8 @@ function getExamSimulationContent({
 	loadError: React.ReactNode;
 	startScreen: React.ReactNode;
 }) {
-	if (started) return player;
-	if (!startRequested) return startScreen;
+	if (started && status === "ready") return player;
+	if (!started && !startRequested) return startScreen;
 	if (status === "error") return loadError;
 	return null;
 }
@@ -1514,7 +1516,7 @@ interface ExamSimulationContentProps {
 	answers: Record<string, string>;
 	selfGrades: Record<string, "correct" | "incorrect">;
 	submitted: boolean;
-	initialTimeLeft: number;
+	deadline: number;
 	timeLeftRef: React.RefObject<number>;
 	onTimeTick: (remaining: number) => void;
 	onTimeUp: () => void;
@@ -1550,7 +1552,7 @@ function ExamSimulationContent({
 	answers,
 	selfGrades,
 	submitted,
-	initialTimeLeft,
+	deadline,
 	timeLeftRef,
 	onTimeTick,
 	onTimeUp,
@@ -1589,7 +1591,7 @@ function ExamSimulationContent({
 			answers={answers}
 			selfGrades={selfGrades}
 			submitted={submitted}
-			initialTimeLeft={initialTimeLeft}
+			deadline={deadline}
 			timeLeftRef={timeLeftRef}
 			onTimeTick={onTimeTick}
 			onTimeUp={onTimeUp}
@@ -1624,7 +1626,8 @@ function ExamSimulationContent({
 	);
 	const loadError = <ExamLoadError subject={subject} onRetry={retry} />;
 	const loadingSimulator =
-		startRequested && !started && (status === "loading" || status === "ready");
+		(started || startRequested) &&
+		(status === "loading" || (!started && status === "ready"));
 	const content = getExamSimulationContent({
 		started,
 		startRequested,
@@ -1649,6 +1652,22 @@ function ExamSimulationContent({
 
 export default function ExamSimulation() {
 	const { subjectId, examId } = useParams({ strict: false });
+	return (
+		<ExamSession
+			key={JSON.stringify([subjectId, examId])}
+			subjectId={subjectId}
+			examId={examId}
+		/>
+	);
+}
+
+function ExamSession({
+	subjectId,
+	examId,
+}: {
+	subjectId?: string;
+	examId?: string;
+}) {
 	const navigate = useNavigate();
 	const t = useT();
 	const langTo = useLangTo();
@@ -1700,7 +1719,7 @@ export default function ExamSimulation() {
 		answers,
 		selfGrades,
 		submitted,
-		initialTimeLeft,
+		deadline,
 		timeLeftRef,
 		started,
 		handleAnswer,
@@ -1715,6 +1734,7 @@ export default function ExamSimulation() {
 		examId || "",
 		(examInfo?.durationMinutes || 120) * 60,
 		t,
+		status === "ready",
 	);
 
 	const handleTimeUp = useCallback(() => {
@@ -1774,7 +1794,7 @@ export default function ExamSimulation() {
 			answers={answers}
 			selfGrades={selfGrades}
 			submitted={submitted}
-			initialTimeLeft={initialTimeLeft}
+			deadline={deadline}
 			timeLeftRef={timeLeftRef}
 			onTimeTick={handleTimeTick}
 			onTimeUp={handleTimeUp}

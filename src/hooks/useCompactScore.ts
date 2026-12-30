@@ -44,6 +44,7 @@ export function useCompactScore(
 
 		let stickyTop = 0;
 		let updateFrame = 0;
+		let measureFrame = 0;
 		const update = () => {
 			const nextCompact = hasScore
 				? anchor.getBoundingClientRect().top <= stickyTop
@@ -102,13 +103,21 @@ export function useCompactScore(
 		}
 		hadScore.current = hasScore;
 
-		const observer = new ResizeObserver(measure);
+		const observer = new ResizeObserver(() => {
+			// Measuring also writes layout styles. Wait until resize delivery ends.
+			if (measureFrame) return;
+			measureFrame = requestAnimationFrame(() => {
+				measureFrame = 0;
+				measure();
+			});
+		});
 		observer.observe(header);
 		observer.observe(disclaimer);
 		window.addEventListener("resize", measure);
 		window.addEventListener("scroll", scheduleUpdate, { passive: true });
 		return () => {
 			cancelAnimationFrame(updateFrame);
+			cancelAnimationFrame(measureFrame);
 			observer.disconnect();
 			window.removeEventListener("resize", measure);
 			window.removeEventListener("scroll", scheduleUpdate);

@@ -47,8 +47,17 @@ export function shuffleTopicQuestions(
 	questions: Question[],
 	subjectId: string,
 	topic: string,
+	savedOrder?: string[],
 ) {
 	if (questions.length < 2) return questions;
+	if (savedOrder) {
+		const positions = new Map(savedOrder.map((id, index) => [id, index]));
+		return [...questions].sort(
+			(a, b) =>
+				(positions.get(a.id) ?? savedOrder.length) -
+				(positions.get(b.id) ?? savedOrder.length),
+		);
+	}
 
 	const shuffled = [...questions];
 	for (let index = shuffled.length - 1; index > 0; index--) {

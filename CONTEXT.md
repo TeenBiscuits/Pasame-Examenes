@@ -45,6 +45,8 @@ _Evitar_: Modo práctica
 **Simulación de examen**: Sesión cronometrada basada en un único examen o recopilatorio publicado, que aplica sus reglas de aprobado y puntuación.
 _Evitar_: Examen, modo examen
 
+**Borrador de sesión**: Estado recuperable de una práctica o simulación de examen, con las respuestas, las correcciones y la pregunta actual. En una simulación también conserva la hora límite.
+
 **Intento**: Resultado de enviar una práctica o una simulación de examen, incluida una simulación que termina al agotarse el tiempo. Conserva las respuestas, la puntuación y la configuración de la sesión. Una sesión abandonada antes del envío no es un intento.
 _Evitar_: Sesión, resultado
 

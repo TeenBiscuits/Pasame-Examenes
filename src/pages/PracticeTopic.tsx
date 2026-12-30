@@ -55,6 +55,7 @@ import {
 } from "../lib/keyboard-commands";
 import { LangLink as Link } from "../lib/lang-link";
 import { roundPoints } from "../lib/points";
+import { readPracticeDraft } from "../lib/practice-draft";
 import { practiceResultIcons } from "../lib/practice-result-icons";
 import {
 	isRandomOrderEnabled,
@@ -888,8 +889,8 @@ function PracticePlayer({
 	const examTitle = currentExam?.title;
 
 	const checkedCount = useMemo(
-		() => Object.keys(checkedQuestions).length,
-		[checkedQuestions],
+		() => questions.filter(({ id }) => checkedQuestions[id]).length,
+		[checkedQuestions, questions],
 	);
 	const hasScoreSummary = submitted || checkedCount > 0;
 
@@ -1254,6 +1255,8 @@ function PracticeTopicSession({
 	subjectId?: string;
 	topic?: string;
 }) {
+	const [draft] = useState(() => readPracticeDraft(subjectId, topic));
+	const savedOrder = useRef(draft?.order);
 	const { questions: initialQuestions, megatopicLabel: initialMegatopicLabel } =
 		practiceRouteApi.useLoaderData();
 	const initialTopicData = useMemo(
@@ -1275,9 +1278,17 @@ function PracticeTopicSession({
 		status,
 		retry,
 	} = useTopicQuestions(subject, topic, initialTopicData);
+	const catalogQuestions = useMemo(() => {
+		const availableSources = new Set(
+			subject?.exams.filter((exam) => !exam.deleteRights).map(({ id }) => id),
+		);
+		return allTopicQuestions.filter(({ examId }) =>
+			availableSources.has(examId),
+		);
+	}, [allTopicQuestions, subject]);
 	const filteredQuestions = useMemo(
-		() => filterQuestionsByExamSelection(allTopicQuestions, selectedExamIds),
-		[allTopicQuestions, selectedExamIds],
+		() => filterQuestionsByExamSelection(catalogQuestions, selectedExamIds),
+		[catalogQuestions, selectedExamIds],
 	);
 	const storageReady = useSyncExternalStore(
 		subscribeToHydration,
@@ -1302,13 +1313,16 @@ function PracticeTopicSession({
 		if (!storageReady || !subjectId || !topic || status !== "ready") return;
 		if (!randomOrderEnabled) {
 			shuffledInput.current = null;
+			savedOrder.current = undefined;
 			return;
 		}
 		if (shuffledInput.current === filteredQuestions) return;
 		shuffledInput.current = filteredQuestions;
+		const order = savedOrder.current;
+		savedOrder.current = undefined;
 		setShuffledQuestions({
 			source: filteredQuestions,
-			order: shuffleTopicQuestions(filteredQuestions, subjectId, topic),
+			order: shuffleTopicQuestions(filteredQuestions, subjectId, topic, order),
 		});
 	}, [
 		filteredQuestions,
@@ -1322,7 +1336,16 @@ function PracticeTopicSession({
 		randomOrderEnabled && shuffledQuestions?.source === filteredQuestions
 			? shuffledQuestions.order
 			: filteredQuestions;
-	const session = usePracticeSession(questions, subject?.id || "", topic || "");
+	const session = usePracticeSession(
+		questions,
+		subject?.id || "",
+		topic || "",
+		draft,
+		storageReady &&
+			status === "ready" &&
+			(!randomOrderEnabled || shuffledQuestions?.source === filteredQuestions),
+		catalogQuestions,
+	);
 	const navigation = usePracticeTopicNavigation({
 		subject,
 		topicInfo,
