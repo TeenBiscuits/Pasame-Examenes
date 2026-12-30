@@ -1,35 +1,42 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { Search4 } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import {
 	useCommandHandlers,
 	useKeyboardCommands,
 } from "../lib/keyboard-commands";
+import { captureException } from "../lib/umami";
 import CommandShortcut from "./CommandShortcut";
 
 const loadSearchDialogContent = () => import("./SearchDialogContent");
-const SearchDialogContent = lazy(loadSearchDialogContent);
 
 export function preloadSearchDialog() {
-	void loadSearchDialogContent();
+	void loadSearchDialogContent().catch(captureException);
 }
 
 export default function SearchDialog() {
 	const t = useT().search;
 	const { assignments } = useKeyboardCommands();
-	const [mounted, setMounted] = useState(false);
+	const [Content, setContent] = useState<
+		typeof import("./SearchDialogContent")["default"] | null
+	>(null);
 	const [open, setOpen] = useState(false);
 	const [openRequest, setOpenRequest] = useState(0);
 
 	const openSearch = useCallback(() => {
-		setMounted(true);
-		setOpen(true);
-		setOpenRequest((current) => current + 1);
+		void loadSearchDialogContent()
+			.then((module) => {
+				if (!module) return;
+				setContent(() => module.default);
+				setOpen(true);
+				setOpenRequest((current) => current + 1);
+			})
+			.catch(captureException);
 	}, []);
 
 	const handleCloseComplete = useCallback(() => {
 		setOpen(false);
-		setMounted(false);
+		setContent(null);
 	}, []);
 
 	useCommandHandlers("search", { "open-search": openSearch });
@@ -53,13 +60,11 @@ export default function SearchDialog() {
 					className="hidden sm:inline-block lg:ms-auto"
 				/>
 			</button>
-			{mounted && (
-				<Suspense fallback={null}>
-					<SearchDialogContent
-						openRequest={openRequest}
-						onCloseComplete={handleCloseComplete}
-					/>
-				</Suspense>
+			{Content && (
+				<Content
+					openRequest={openRequest}
+					onCloseComplete={handleCloseComplete}
+				/>
 			)}
 		</>
 	);

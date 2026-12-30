@@ -1,3 +1,4 @@
+import "./lib/recover-module-load";
 import {
 	createRouter as createTanStackRouter,
 	ErrorComponent,

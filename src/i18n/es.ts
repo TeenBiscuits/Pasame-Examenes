@@ -248,6 +248,9 @@ export const es: Translations = {
 			"Arrastra un avatar para moverlo dentro de la cita, o usa las flechas para recolocarlo.",
 	},
 	appUpdate: {
+		available: "Recarga para obtener la última versión.",
+		afterExam: "Podrás actualizar al salir del examen.",
+		reload: "Actualizar",
 		message: "Actualizado a la última versión {version}",
 		dismiss: "Cerrar aviso de actualización",
 	},

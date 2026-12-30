@@ -77,6 +77,7 @@ const indexableSubjectIds = readdirSync(subjectsDirectory, {
 	.map((entry) => entry.name)
 	.sort();
 const indexNowKey = process.env.INDEXNOW_KEY?.trim();
+const appVersion = getAppVersion();
 const prerenderRoutes = [
 	"/",
 	"/sitemap.xml",
@@ -99,7 +100,7 @@ const config = defineConfig({
 		chunkSizeWarningLimit: 550,
 	},
 	define: {
-		"import.meta.env.VITE_APP_VERSION": JSON.stringify(getAppVersion()),
+		"import.meta.env.VITE_APP_VERSION": JSON.stringify(appVersion),
 		"import.meta.env.VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? ""),
 	},
 	plugins: [
@@ -188,6 +189,10 @@ const config = defineConfig({
 					}
 				},
 				compiled(nitro) {
+					writeFileSync(
+						resolve(nitro.options.output.dir, "static/app-version.json"),
+						JSON.stringify({ version: appVersion }),
+					);
 					const configPath = resolve(nitro.options.output.dir, "config.json");
 					if (!existsSync(configPath)) return;
 					const buildConfig = JSON.parse(readFileSync(configPath, "utf8")) as {

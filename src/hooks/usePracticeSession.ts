@@ -1,8 +1,20 @@
 import { play } from "@anaarsonist/ruido";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useReducer,
+	useRef,
+} from "react";
 import { saveAttempt } from "../data/store";
 import type { Question } from "../data/types";
 import { getQuestionScore, isSelfGradedQuestion } from "../lib/grading";
+import {
+	type PracticeState,
+	type readPracticeDraft,
+	savePracticeDraft,
+} from "../lib/practice-draft";
+import { pruneSessionAnswers } from "../lib/session-draft";
 import {
 	notifyStarPopupMilestone,
 	recordStarPopupQuestions,
@@ -11,17 +23,9 @@ import { track } from "../lib/umami";
 
 const getNow = () => Date.now();
 
-interface PracticeState {
-	currentIndex: number;
-	answers: Record<string, string>;
-	selfGrades: Record<string, "correct" | "incorrect">;
-	submitted: boolean;
-	checkedQuestions: Record<string, boolean>;
-}
-
 type PracticeAction =
-	| { type: "SET_CURRENT_INDEX"; index: number }
-	| { type: "SYNC_CURRENT_INDEX"; maxIndex: number }
+	| { type: "PRUNE"; questions: Question[] }
+	| { type: "SET_CURRENT_QUESTION"; questionId: string }
 	| { type: "ANSWER"; questionId: string; answer: string }
 	| { type: "SELF_GRADE"; questionId: string; grade: "correct" | "incorrect" }
 	| { type: "SUBMIT" }
@@ -29,14 +33,10 @@ type PracticeAction =
 
 function reducer(state: PracticeState, action: PracticeAction): PracticeState {
 	switch (action.type) {
-		case "SET_CURRENT_INDEX":
-			return { ...state, currentIndex: action.index };
-		case "SYNC_CURRENT_INDEX": {
-			const currentIndex = Math.min(state.currentIndex, action.maxIndex);
-			return currentIndex === state.currentIndex
-				? state
-				: { ...state, currentIndex };
-		}
+		case "PRUNE":
+			return pruneSessionAnswers(state, action.questions);
+		case "SET_CURRENT_QUESTION":
+			return { ...state, currentQuestionId: action.questionId };
 		case "ANSWER":
 			return {
 				...state,
@@ -64,37 +64,77 @@ export function usePracticeSession(
 	questions: Question[],
 	subjectId: string,
 	topic: string,
+	draft: ReturnType<typeof readPracticeDraft>,
+	ready: boolean,
+	catalogQuestions: Question[],
 ) {
-	const [state, dispatch] = useReducer(reducer, {
-		currentIndex: 0,
-		answers: {},
-		selfGrades: {},
-		submitted: false,
-		checkedQuestions: {},
-	});
+	const [state, dispatch] = useReducer(
+		reducer,
+		draft?.state ?? {
+			currentQuestionId: null,
+			answers: {},
+			selfGrades: {},
+			submitted: false,
+			checkedQuestions: {},
+		},
+	);
 
-	const attemptIdRef = useRef("");
+	const attemptIdRef = useRef(draft?.attemptId ?? "");
 	const correctStreakRef = useRef(0);
 
-	useEffect(() => {
-		dispatch({
-			type: "SYNC_CURRENT_INDEX",
-			maxIndex: Math.max(0, questions.length - 1),
-		});
-	}, [questions.length]);
+	const currentIndex = Math.max(
+		0,
+		questions.findIndex(({ id }) => id === state.currentQuestionId),
+	);
 
-	// A source change in another tab can shrink the list while the session is open.
-	const maxIndex = Math.max(0, questions.length - 1);
-	const currentIndex = Math.min(state.currentIndex, maxIndex);
+	useLayoutEffect(() => {
+		if (!ready || !subjectId || !topic) return;
+		const pruned = pruneSessionAnswers(state, catalogQuestions);
+		if (pruned !== state)
+			dispatch({ type: "PRUNE", questions: catalogQuestions });
+		const saved = savePracticeDraft(subjectId, topic, {
+			state: {
+				...pruned,
+				currentQuestionId:
+					questions[currentIndex]?.id ?? pruned.currentQuestionId,
+			},
+			order: questions.map(({ id }) => id),
+			attemptId: attemptIdRef.current,
+		});
+		if (
+			saved ||
+			(currentIndex === 0 &&
+				!state.submitted &&
+				Object.keys(state.answers).length === 0 &&
+				Object.keys(state.checkedQuestions).length === 0)
+		) {
+			return;
+		}
+		const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+			event.preventDefault();
+			event.returnValue = true;
+		};
+		window.addEventListener("beforeunload", warnBeforeLeaving);
+		return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+	}, [
+		catalogQuestions,
+		currentIndex,
+		questions,
+		ready,
+		state,
+		subjectId,
+		topic,
+	]);
 
 	const setCurrentIndex = useCallback(
 		(index: number) => {
-			const nextIndex = Math.max(0, Math.min(index, maxIndex));
-			if (nextIndex === currentIndex) return;
-			dispatch({ type: "SET_CURRENT_INDEX", index: nextIndex });
+			const nextIndex = Math.max(0, Math.min(index, questions.length - 1));
+			const question = questions[nextIndex];
+			if (!question || nextIndex === currentIndex) return;
+			dispatch({ type: "SET_CURRENT_QUESTION", questionId: question.id });
 			notifyStarPopupMilestone();
 		},
-		[currentIndex, maxIndex],
+		[currentIndex, questions],
 	);
 
 	const handleAnswer = useCallback((questionId: string, answer: string) => {
@@ -102,7 +142,7 @@ export function usePracticeSession(
 	}, []);
 
 	const handleSubmit = useCallback(() => {
-		if (attemptIdRef.current) return;
+		if (state.submitted || attemptIdRef.current) return;
 
 		const id = getNow().toString();
 		attemptIdRef.current = id;
@@ -110,8 +150,8 @@ export function usePracticeSession(
 		for (const q of questions) {
 			score += getQuestionScore(q, state.answers[q.id] || "", state.selfGrades);
 		}
-		const answeredCount = Object.values(state.answers).filter(
-			(a) => a && a.trim() !== "",
+		const answeredCount = questions.filter(({ id }) =>
+			state.answers[id]?.trim(),
 		).length;
 		track("practice_submit", {
 			subjectId,
@@ -138,15 +178,22 @@ export function usePracticeSession(
 			questions.filter((q) => state.answers[q.id]?.trim()).map((q) => q.id),
 		);
 		notifyStarPopupMilestone();
-	}, [subjectId, topic, questions, state.answers, state.selfGrades]);
+	}, [
+		subjectId,
+		topic,
+		questions,
+		state.answers,
+		state.selfGrades,
+		state.submitted,
+	]);
 
 	const allQuestionsChecked =
 		questions.length > 0 &&
 		questions.every((question) => state.checkedQuestions[question.id]);
 
 	useEffect(() => {
-		if (allQuestionsChecked) handleSubmit();
-	}, [allQuestionsChecked, handleSubmit]);
+		if (ready && allQuestionsChecked) handleSubmit();
+	}, [ready, allQuestionsChecked, handleSubmit]);
 
 	const handleSelfGrade = useCallback(
 		(questionId: string, grade: "correct" | "incorrect") => {

@@ -7,6 +7,7 @@ import {
 	type SubjectBuildStats,
 } from "../lib/content-stats";
 import { roundPoints } from "../lib/points";
+import { discardSessionDraft } from "../lib/session-draft";
 import { getSubject, subjects } from "../subjects";
 import { loadSubjectContentStats } from "../subjects/contentStatsLoader.generated";
 import { homeQuestionCountBySubject } from "../subjects/homeStats.generated";
@@ -23,6 +24,7 @@ export function getNavigableSubjectOrNotFound(subjectId: string) {
 export function getTopicOrNotFound(subject: SubjectMeta, topicKey: string) {
 	const topic = subject.topics.find((candidate) => candidate.key === topicKey);
 	if (!topic) {
+		discardSessionDraft(`practice-draft:v1:${subject.id}:${topicKey}`);
 		throw notFound();
 	}
 	return topic;
@@ -30,7 +32,8 @@ export function getTopicOrNotFound(subject: SubjectMeta, topicKey: string) {
 
 export function getExamOrNotFound(subject: SubjectMeta, examId: string) {
 	const exam = subject.exams.find((candidate) => candidate.id === examId);
-	if (!exam) {
+	if (!exam || exam.deleteRights) {
+		discardSessionDraft(`exam-draft:v1:${subject.id}:${examId}`);
 		throw notFound();
 	}
 	return exam;

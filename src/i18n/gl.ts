@@ -249,6 +249,9 @@ export const gl: Translations = {
 			"Arrastra un avatar para movelo dentro da cita, ou usa as frechas para recolocalo.",
 	},
 	appUpdate: {
+		available: "Recarga para obter a última versión.",
+		afterExam: "Poderás actualizar ao saír do exame.",
+		reload: "Actualizar",
 		message: "Actualizado á última versión {version}",
 		dismiss: "Pechar o aviso de actualización",
 	},

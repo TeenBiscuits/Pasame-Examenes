@@ -1,34 +1,40 @@
-import { lazy, Suspense, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { Gear } from "reicon-react";
 import { useT } from "../i18n/hooks";
 import { useCommandHandlers } from "../lib/keyboard-commands";
-import { track } from "../lib/umami";
+import { captureException, track } from "../lib/umami";
 import type { SettingsTab } from "./SettingsDialogContent";
 
 const loadSettingsDialogContent = () => import("./SettingsDialogContent");
-const SettingsDialogContent = lazy(loadSettingsDialogContent);
 
 function preloadSettingsDialog() {
-	void loadSettingsDialogContent();
+	void loadSettingsDialogContent().catch(captureException);
 }
 
 export default function SettingsMenu() {
 	const t = useT();
-	const [mounted, setMounted] = useState(false);
+	const [Content, setContent] = useState<
+		typeof import("./SettingsDialogContent")["default"] | null
+	>(null);
 	const [open, setOpen] = useState(false);
 	const [openRequest, setOpenRequest] = useState(0);
 	const [activeTab, setActiveTab] = useState<SettingsTab>("general");
 
 	const openDialog = useCallback(() => {
-		setMounted(true);
-		setOpen(true);
-		setOpenRequest((current) => current + 1);
-		track("modal_open", { modal: "settings" });
+		void loadSettingsDialogContent()
+			.then((module) => {
+				if (!module) return;
+				setContent(() => module.default);
+				setOpen(true);
+				setOpenRequest((current) => current + 1);
+				track("modal_open", { modal: "settings" });
+			})
+			.catch(captureException);
 	}, []);
 
 	const handleCloseComplete = useCallback(() => {
 		setOpen(false);
-		setMounted(false);
+		setContent(null);
 	}, []);
 
 	useCommandHandlers("settings", {
@@ -51,15 +57,13 @@ export default function SettingsMenu() {
 				<Gear size={22} aria-hidden="true" />
 			</button>
 
-			{mounted && (
-				<Suspense fallback={null}>
-					<SettingsDialogContent
-						openRequest={openRequest}
-						activeTab={activeTab}
-						onSelectTab={setActiveTab}
-						onCloseComplete={handleCloseComplete}
-					/>
-				</Suspense>
+			{Content && (
+				<Content
+					openRequest={openRequest}
+					activeTab={activeTab}
+					onSelectTab={setActiveTab}
+					onCloseComplete={handleCloseComplete}
+				/>
 			)}
 		</>
 	);

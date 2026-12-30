@@ -246,6 +246,9 @@ export const en = {
 			"Drag an avatar to move it within the quote, or use the arrow keys to reposition it.",
 	},
 	appUpdate: {
+		available: "Reload to get the latest version.",
+		afterExam: "You can update after leaving the exam.",
+		reload: "Update",
 		message: "Updated to the latest version {version}",
 		dismiss: "Dismiss update notice",
 	},
