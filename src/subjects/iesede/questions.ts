@@ -556,7 +556,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'Este código...\n\nConnection connection = DriverManager.getConnection(\n    "jdbc:mysql://localhost/ws?...", "ws", "ws");',
+			'Este código...\n\n```java\nConnection connection = DriverManager.getConnection(\n    "jdbc:mysql://localhost/ws?...", "ws", "ws");\n```',
 		options: [
 			"A. Obtiene una conexión a la BD y la guarda en connection",
 			"B. Obtiene una conexión al driver y la guarda en connection",
@@ -589,10 +589,10 @@ export const questions: Question[] = [
 		question:
 			"Si quisiera ejecutar sentencias de modificación en un preparedStatement (INSERT, UPDATE, DELETE), usaría",
 		options: [
-			"A. executeUDI()",
-			"B. executeUpdate()",
-			"C. executeQuery()",
-			"D. executeParams()",
+			"A. `executeUDI()`",
+			"B. `executeUpdate()`",
+			"C. `executeQuery()`",
+			"D. `executeParams()`",
 		],
 		correctAnswer: "b",
 	},
@@ -605,10 +605,10 @@ export const questions: Question[] = [
 		question:
 			"Si quisiera ejecutar sentencias de lecturta en un preparedStatement (SELECT), usaría",
 		options: [
-			"A. executeRead()",
-			"B. executeUpdate()",
-			"C. executeQuery()",
-			"D. executeParams()",
+			"A. `executeRead()`",
+			"B. `executeUpdate()`",
+			"C. `executeQuery()`",
+			"D. `executeParams()`",
 		],
 		correctAnswer: "c",
 	},
@@ -618,7 +618,7 @@ export const questions: Question[] = [
 		topic: "jdbc",
 		type: "mc",
 		points: 1,
-		question: "Qué me devuelve executeQuery()",
+		question: "Qué me devuelve `executeQuery()`",
 		options: [
 			"A. El primer dato afectado por el UPDATE",
 			"B. El conjunto de datos afectado por el UPDATE, INSERT o DELETE",
@@ -635,12 +635,12 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'En el siguiente ejemplo, qué faltaría en la zona comentada?\n\nString queryString = "INSERT INTO TutMovie (movieId, title, runtime) VALUES (?, ?, ?)";\nPreparedStatement ps = /* ????????? */\nps.setString(1, "movie-1");\nps.setString(2, "movie-1 title");\nps.setShort(3, (short) 90);\n\nint insertedRows = ps.executeUpdate();',
+			'En el siguiente ejemplo, qué faltaría en la zona comentada?\n\n```java\nString queryString = "INSERT INTO TutMovie (movieId, title, runtime) VALUES (?, ?, ?)";\nPreparedStatement ps = /* ????????? */\nps.setString(1, "movie-1");\nps.setString(2, "movie-1 title");\nps.setShort(3, (short) 90);\n\nint insertedRows = ps.executeUpdate();\n```',
 		options: [
-			"A. connection.prepareStatement(queryString)",
-			"B. driverManager.prepareStatement(queryString)",
-			"C. driverManager.connection(queryString)",
-			"D. driverManager(queryString)",
+			"A. `connection.prepareStatement(queryString)`",
+			"B. `driverManager.prepareStatement(queryString)`",
+			"C. `driverManager.connection(queryString)`",
+			"D. `driverManager(queryString)`",
 		],
 		correctAnswer: "a",
 	},
@@ -651,12 +651,12 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'En el siguiente ejemplo, qué faltaría en la zona comentada?\n\nString queryString = "INSERT INTO TutMovie (movieId, title, runtime) VALUES (?, ?, ?)";\nPreparedStatement ps = connection.prepareStatement(queryString);\nps.setString(1, "movie-1");\nps.setString(2, "movie-1 title");\nps.setShort(3, (short) 90);\n\nint insertedRows = ps./*???????*/;',
+			'En el siguiente ejemplo, qué faltaría en la zona comentada?\n\n```java\nString queryString = "INSERT INTO TutMovie (movieId, title, runtime) VALUES (?, ?, ?)";\nPreparedStatement ps = connection.prepareStatement(queryString);\nps.setString(1, "movie-1");\nps.setString(2, "movie-1 title");\nps.setShort(3, (short) 90);\n\nint insertedRows = ps./*???????*/;\n```',
 		options: [
-			"A. ps.executeUpdate()",
-			"B. ps.executeQuery()",
-			"C. ps.connection.executeUpdate()",
-			"D. ps.connection.executeQuery()",
+			"A. `ps.executeUpdate()`",
+			"B. `ps.executeQuery()`",
+			"C. `ps.connection.executeUpdate()`",
+			"D. `ps.connection.executeQuery()`",
 		],
 		correctAnswer: "a",
 	},
@@ -669,8 +669,8 @@ export const questions: Question[] = [
 		question: "Escoja la afirmación correcta con respecto a ResultSet",
 		options: [
 			"A. Es una interfaz, nos permite navegar entre las filas",
-			"B. Presenta una función previous() que nos retorna el cursor a la fila anterior",
-			"C. Presenta una función next() que nos avanza el cursor",
+			"B. Presenta una función `previous()` que nos retorna el cursor a la fila anterior",
+			"C. Presenta una función `next()` que nos avanza el cursor",
 			"D. Presenta métodos get para acceder a valores en las columnas",
 		],
 		correctAnswer: "b",
@@ -732,7 +732,7 @@ export const questions: Question[] = [
 		options: [
 			"A. Try-with-resources",
 			"B. Try-With",
-			"C. Catch(e)",
+			"C. `Catch(e)`",
 			"D. Try-with-catch",
 		],
 		correctAnswer: "a",
@@ -948,9 +948,9 @@ export const questions: Question[] = [
 			"Escoja la opción incorrecta con respecto a las transacciones JDBC",
 		options: [
 			"A. El modo auto-commit normalmente hay que activarlo para ejecutar transacciones seguras",
-			"B. La funcionalidad de rollback() permite revertir los cambios hechos en la BD",
+			"B. La funcionalidad de `rollback()` permite revertir los cambios hechos en la BD",
 			"C. Las transacciones ocurren dentro del bloque try del try-catch",
-			"D. El rollback() ocurre dentro del bloque catch de try-catch",
+			"D. El `rollback()` ocurre dentro del bloque catch de try-catch",
 		],
 		correctAnswer: "a",
 		explanation: "Justo lo contrario",
@@ -962,12 +962,12 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"try (Connection connection = ConnectionManager.getConnection()) {\n    try {\n        connection.setAutoCommit(false);\n        // ... lanzar consultas ...\n    } catch (Exception e) {\n        connection.rollback();\n        throw e;\n    }\n}\n\nQué opción faltaría?",
+			"```java\ntry (Connection connection = ConnectionManager.getConnection()) {\n    try {\n        connection.setAutoCommit(false);\n        // ... lanzar consultas ...\n    } catch (Exception e) {\n        connection.rollback();\n        throw e;\n    }\n}\n```\n\nQué opción faltaría?",
 		options: [
-			"A. El connection.commit() dentro del bloque try",
-			"B. El connection.commit() dentro del bloque catch",
+			"A. El `connection.commit()` dentro del bloque try",
+			"B. El `connection.commit()` dentro del bloque catch",
 			"C. No faltaría nada, el commit ocurre una vez se haya terminado la transacción",
-			"D. El connection.commit() después del try-catch interno",
+			"D. El `connection.commit()` después del try-catch interno",
 		],
 		correctAnswer: "a",
 	},
@@ -1160,7 +1160,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Por qué el siguiente ejemplo de DAO está incorrecto?\n\npublic interface SqlMovieDao {\n    public Movie create(Movie movie);\n    public Movie find(Long movieId)\n        throws InstanceNotFoundException;\n    public List<Movie> findByKeywords(String keywords);\n    public void update(Movie movie)\n        throws InstanceNotFoundException;\n    public void remove(Long movieId)\n        throws InstanceNotFoundException;\n}",
+			"Por qué el siguiente ejemplo de DAO está incorrecto?\n\n```java\npublic interface SqlMovieDao {\n    public Movie create(Movie movie);\n    public Movie find(Long movieId)\n        throws InstanceNotFoundException;\n    public List<Movie> findByKeywords(String keywords);\n    public void update(Movie movie)\n        throws InstanceNotFoundException;\n    public void remove(Long movieId)\n        throws InstanceNotFoundException;\n}\n```",
 		options: [
 			"A. Le falta las conexiones de la BD",
 			"B. Le falta más parámetros a los métodos",
@@ -1218,7 +1218,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"AbstractSqlMovieDao. Si lanzamos un find() y no encontramos ninguna fila...",
+			"AbstractSqlMovieDao. Si lanzamos un `find()` y no encontramos ninguna fila...",
 		options: [
 			"A. Lanzamos un InstanceNotFoundException",
 			"B. Lanzamos un SQLException",
@@ -1417,12 +1417,12 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Digamos que tenemos el elemento sale y foundSale, con los mismos datos. Si usásemos assertEquals(), qué esperaríamos encontrarnos",
+			"Digamos que tenemos el elemento sale y foundSale, con los mismos datos. Si usásemos `assertEquals()`, qué esperaríamos encontrarnos",
 		options: [
 			"A. que es True",
 			"B. que es False",
-			"C. que es True solamente si se ha redefinido equals()",
-			"D. que es True solamente si se ha redefinido assertEquals()",
+			"C. que es True solamente si se ha redefinido `equals()`",
+			"D. que es True solamente si se ha redefinido `assertEquals()`",
 		],
 		correctAnswer: "c",
 	},
@@ -1433,7 +1433,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Si hemos redefinido equals() para permitir una comparación por contenido",
+			"Si hemos redefinido `equals()` para permitir una comparación por contenido",
 		options: [
 			"A. no es necesario redefinir hashCode, no causará cambio",
 			"B. no hay que redefinir hashCode, debe ser uno u el otro",
@@ -1450,10 +1450,10 @@ export const questions: Question[] = [
 		points: 1,
 		question: "Cómo se inicializa el entorno de pruebas?",
 		options: [
-			"A. con @BeforeAll y después inicializando las variables estáticas",
-			"B. con @TestBefore y después inicializando las variables estáticas",
-			"C. con @Test y después inicializando las variables estáticas",
-			"D. el primer @Test ya inicializa el entorno de pruebas",
+			"A. con `@BeforeAll` y después inicializando las variables estáticas",
+			"B. con `@TestBefore` y después inicializando las variables estáticas",
+			"C. con `@Test` y después inicializando las variables estáticas",
+			"D. el primer `@Test` ya inicializa el entorno de pruebas",
 		],
 		correctAnswer: "a",
 	},
@@ -1498,7 +1498,7 @@ export const questions: Question[] = [
 		question: "Para qué sirve JNDI?",
 		options: [
 			"A. para insertar DataSources que no se encuentren en el mapa de DataSourceLocator",
-			"B. librería que contiene las llamadas @BeforeAll y @Test para las pruebas de integración",
+			"B. librería que contiene las llamadas `@BeforeAll` y `@Test` para las pruebas de integración",
 			"C. permite al DataSource establecer conexiones al pool en las pruebas de integración",
 			"D. permite la gestión de la BD a través de un archivo .properties",
 		],
@@ -1527,7 +1527,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"@Test\npublic void testBuyMovieWithInvalidCreditCard() {\n    Movie movie = createMovie(getValidMovie());\n        assertThrows(InputValidationException.class, () -> {\n            Sale sale = movieService.buyMovie(movie.getMovieId(),\n                USER_ID, INVALID_CREDIT_CARD_NUMBER);\n            removeSale(sale.getSaleId());\n        });\n}\n\nQué le faltaría al test?",
+			"```java\n@Test\npublic void testBuyMovieWithInvalidCreditCard() {\n    Movie movie = createMovie(getValidMovie());\n        assertThrows(InputValidationException.class, () -> {\n            Sale sale = movieService.buyMovie(movie.getMovieId(),\n                USER_ID, INVALID_CREDIT_CARD_NUMBER);\n            removeSale(sale.getSaleId());\n        });\n}\n```\n\nQué le faltaría al test?",
 		options: [
 			"A. La estructura try-finally para eliminar el método creado",
 			"B. Nada, el test es correcto asumiendo los datos correctos",
@@ -1575,7 +1575,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'<movie movieId="3">\n    <title>Dark Knight Rises Again</title>\n    <runtime>165</runtime>\n    <directors>\n        <director>Cristopher Nolan</director>\n    </directors>\n    <actors>\n        <actor>Christian Bale</actor>\n        <actor>Morgan Freeman</actor>\n    </actors>\n    <genres>\n        <genre>THR</genre>\n    </genres>\n    <price>4.99</price>\n    <description>Ocho años después de...</description>\n</movie>\n\nEsto es un',
+			'```xml\n<movie movieId="3">\n    <title>Dark Knight Rises Again</title>\n    <runtime>165</runtime>\n    <directors>\n        <director>Cristopher Nolan</director>\n    </directors>\n    <actors>\n        <actor>Christian Bale</actor>\n        <actor>Morgan Freeman</actor>\n    </actors>\n    <genres>\n        <genre>THR</genre>\n    </genres>\n    <price>4.99</price>\n    <description>Ocho años después de...</description>\n</movie>\n```\n\nEsto es un',
 		options: [
 			"A. Elemento con datos multivaluados",
 			"B. Contenido de elementos",
@@ -1606,11 +1606,11 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'<movies xmlns="http://ws.udc.es/movies/xml"\n        xmlns:review="http://reviews.example.com">\n    <movie movieId="3">\n        <title>Dark Knight Rises Again</title>\n        <review:review>\n            <review:title>Cualquiera puede ser un héroe</review:title>\n            <review:description>Es difícil hacer una crítica...</review:description>\n        </review:review>\n    </movie>\n</movies>',
+			'```xml\n<movies xmlns="http://ws.udc.es/movies/xml"\n        xmlns:review="http://reviews.example.com">\n    <movie movieId="3">\n        <title>Dark Knight Rises Again</title>\n        <review:review>\n            <review:title>Cualquiera puede ser un héroe</review:title>\n            <review:description>Es difícil hacer una crítica...</review:description>\n        </review:review>\n    </movie>\n</movies>\n```',
 		options: [
-			'A. xmlns="http://ws.udc.es/movies/xml               es el espacio de nombres',
-			'B. xmlns:review="http://reviews.example.com    es el espacio de nombres',
-			'C. <movie movieId="3">                                      es el espacio de nombres',
+			'A. `xmlns="http://ws.udc.es/movies/xml"` es el espacio de nombres',
+			'B. `xmlns:review="http://reviews.example.com"` es el espacio de nombres',
+			'C. `<movie movieId="3">` es el espacio de nombres',
 			"D. Este documento no presenta espacios de nombres",
 		],
 		correctAnswer: "a",
@@ -1622,11 +1622,11 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'<movies xmlns="http://ws.udc.es/movies/xml"\n        xmlns:review="http://reviews.example.com">\n    <movie movieId="3">\n        <title>Dark Knight Rises Again</title>\n        <review:review>\n            <review:title>Cualquiera puede ser un héroe</review:title>\n            <review:description>Es difícil hacer una crítica...</review:description>\n        </review:review>\n    </movie>\n</movies>',
+			'```xml\n<movies xmlns="http://ws.udc.es/movies/xml"\n        xmlns:review="http://reviews.example.com">\n    <movie movieId="3">\n        <title>Dark Knight Rises Again</title>\n        <review:review>\n            <review:title>Cualquiera puede ser un héroe</review:title>\n            <review:description>Es difícil hacer una crítica...</review:description>\n        </review:review>\n    </movie>\n</movies>\n```',
 		options: [
-			'A. xmlns="http://ws.udc.es/movies/xml               es el alias del espacio de nombres',
-			'B. xmlns:review="http://reviews.example.com    es el alias del espacio de nombres',
-			'C. <movie movieId="3">                                      es el alias del espacio de nombres',
+			'A. `xmlns="http://ws.udc.es/movies/xml"` es el alias del espacio de nombres',
+			'B. `xmlns:review="http://reviews.example.com"` es el alias del espacio de nombres',
+			'C. `<movie movieId="3">` es el alias del espacio de nombres',
 			"D. Este documento no presenta alias del espacio de nombres",
 		],
 		correctAnswer: "b",
@@ -1789,7 +1789,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'Dado el siguiente documento JSON:\n[{"title": "Learning Java","formats": ["PDF", "EPUB"],"price": 1} ]\n\nIndique la afirmación correcta:',
+			'Dado el siguiente documento JSON:\n```json\n[{"title": "Learning Java","formats": ["PDF", "EPUB"],"price": 1} ]\n```\n\nIndique la afirmación correcta:',
 		options: [
 			"A. Es un array con un único objeto que tiene tres campos de tipo string, array y número",
 			"B. Es un array con un único objeto que tiene dos campos de tipo string y uno de tipo número.",
@@ -2079,11 +2079,11 @@ export const questions: Question[] = [
 		topic: "servicios-web-rest",
 		type: "mc",
 		points: 1,
-		question: "Dónde se implementa processXXX() en la estructura Servlets?",
+		question: "Dónde se implementa `processXXX()` en la estructura Servlets?",
 		options: [
 			"A. Lo implementan las funciones correspondientes a los modelos a usar",
-			"B. RestHTTPServletTemplate()",
-			"C. JsonToRestMovieDtoConversor()",
+			"B. `RestHTTPServletTemplate()`",
+			"C. `JsonToRestMovieDtoConversor()`",
 			"D. ServletUtils",
 		],
 		correctAnswer: "a",
@@ -2095,11 +2095,11 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Dónde se implementa doXXX() menos processXXX() en la estructura Servlets?",
+			"Dónde se implementa `doXXX()` menos `processXXX()` en la estructura Servlets?",
 		options: [
 			"A. Lo implementan las funciones correspondientes a los modelos a usar",
-			"B. RestHTTPServletTemplate()",
-			"C. JsonToRestMovieDtoConversor()",
+			"B. `RestHTTPServletTemplate()`",
+			"C. `JsonToRestMovieDtoConversor()`",
 			"D. ServletUtils",
 		],
 		correctAnswer: "b",
@@ -2181,12 +2181,12 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'ClassicHttpResponse response = (ClassicHttpResponse)\n    <<A>>("http://.../sales")\n        .bodyForm(Form.form()\n            .add("movieId", Long.toString(movieId))\n            .add("userId", userId)\n            .build())\n        <<B>>\n\nQué son los elementos que faltan?',
+			'```java\nClassicHttpResponse response = (ClassicHttpResponse)\n    <<A>>("http://.../sales")\n        .bodyForm(Form.form()\n            .add("movieId", Long.toString(movieId))\n            .add("userId", userId)\n            .build())\n        <<B>>\n```\n\nQué son los elementos que faltan?',
 		options: [
-			"A. <<A>> debería ser Request.post y <<B>> debería ser .execute().returnResponse()",
-			"B. <<A>> debería ser Request.put y <<B>> debería ser .execute().returnResponse()",
-			"C. <<A>> debería ser Request.get y <<B>> debería ser .execute().returnResponse()",
-			"D. <<A>> debería ser Request.update y <<B>> debería ser .execute()",
+			"A. `<<A>>` debería ser `Request.post` y `<<B>>` debería ser `.execute().returnResponse()`",
+			"B. `<<A>>` debería ser `Request.put` y `<<B>>` debería ser `.execute().returnResponse()`",
+			"C. `<<A>>` debería ser `Request.get` y `<<B>>` debería ser `.execute().returnResponse()`",
+			"D. `<<A>>` debería ser `Request.update` y `<<B>>` debería ser `.execute()`",
 		],
 		correctAnswer: "a",
 	},
@@ -2337,7 +2337,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Dado el siguiente fragmento de pruebas de integración con JUnit 5:\n\nprivate static ProductService productService = null;\n\n@BeforeAll public static void init() {\n    productService = ProductServiceFactory.getService();\n}\n\nprivate void removeProduct(Long productId) {\n    productService.removeProduct(productId);\n}\n\n@Test public void testCreateProductAndFindProduct()\n    throws InputValidationException,InstanceNotFoundException {\n          Product newProduct = getValidProduct();\n          Product createdProduct = productService.createProduct(newProduct);\n          try {\n                Product foundProduct = productService.findProduct(createdProduct.getProductId());\n                assertEquals(createdProduct, foundProduct);\n          } finally {\n                removeProduct(createdProduct.getProductId());\n          }\n}",
+			"Dado el siguiente fragmento de pruebas de integración con JUnit 5:\n\n```java\nprivate static ProductService productService = null;\n\n@BeforeAll public static void init() {\n    productService = ProductServiceFactory.getService();\n}\n\nprivate void removeProduct(Long productId) {\n    productService.removeProduct(productId);\n}\n\n@Test public void testCreateProductAndFindProduct()\n    throws InputValidationException,InstanceNotFoundException {\n          Product newProduct = getValidProduct();\n          Product createdProduct = productService.createProduct(newProduct);\n          try {\n                Product foundProduct = productService.findProduct(createdProduct.getProductId());\n                assertEquals(createdProduct, foundProduct);\n          } finally {\n                removeProduct(createdProduct.getProductId());\n          }\n}\n```",
 		options: [
 			"A. El método removeProduct debería declarar throws InstanceNotFoundException",
 			"B. El método removeProduct debería capturar la excepción y relanzarla como RuntimeException",
@@ -2363,7 +2363,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"struct xxxTentation {\n    1: i64 movieId\n    2: string title\n    3: i16 runtime\n}\n\nEscoja la falsa",
+			"```thrift\nstruct xxxTentation {\n    1: i64 movieId\n    2: string title\n    3: i16 runtime\n}\n```\n\nEscoja la falsa",
 		options: [
 			"A. Es un tipo creado por el usuario usable como argumento de funciones",
 			"B. Es un tipo creado por el usuario con un long, un string y un short",
@@ -2379,7 +2379,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"exception ThriftInstanceNotFoundException {\n    1: string instanceId\n    2: string instanceType\n}\n\nEscoja la verdadera",
+			"```thrift\nexception ThriftInstanceNotFoundException {\n    1: string instanceId\n    2: string instanceType\n}\n```\n\nEscoja la verdadera",
 		options: [
 			"A. Es un tipo creado por el sistema usable como argumento de funciones",
 			"B. Es un estructo creado por el usuario con dos strings",
@@ -2410,7 +2410,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"ThriftSaleDto findSale(1: i64 saleId)\n        throws (1: ThriftInstanceNotFoundException e,\n                2: ThriftSaleExpirationException ee)\n\nEscoja la verdadera",
+			"```thrift\nThriftSaleDto findSale(1: i64 saleId)\n        throws (1: ThriftInstanceNotFoundException e,\n                2: ThriftSaleExpirationException ee)\n```\n\nEscoja la verdadera",
 		options: [
 			"A. Es un método de un servicio Thrift",
 			"B. Es un servicio Thrift",
@@ -2518,11 +2518,11 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"@Override\npublic List<ClientMovieDto> findMovies(String keywords) {\n    ThriftMovieService.Client client = getClient();\n    try (TTransport transport = client.getInputProtocol().getTransport()) {\n        transport.open();\n        return ClientMovieDtoToThriftMovieDtoConversor\n            .toClientMovieDtos(client.findMovies(keywords));\n    } catch (Exception e) {\n        throw new RuntimeException(e);\n    }\n}\n\nQué elemento conecta con el servidor?",
+			"```java\n@Override\npublic List<ClientMovieDto> findMovies(String keywords) {\n    ThriftMovieService.Client client = getClient();\n    try (TTransport transport = client.getInputProtocol().getTransport()) {\n        transport.open();\n        return ClientMovieDtoToThriftMovieDtoConversor\n            .toClientMovieDtos(client.findMovies(keywords));\n    } catch (Exception e) {\n        throw new RuntimeException(e);\n    }\n}\n```\n\nQué elemento conecta con el servidor?",
 		options: [
-			"A. transport.open()",
-			"B. client.getInputProtocol().getTransport()",
-			"C. getClient()",
+			"A. `transport.open()`",
+			"B. `client.getInputProtocol().getTransport()`",
+			"C. `getClient()`",
 			"D. Ninguna, es un método Thrift y por ende no se abre conexión al servidor",
 		],
 		correctAnswer: "a",
@@ -2649,9 +2649,9 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Digamos que el cliente hace una llamada a findMovies(). Asumiendo una capa Thrift completa como en la práctica, qué afirmación es incorrecta?",
+			"Digamos que el cliente hace una llamada a `findMovies()`. Asumiendo una capa Thrift completa como en la práctica, qué afirmación es incorrecta?",
 		options: [
-			"A. findMovies() deberá ser serializado por el RPC",
+			"A. `findMovies()` deberá ser serializado por el RPC",
 			"B. Thrift deserializa solo y llama a findMovies en la capa Modelo",
 			"C. Se usa un servicio Servlet en el flujo de datos",
 			"D. La respuesta al cliente será un HTTP con el resultado de la búsqueda",
@@ -2670,7 +2670,7 @@ export const questions: Question[] = [
 			"En cuanto al flujo de datos entre el Thrift cliente y el Thrift servidor...",
 		options: [
 			"A. El cliente nunca va a tener JSON",
-			"B. El cliente llamará a la función getClient() para invocar la función remota",
+			"B. El cliente llamará a la función `getClient()` para invocar la función remota",
 			"C. El cliente deberá pasar el tipo de transporte y el protocolo a usar a al función remota",
 			"D. Todas son verdaderas",
 		],
@@ -2683,12 +2683,12 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"@Override\n    public void updateMovie(ClientMovieDto movie) throws InputValidationException, InstanceNotFoundException {\n\n        ThriftMovieService.Client client = <<A>>\n\n        try (TTransport transport = client.getInputProtocol().getTransport()) {\n\n            client.updateMovie(ClientMovieDtoToThriftMovieDtoConversor.toThriftMovieDto(movie));\n            <<B>>\n\n        } ...\n        } catch (Exception e) {\n            throw new RuntimeException(e);\n        }\n\n    }\n\nQué líneas faltarían?",
+			"```java\n@Override\npublic void updateMovie(ClientMovieDto movie) throws InputValidationException, InstanceNotFoundException {\n\n    ThriftMovieService.Client client = <<A>>\n\n    try (TTransport transport = client.getInputProtocol().getTransport()) {\n\n        client.updateMovie(ClientMovieDtoToThriftMovieDtoConversor.toThriftMovieDto(movie));\n        <<B>>\n\n    } ...\n    } catch (Exception e) {\n        throw new RuntimeException(e);\n    }\n\n}\n```\n\nQué líneas faltarían?",
 		options: [
-			"A. <<A>> debería ser getClient() y <<B>> debería ser transport.open()",
-			"B. <<A>> debería ser getDto() y <<B>> debería ser transport.open()",
-			"C. <<A>> debería ser getDto() y <<B>> debería ser protocol.open()",
-			"D. <<A>> debería ser getClient() y <<B>> debería ser protocol.open()",
+			"A. `<<A>>` debería ser `getClient()` y `<<B>>` debería ser `transport.open()`",
+			"B. `<<A>>` debería ser `getDto()` y `<<B>>` debería ser `transport.open()`",
+			"C. `<<A>>` debería ser `getDto()` y `<<B>>` debería ser `protocol.open()`",
+			"D. `<<A>>` debería ser `getClient()` y `<<B>>` debería ser `protocol.open()`",
 		],
 		correctAnswer: "a",
 	},
@@ -2701,10 +2701,10 @@ export const questions: Question[] = [
 		question:
 			"El cliente Thrift usará esta función para llamar al método remoto",
 		options: [
-			"A. getRemoteEvent()",
-			"B. getRemote()",
-			"C. getClientEvent()",
-			"D. getClient()",
+			"A. `getRemoteEvent()`",
+			"B. `getRemote()`",
+			"C. `getClientEvent()`",
+			"D. `getClient()`",
 		],
 		correctAnswer: "d",
 	},
@@ -2815,11 +2815,11 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'Considere las dos siguientes estrategias de implementación con respecto a los métodos de los servicios de la capa Modelo. La capa Modelo está instalada dentro de un servidor de aplicaciones y es invocada por una capa Servicios REST. En la estrategia 2, la variable dataSource hace referencia a una instancia de una clase proporcionada por el servidor de aplicaciones que implementa la interfaz DataSource y utiliza la estrategia pool de conexiones. Indique la respuesta correcta.\n\nEstrategia 1:\npublic void <<método>> () {\n try (Connection connection = DriverManager.getConnection(url, user, password)) {\n  << Implementar lógica de negocio usando "connection". >>\n  } catch (SQLException e) {\n   throw new RuntimeException(e);\n }\n}\n\nEstrategia 2\npublic void <<método>> () {\n  try (Connection connection = dataSource.getConnection()) {\n    << Implementar lógica de negocio usando "connection"\n    } catch (SQLException e) {\n      throw new RuntimeException(e);. >>\n    }\n}',
+			'Considere las dos siguientes estrategias de implementación con respecto a los métodos de los servicios de la capa Modelo. La capa Modelo está instalada dentro de un servidor de aplicaciones y es invocada por una capa Servicios REST. En la estrategia 2, la variable `dataSource` hace referencia a una instancia de una clase proporcionada por el servidor de aplicaciones que implementa la interfaz `DataSource` y utiliza la estrategia pool de conexiones. Indique la respuesta correcta.\n\n**Estrategia 1**\n```java\npublic void <<método>> () {\n    try (Connection connection = DriverManager.getConnection(url, user, password)) {\n        << Implementar lógica de negocio usando "connection". >>\n    } catch (SQLException e) {\n        throw new RuntimeException(e);\n    }\n}\n```\n\n**Estrategia 2**\n```java\npublic void <<método>> () {\n    try (Connection connection = dataSource.getConnection()) {\n        << Implementar lógica de negocio usando "connection". >>\n    } catch (SQLException e) {\n        throw new RuntimeException(e);\n    }\n}\n```',
 		options: [
 			"A. La estrategia 1 conduce a un tiempo menor de ejecución.",
 			"B. La estrategia 2 conduce a un tiempo menor de ejecución",
-			"C. El método getConnection del dataSource (estrategia 2) lanzará siempre una excepción si no queda ninguna conexión libre en el pool.",
+			"C. El método `getConnection` del `dataSource` (estrategia 2) lanzará siempre una excepción si no queda ninguna conexión libre en el pool.",
 			"D. La b) y la c) son correctas.",
 		],
 		correctAnswer: "b",
@@ -2834,7 +2834,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Analice el siguiente fragmento de código e indique la afirmación correcta\ntry {\n  connection = dataSource.getConnection();\n  connection.setAutoCommit(false); // (1)\n  Product product = productDao.find(connection, productId);\n  product.setStock(product.getStock() + increment);\n  productDao.update(connection, product);\n  connection.commit();\n} catch (Exception e) {\n  connection.rollback(); // (2)\n}",
+			"Analice el siguiente fragmento de código e indique la afirmación correcta:\n\n```java\ntry {\n  connection = dataSource.getConnection();\n  connection.setAutoCommit(false); // (1)\n  Product product = productDao.find(connection, productId);\n  product.setStock(product.getStock() + increment);\n  productDao.update(connection, product);\n  connection.commit();\n} catch (Exception e) {\n  connection.rollback(); // (2)\n}\n```",
 		options: [
 			"A. La línea (1) evita problemas de concurrencia con otras transacciones",
 			"B. La línea (2) garantiza que todas las sentencias SQL se ejecutarán dentro de la misma transacción",
@@ -2868,7 +2868,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Se está diseñando una aplicación bancaria que incluye, entre otros, un caso de uso para realizar una transferencia entre dos cuentas (no se permite la transferencia si la cuenta origen no tiene suficiente saldo). La interfaz gráfica incluye un formulario en el que el usuario tiene que introducir el identificador de la cuenta origen (Long), el identificador de la cuenta destino (Long) y la cantidad de dinero a transferir (BigDecimal). Analice el DAO de la entidad Account (cuenta) que figura a continuación e indique la respuesta correcta en base al enfoque de desarrollo estudiado en la asignatura:\n\npublic interface SqlAccountDao {\n  public Account find(Connection connection, Long accountId)\n    throws InstanceNotFoundException;\n  public void update(Connection connection, Account account)\n    throws InstanceNotFoundException;\n  public void transfer(Long sourceAccountId, Long targetAccountId,\n    BigDecimal amount);\n}",
+			"Se está diseñando una aplicación bancaria que incluye, entre otros, un caso de uso para realizar una transferencia entre dos cuentas (no se permite la transferencia si la cuenta origen no tiene suficiente saldo). La interfaz gráfica incluye un formulario en el que el usuario tiene que introducir el identificador de la cuenta origen (Long), el identificador de la cuenta destino (Long) y la cantidad de dinero a transferir (BigDecimal). Analice el DAO de la entidad Account (cuenta) que figura a continuación e indique la respuesta correcta en base al enfoque de desarrollo estudiado en la asignatura:\n\n```java\npublic interface SqlAccountDao {\n  public Account find(Connection connection, Long accountId)\n    throws InstanceNotFoundException;\n  public void update(Connection connection, Account account)\n    throws InstanceNotFoundException;\n  public void transfer(Long sourceAccountId, Long targetAccountId,\n    BigDecimal amount);\n}\n```",
 		options: [
 			"A. La operación transfer del DAO debe implementarse en términos de find (para recuperar la cuenta origen y la cuenta destino) y update (para minorar el balance de la cuenta origen y aumentar el balance de la cuenta destino)",
 			"B. En la operación transfer del DAO falta el parámetro Connection, así como especificar excepciones para el caso en el que la cuenta origen no tenga suficiente saldo o que alguna cuenta no exista",
@@ -2885,7 +2885,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"¿Qué puede decir con respecto a este código?\n\npublic ... buyMovie(Long movieId, ...) throws ... {\n  ...\n  try (Connection connection = ...) {\n    ...\n    Movie movie = movieDao.find(connection, movieId);\n    Sale sale = saleDao.create(connection, new Sale(...));\n    ...\n  } catch (...) {\n    ...\n  }\n}",
+			"¿Qué puede decir con respecto a este código?\n\n```java\npublic ... buyMovie(Long movieId, ...) throws ... {\n  ...\n  try (Connection connection = ...) {\n    ...\n    Movie movie = movieDao.find(connection, movieId);\n    Sale sale = saleDao.create(connection, new Sale(...));\n    ...\n  } catch (...) {\n    ...\n  }\n}\n```",
 		options: [
 			"A. Capa logica de negocio",
 			"B. Capa acceso a datos",
@@ -2921,7 +2921,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Dado el siguiente fragmento de código correspondiente a un método de una clase de pruebas de integración de la capa Modelo, implementada con JUnit 5, indique qué afirmación es correcta\n\n@Test\npublic void testRemoveElement() throws InputValidationException,\n    InstanceNotFoundException {\n      // Fragmento de código 1\n      ...\n      assertThrows(ElementNotRemovableException.class, () -> {\n         // Fragmento de código 2\n         ...\n      });\n        // Fragmento de código 3\n      ...\n}",
+			"Dado el siguiente fragmento de código correspondiente a un método de una clase de pruebas de integración de la capa Modelo, implementada con JUnit 5, indique qué afirmación es correcta\n\n```java\n@Test\npublic void testRemoveElement() throws InputValidationException,\n    InstanceNotFoundException {\n      // Fragmento de código 1\n      ...\n      assertThrows(ElementNotRemovableException.class, () -> {\n         // Fragmento de código 2\n         ...\n      });\n        // Fragmento de código 3\n      ...\n}\n```",
 		options: [
 			"A. Se corresponde con un test que se ejecutará correctamente si durante la ejecución del fragmento de código 2 se lanza la excepción ElementNotRemovableException y NO es capturada por el código de ese fragmento",
 			"B. Se corresponde con un test que se ejecutará correctamente si durante su ejecución se lanza cualquiera de las excepciones declaradas en su cláusula throws y NO es capturada por el código del método",
@@ -2938,7 +2938,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'Asumiendo las convenciones de nombrado utilizadas en la asignatura, ¿qué puede decir con respecto al método toClientMovieDto?\n\nprivate static ClientMovieDto toClientMovieDto(JsonNode movieNode)\n  throws ParsingException {\n    if (movieNode.getNodeType() != JsonNodeType.OBJECT) {\n  throw new ParsingException("Unrecognized JSON (object expected)");\n  } else {\n    ObjectNode movieObject = (ObjectNode) movieNode;\n    JsonNode movieIdNode = movieObject.get("movieId");\n    Long movieId = (movieIdNode != null) ? movieIdNode.longValue() : null;\n    ...\n    return new ClientMovieDto(movieId, ...);\n}\n}',
+			'Asumiendo las convenciones de nombrado utilizadas en la asignatura, ¿qué puede decir con respecto al método `toClientMovieDto`?\n\n```java\nprivate static ClientMovieDto toClientMovieDto(JsonNode movieNode)\n    throws ParsingException {\n    if (movieNode.getNodeType() != JsonNodeType.OBJECT) {\n        throw new ParsingException("Unrecognized JSON (object expected)");\n    } else {\n        ObjectNode movieObject = (ObjectNode) movieNode;\n        JsonNode movieIdNode = movieObject.get("movieId");\n        Long movieId = (movieIdNode != null) ? movieIdNode.longValue() : null;\n        ...\n        return new ClientMovieDto(movieId, ...);\n    }\n}\n```',
 		options: [
 			"A. Convierte un DTO (Data Transfer Object) utilizado en la capa Servicios, a un objeto de la capa Modelo",
 			"B. Convierte un árbol Jackson (recibe su nodo raíz) a un DTO utilizado en la capa Acceso a Servicios",
@@ -3007,7 +3007,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			'Considere el siguiente fragmento de código e indique la respuesta correcta (asuma que validateStatusCode es el método que se utiliza en los ejemplos de la asignatura con el mismo nombre):\n\nClassicHttpResponse response = (ClassicHttpResponse)\n  Request.delete(getEndpointAddress() + "resources/" + resourceId).\n    execute().returnResponse();\n\nvalidateStatusCode(HttpStatus.SC_NO_CONTENT, response);',
+			'Considere el siguiente fragmento de código e indique la respuesta correcta (asuma que `validateStatusCode` es el método que se utiliza en los ejemplos de la asignatura con el mismo nombre):\n\n```java\nClassicHttpResponse response = (ClassicHttpResponse)\n  Request.delete(getEndpointAddress() + "resources/" + resourceId).\n    execute().returnResponse();\n\nvalidateStatusCode(HttpStatus.SC_NO_CONTENT, response);\n```',
 		options: [
 			"A. Es un fragmento de un método de la capa Acceso a Servicios de una aplicación cliente que realiza una petición HTTP DELETE incluyendo el identificador del recurso a eliminar en el cuerpo de la petición y espera recibir una respuesta HTTP que no devuelva ningún código de estado (HttpStatus.SC_NO_CONTENT)",
 			"B. Es un fragmento de un método de la capa Acceso a Servicios de una aplicación cliente que realiza una petición HTTP DELETE que no incluye nada en su cuerpo y espera recibir una respuesta HTTP que tampoco incluya nada en su cuerpo (HttpStatus.SC_NO_CONTENT)",
@@ -3061,7 +3061,7 @@ export const questions: Question[] = [
 		type: "mc",
 		points: 1,
 		question:
-			"Considere el siguiente fichero de definición de Apache Thrift, en el que se pretende declarar un servicio con una operación, e indique la afirmación correcta:\n\nnamespace java es.udc.ws.movies.thrift\n\nstruct ThriftMovieDto {\n    1: i64 movieId\n    2: string title\n}\n\nstruct ThriftInputValidationException {\n    1: string message\n}\n\nThriftMovieDto addMovie(1: ThriftMovieDto movieDto)\n    throws (1: ThriftInputValidationException e)",
+			"Considere el siguiente fichero de definición de Apache Thrift, en el que se pretende declarar un servicio con una operación, e indique la afirmación correcta:\n\n```thrift\nnamespace java es.udc.ws.movies.thrift\n\nstruct ThriftMovieDto {\n    1: i64 movieId\n    2: string title\n}\n\nstruct ThriftInputValidationException {\n    1: string message\n}\n\nThriftMovieDto addMovie(1: ThriftMovieDto movieDto)\n    throws (1: ThriftInputValidationException e)\n```",
 		options: [
 			"A. La operación addMovie debe definirse dentro de un servicio (usando la palabra reservada service)",
 			"B. El parámetro de la operación addMovie no puede ser de tipo ThriftMovieDto",
