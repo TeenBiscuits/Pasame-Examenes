@@ -77,6 +77,7 @@ async function generate() {
 	}
 
 	const source = values.wuolah ? "wuolah" : "web";
+	const copyrightYear = new Date().getFullYear();
 	const output = join(root, values.wuolah ? "wuolah" : "public/pdfs");
 	const ids = (await readdir(join(root, "src/subjects"), { withFileTypes: true }))
 		.filter((entry) => entry.isDirectory() && isIndexableSubject(entry.name))
@@ -157,7 +158,7 @@ async function generate() {
 				: join(output, meta.id, `${pdfId}.pdf`);
 			const topicQuestions = questions.filter((question) => question.topic === topic.key);
 			const key = fingerprint([
-				renderer, title, documentTitle, meta.icon, icons, qrUrl, meta.contentLicense, meta.acknowledgments,
+				renderer, title, documentTitle, meta.icon, icons, qrUrl, meta.contentLicense, meta.acknowledgments, copyrightYear,
 				await questionFingerprint(topicQuestions),
 			]);
 			expected.add(filename);
@@ -176,6 +177,7 @@ async function generate() {
 				const qr = await QRCode.toDataURL(qrUrl, { width: 256, margin: 4 });
 				return renderToBuffer(await createTopicPdf({
 					title, documentTitle, emoji, favicon, icons, track, qr, qrUrl,
+					copyrightYear,
 					license: meta.contentLicense, acknowledgments: meta.acknowledgments,
 					questions: topicQuestions,
 				}));

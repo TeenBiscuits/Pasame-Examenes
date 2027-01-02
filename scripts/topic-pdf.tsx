@@ -266,6 +266,7 @@ function QuestionDetails({ question: q, solved, track }: {
 interface TopicPdfProps {
 	title: string;
 	documentTitle: string;
+	copyrightYear: number;
 	emoji: string;
 	favicon: string;
 	icons: string[];
@@ -352,6 +353,7 @@ async function paginate(blocks: React.ReactElement[]): Promise<ContentPage[]> {
 
 export async function createTopicPdf({
 	title, documentTitle, emoji, favicon, icons, track, qr, qrUrl, license, acknowledgments, questions,
+	copyrightYear,
 }: TopicPdfProps) {
 	const home = track("https://pe.pablopl.dev/")!;
 	await prepareMath([questions, acknowledgments], bodyFontSize, columnWidth - 16);
@@ -384,7 +386,7 @@ export async function createTopicPdf({
 				<View style={styles.footerText}>
 					<View style={styles.license}>
 						<Text>
-							Pásame Exámenes © 2026 por Pablo Portas López.{" "}
+							Pásame Exámenes © {copyrightYear} por Pablo Portas López.{" "}
 							El contenido está licenciado bajo {license?.name ?? "CC BY-SA 4.0"}
 						</Text>
 						{(!license || license.spdxId === "CC-BY-SA-4.0") && <View style={styles.licenseIcons}>

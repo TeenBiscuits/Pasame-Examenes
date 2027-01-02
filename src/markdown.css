@@ -1,7 +1,5 @@
 @import "./typeset.css";
-@import "@fontsource/monaspace-neon/400.css";
-@import "@fontsource/monaspace-neon/400-italic.css";
-@import "@fontsource/monaspace-neon/700.css";
+@import "@fontsource-variable/monaspace-neon/slnt.css";
 @reference "./styles.css";
 
 /* Study content: a stable reading size on phones and desktop. Typeset's
@@ -72,7 +70,7 @@
 }
 
 .markdown-code-block {
-	--code-block-font: "Monaspace Neon", ui-monospace, monospace;
+	--code-block-font: "Monaspace Neon Variable", ui-monospace, monospace;
 }
 
 .markdown-code-block pre,
